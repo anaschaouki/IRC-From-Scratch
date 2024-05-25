@@ -6,13 +6,13 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/21 22:14:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/22 23:54:29 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/25 18:01:59 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../irc.hpp"
 
-
+/*
 int ClientInfo::Fill(int ip)
 {
 	ClientIp_Size = sizeof(ClientIp);
@@ -36,3 +36,4 @@ ClientInfo::~ClientInfo()
 {
 	close(ClientSocket);
 }
+*/

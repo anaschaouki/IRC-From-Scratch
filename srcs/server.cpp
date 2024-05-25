@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/23 16:15:44 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/25 18:33:48 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,12 +22,59 @@
  * int activity check the value returned by select
  * int max_fd + 1 for select argument
  */
+
+int	add_client_cred(std::vector<client_credentials> &creds, std::string nickname, std::string password)
+{
+	client_credentials	new_client;
+	std::string pass;
+	std::string nick = "NICK ";
+	int	i = 5;
+	std::string::iterator iter = password.begin() + 5;
+	while (iter < password.end())
+	{
+		pass += password[i];
+		iter++;
+		i++;
+		puts("in");
+	}
+	std::cout << "pass is " << password << std::endl;
+	std::cout << "pass is " << pass << std::endl;
+	(void)creds;
+	(void)nickname;
+	return 0;
+}
+
+int	add_client(std::vector<struct pollfd> &fd_list, int listen_socket)
+{
+	struct pollfd new_client;
+	struct sockaddr_in *addr_info;
+	socklen_t addr_size = sizeof addr_info;
+
+	new_client.fd = accept(listen_socket, (struct sockaddr*)&addr_info, &addr_size); 
+	new_client.events = POLLIN;
+	fd_list.push_back(new_client);
+	return 0;
+}
+
+
+int	remove_client(std::vector<struct pollfd> &fd_list, int index)
+{
+	std::vector<struct pollfd>::iterator iter;
+
+	iter = fd_list.begin() + (index);
+	fd_list.erase(iter);
+	return 0;
+}
+
 int main()
 {
 	ServerInfo server_info;
-	ClientInfo new_client;
-	int status = bind(server_info.ListenSocket, (sockaddr*)server_info.ServerIp, sizeof(*server_info.ServerIp));
-	if (status != 0)
+	std::vector<client_credentials> client_cred;
+	const char *greetings = "Welcome to our Only Fans Server !\n";
+	ssize_t len = strlen(greetings);
+	int status = 0;
+	int recv_ret = 0;
+	if (bind(server_info.ListenSocket, (sockaddr*)server_info.ServerIp, sizeof(*server_info.ServerIp)) == -1)
 	{
 		std::cout << "Socket Binding Failed !" << std::endl;
 		exit(-1);
@@ -40,74 +87,47 @@ int main()
 	}
 	while (true)
 	{
-		FD_ZERO(&server_info.fd_list);
-		FD_SET(server_info.ListenSocket, &server_info.fd_list);
-		server_info.max_fd = server_info.ListenSocket;
-		for (int i = 0; i < server_info.max_clients; i++)
+		status = poll(&server_info.fd_list[0], server_info.fd_list.size(), 5000);
+		if (status == -1 || status == 0)
+			perror("poll");
+		else if (server_info.fd_list[0].revents & POLLIN)
 		{
-			server_info.fd = server_info.client_sockets[i];
-			if (server_info.fd > 0)
-				FD_SET(server_info.fd, &server_info.fd_list);
-			if (server_info.fd > server_info.max_fd)
-				server_info.max_fd = server_info.fd;
-		}
-		std::cout << "max fd = " << server_info.max_fd << std::endl;
-		status = select(server_info.max_fd + 1, &server_info.fd_list, NULL, NULL, NULL);
-		if (status == -1 && errno != EINTR)
-		{
-			perror("select");
-			std::cerr << "Select Failed !" << std::endl;
-		}
-		puts("past select");
-		if (FD_ISSET(server_info.ListenSocket, &server_info.fd_list))
-		{
-			std::cout << "inside add client" << std::endl;
 			// create socket for new client
-			new_client.Fill(server_info.ListenSocket);
-			std::cout << "inside add client 2" << std::endl;
-			const char *greetings = "Welcome to our Only Fans Server !\n";
-			ssize_t len = strlen(greetings);
+			add_client(server_info.fd_list, server_info.ListenSocket);
 			puts("client created");
-			if (send(new_client.ClientSocket, greetings, len, 0) != len)
+			if (send((server_info.fd_list.end() - 1)->fd, greetings, len, 0) != len)
 			{
-				std::cerr << "Greeting Message Failed To Send !" << std::endl;
+				std::cerr << "Greeting Message Failed To Send For " << (server_info.fd_list.end() -2)->fd << " !"<< std::endl;
 				exit(-1);
 			}
+			add_client_cred(client_cred, "huh", "PASS khdaam");
+			//recv_ret = recv(server_info.fd_list[i].fd, &server_info.Buffer, 1024, 0);
 			std::cout << "Greeting Message sent !" << std::endl;
 			// add new client to the list
-			for (int i = 0; i < server_info.max_clients; i++)
-			{
-				if (server_info.client_sockets[i] == 0)
-				{
-					server_info.client_sockets[i] = new_client.ClientSocket;
-					std::cout << "added new client number " << new_client.ClientSocket << " to client_sockets." << std::endl;
-					break;
-				}
-			}
 		}
-			// check if someone disconected or sent a message
-		for (int i = 0; i < server_info.max_clients; i++)
+		// check if someone disconected or sent a message
+		for (size_t i = 1; i < server_info.fd_list.size(); i++)
 		{
-			server_info.fd = server_info.client_sockets[i];
-			if (FD_ISSET(server_info.fd, &server_info.fd_list))
+			if (server_info.fd_list[i].revents & POLLIN)
 			{
-				status = recv(server_info.fd, &server_info.Buffer, 1024, 0);
-				if (status == 0)
+				recv_ret = recv(server_info.fd_list[i].fd, &server_info.Buffer, 1024, 0);
+				if (recv_ret == 0)
 				{
-					std::cout << "Socket number " << server_info.fd << " disconnected." << std::endl;
-					close(server_info.fd);
-					server_info.client_sockets[i] = 0;
+					std::cout << "Socket number " << server_info.fd_list[i].fd << " disconnected." << std::endl;
+					close(server_info.fd_list[i].fd);
+					remove_client(server_info.fd_list, i);
 				}
 				else
 				{
-					server_info.Buffer[status] = 0;
+					server_info.Buffer[recv_ret] = 0;
 					ssize_t buflen = strlen(server_info.Buffer);
-					if (send(server_info.fd, server_info.Buffer, buflen, 0) != buflen)
+					if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)
 					{
 						std::cerr << "recieved message cant be sent back !" << std::endl;
 						exit(-1);
 					} 
-					std::cout << "recieved message sent for "<< server_info.fd << " back !" << std::endl;
+					std::cout << "recieved message sent for "<< server_info.fd_list[i].fd << " back !" << std::endl;
+					std::cout << "recieved message sent for "<< server_info.Buffer << std::endl;
 				}
 			}
 
