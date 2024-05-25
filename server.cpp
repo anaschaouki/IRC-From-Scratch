@@ -1,0 +1,110 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   server.cpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
+/*   Updated: 2024/05/25 03:06:17 by anchaouk         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "irc.hpp"
+/*
+ * Create a fd_set variable which will monitor all other active fds of the clients and that of the listering socket
+ * when a new client connects the listening socket will be awakened and a new fd will open for that client
+ */
+
+/*
+ * int new_client when a new client joins
+ * int clientsocket[50] holds the fds of all the clients added
+ * int activity check the value returned by select
+ * int max_fd + 1 for select argument
+ */
+
+int	add_client(std::vector<struct pollfd> &fd_list, int listen_socket)
+{
+	struct pollfd new_client;
+	struct sockaddr_in *addr_info;
+	socklen_t addr_size = sizeof addr_info;
+	new_client.fd = accept(listen_socket, (struct sockaddr*)&addr_info, &addr_size); 
+	new_client.events = POLLIN;
+	fd_list.push_back(new_client);
+	return 0;
+}
+
+int	remove_client(std::vector<struct pollfd> &fd_list, int index)
+{
+	std::vector<struct pollfd>::iterator iter;
+
+	iter = fd_list.begin() + (index);
+	fd_list.erase(iter);
+	return 0;
+}
+
+int main()
+{
+	ServerInfo server_info;
+	ClientInfo new_client;
+	const char *greetings = "Welcome to our Only Fans Server !\n";
+	ssize_t len = strlen(greetings);
+	int status = bind(server_info.ListenSocket, (sockaddr*)server_info.ServerIp, sizeof(*server_info.ServerIp));
+	int recv_ret = 0;
+	if (status != 0)
+	{
+		std::cout << "Socket Binding Failed !" << std::endl;
+		exit(-1);
+	}
+	status = listen(server_info.ListenSocket, 5);
+	if (status != 0)
+	{
+		std::cout << "listen Failed !" << std::endl;
+		exit(-1);
+	}
+	while (true)
+	{
+		status = poll(&server_info.fd_list[0], server_info.fd_list.size(), 5000);
+		if (status == -1 || status == 0)
+			perror("poll");
+		else if (server_info.fd_list[0].revents & POLLIN)
+		{
+			// create socket for new client
+			add_client(server_info.fd_list, server_info.ListenSocket);
+			puts("client created");
+			if (send((server_info.fd_list.end() - 1)->fd, greetings, len, 0) != len)
+			{
+				std::cerr << "Greeting Message Failed To Send For " << (server_info.fd_list.end() -2)->fd << " !"<< std::endl;
+				exit(-1);
+			}
+			std::cout << "Greeting Message sent !" << std::endl;
+			// add new client to the list
+		}
+		// check if someone disconected or sent a message
+		for (size_t i = 1; i < server_info.fd_list.size(); i++)
+		{
+			if (server_info.fd_list[i].revents & POLLIN)
+			{
+				recv_ret = recv(server_info.fd_list[i].fd, &server_info.Buffer, 1024, 0);
+				if (recv_ret == 0)
+				{
+					std::cout << "Socket number " << server_info.fd_list[i].fd << " disconnected." << std::endl;
+					close(server_info.fd_list[i].fd);
+					remove_client(server_info.fd_list, i);
+				}
+				else
+				{
+					server_info.Buffer[recv_ret] = 0;
+					ssize_t buflen = strlen(server_info.Buffer);
+					if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)
+					{
+						std::cerr << "recieved message cant be sent back !" << std::endl;
+						exit(-1);
+					} 
+					std::cout << "recieved message sent for "<< server_info.fd_list[i].fd << " back !" << std::endl;
+				}
+			}
+
+		}
+	}
+}

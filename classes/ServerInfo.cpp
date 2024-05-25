@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/21 22:15:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/23 00:22:58 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/25 00:39:50 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,8 +20,10 @@ ServerInfo::ServerInfo()
 	ListenSocket = CreateTcpSocket();
 	setsockopt(ListenSocket, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));	
 	ServerIp = CreateServerAddress(6969);
-	for (int i = 0; i < max_clients; i++)
-		client_sockets[i] = 0;
+	struct pollfd listen_fd;
+	listen_fd.fd = ListenSocket;
+	listen_fd.events = POLLIN;
+	fd_list.push_back(listen_fd);
 }
 
 ServerInfo::~ServerInfo()

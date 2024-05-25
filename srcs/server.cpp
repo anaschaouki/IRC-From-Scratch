@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/23 00:22:56 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/23 16:15:44 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,7 +102,7 @@ int main()
 				{
 					server_info.Buffer[status] = 0;
 					ssize_t buflen = strlen(server_info.Buffer);
-					if (send(new_client.ClientSocket, server_info.Buffer, buflen, 0) != buflen)
+					if (send(server_info.fd, server_info.Buffer, buflen, 0) != buflen)
 					{
 						std::cerr << "recieved message cant be sent back !" << std::endl;
 						exit(-1);

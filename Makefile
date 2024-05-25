@@ -1,4 +1,4 @@
-SRCS = ./srcs/server.cpp ./srcs/tools.cpp ./classes/ServerInfo.cpp ./classes/ClientInfo.cpp
+SRCS = server.cpp ./srcs/tools.cpp ./classes/ServerInfo.cpp ./classes/ClientInfo.cpp
 HEADER = irc.hpp
 NAME = ircserv
 OBJ= $(SRCS:.cpp=.o)
