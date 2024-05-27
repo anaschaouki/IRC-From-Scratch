@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/25 18:33:48 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/27 06:22:13 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,28 +23,23 @@
  * int max_fd + 1 for select argument
  */
 
-int	add_client_cred(std::vector<client_credentials> &creds, std::string nickname, std::string password)
+int	try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd)
 {
-	client_credentials	new_client;
-	std::string pass;
-	std::string nick = "NICK ";
-	int	i = 5;
-	std::string::iterator iter = password.begin() + 5;
-	while (iter < password.end())
+	std::string nick_cmd = "nick";
+	std::string cmd_res;
+	size_t			i = 0;
+	while (i < cmd.size() && cmd[i] != ' ' && cmd[i] != '\n')
 	{
-		pass += password[i];
-		iter++;
+		cmd_res += cmd[i];
 		i++;
-		puts("in");
 	}
-	std::cout << "pass is " << password << std::endl;
-	std::cout << "pass is " << pass << std::endl;
-	(void)creds;
-	(void)nickname;
-	return 0;
+	std::cout << "function =" << cmd[5] << "->" << cmd.size()<< std::endl;
+	if (cmd_res == nick_cmd)
+		return (nick(client_cred, cmd, index));
+	return -1;
 }
 
-int	add_client(std::vector<struct pollfd> &fd_list, int listen_socket)
+int	add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket)
 {
 	struct pollfd new_client;
 	struct sockaddr_in *addr_info;
@@ -53,16 +48,20 @@ int	add_client(std::vector<struct pollfd> &fd_list, int listen_socket)
 	new_client.fd = accept(listen_socket, (struct sockaddr*)&addr_info, &addr_size); 
 	new_client.events = POLLIN;
 	fd_list.push_back(new_client);
+	client_cred.push_back(new_client.fd);
 	return 0;
 }
 
 
-int	remove_client(std::vector<struct pollfd> &fd_list, int index)
+int	remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index)
 {
 	std::vector<struct pollfd>::iterator iter;
+	std::vector<client_credentials>::iterator iter_c;
 
 	iter = fd_list.begin() + (index);
+	iter_c = client_cred.begin() + index;
 	fd_list.erase(iter);
+	client_cred.erase(iter_c);
 	return 0;
 }
 
@@ -85,6 +84,7 @@ int main()
 		std::cout << "listen Failed !" << std::endl;
 		exit(-1);
 	}
+	client_cred.push_back(server_info.ListenSocket);
 	while (true)
 	{
 		status = poll(&server_info.fd_list[0], server_info.fd_list.size(), 5000);
@@ -93,14 +93,13 @@ int main()
 		else if (server_info.fd_list[0].revents & POLLIN)
 		{
 			// create socket for new client
-			add_client(server_info.fd_list, server_info.ListenSocket);
+			add_client(server_info.fd_list, client_cred,  server_info.ListenSocket);
 			puts("client created");
 			if (send((server_info.fd_list.end() - 1)->fd, greetings, len, 0) != len)
 			{
 				std::cerr << "Greeting Message Failed To Send For " << (server_info.fd_list.end() -2)->fd << " !"<< std::endl;
 				exit(-1);
 			}
-			add_client_cred(client_cred, "huh", "PASS khdaam");
 			//recv_ret = recv(server_info.fd_list[i].fd, &server_info.Buffer, 1024, 0);
 			std::cout << "Greeting Message sent !" << std::endl;
 			// add new client to the list
@@ -115,12 +114,14 @@ int main()
 				{
 					std::cout << "Socket number " << server_info.fd_list[i].fd << " disconnected." << std::endl;
 					close(server_info.fd_list[i].fd);
-					remove_client(server_info.fd_list, i);
+					remove_client(server_info.fd_list, client_cred, i);
 				}
 				else
 				{
 					server_info.Buffer[recv_ret] = 0;
 					ssize_t buflen = strlen(server_info.Buffer);
+					if (try_commands(client_cred, i, server_info.Buffer) == 0)
+						continue;
 					if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)
 					{
 						std::cerr << "recieved message cant be sent back !" << std::endl;

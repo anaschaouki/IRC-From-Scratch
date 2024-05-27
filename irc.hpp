@@ -10,6 +10,10 @@
 #include <sys/select.h>
 #include <vector>
 #include <sys/poll.h>
+#include <sstream>
+
+#define TRUE 1
+#define FALSE 0
 
 int check_credentials(char **av);
 int	CreateTcpSocket();
@@ -20,7 +24,12 @@ class client_credentials
 	public:
 		std::string nick_name;
 		std::string	password;
+		int	user_auth;
+		int fd;
 		client_credentials(){};
+		client_credentials(int socket){
+		fd = socket;};
+
 };
 
 class ServerInfo
@@ -39,6 +48,7 @@ class ServerInfo
 		~ServerInfo();
 };
 
+int	nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
 /*
 class	ClientInfo
 {
