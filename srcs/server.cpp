@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/27 06:22:13 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/05/28 03:16:45 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,15 +25,22 @@
 
 int	try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd)
 {
-	std::string nick_cmd = "nick";
+	std::string nick_cmd = "NICK";
+	char		c;
 	std::string cmd_res;
 	size_t			i = 0;
-	while (i < cmd.size() && cmd[i] != ' ' && cmd[i] != '\n')
+	while (i < cmd.size() && cmd[i] != ' ' && cmd[i] != '\n' && cmd[i] != ':')
 	{
 		cmd_res += cmd[i];
 		i++;
 	}
-	std::cout << "function =" << cmd[5] << "->" << cmd.size()<< std::endl;
+	i = 0;
+	while (i < cmd_res.size())
+	{
+		c = toupper(cmd_res[i]);
+		cmd_res[i] = c;
+		i++;
+	}
 	if (cmd_res == nick_cmd)
 		return (nick(client_cred, cmd, index));
 	return -1;
@@ -69,7 +76,7 @@ int main()
 {
 	ServerInfo server_info;
 	std::vector<client_credentials> client_cred;
-	const char *greetings = "Welcome to our Only Fans Server !\n";
+	const char *greetings = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: the server's password\n-nick: to set your nickname\n";
 	ssize_t len = strlen(greetings);
 	int status = 0;
 	int recv_ret = 0;
