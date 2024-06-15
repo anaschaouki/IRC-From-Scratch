@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/18 18:03:05 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/06/15 01:02:17 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,35 @@ sockaddr_in *CreateServerAddress(int port)
 	return res;
 }
 
+int	error_handler(client_credentials &client_cred, size_t num)
+{
+	ssize_t		buff_len;
+	std::string	no431;
+	std::string	no432;
+	std::string	no433;
+	std::string	no461;
+	std::string	no462;
+
+	buff_len = 0;
+	no461 = "Error(461): Not enough parameters\n";
+	no462 = "Error(462): You may not register\n";
+	no431 = "Error(431): No nickname given\n";
+	no432 = "Error(432): invalid nickname only numbers and characters are available !\n";
+	no433 = "Error(433): This nickname is already in use. Please choose a different nickname.\n";
+	if (num == 461)
+	{
+		buff_len = no461.size();
+		if (send(client_cred.fd, no461.c_str(), buff_len, 0) != buff_len)
+			std::cerr << "Error: failed to send error 461 !"<< std::endl;
+	}
+	else if (num == 462)
+	{
+		buff_len = no462.size();
+		if (send(client_cred.fd, no462.c_str(), buff_len, 0) != buff_len)
+			std::cerr << "Error: failed to send error 462 !"<< std::endl;
+	}
+	return 0;
+}
 /*
 addrinfo *CreateIpStruct(const char *ip, const char *port)
 {

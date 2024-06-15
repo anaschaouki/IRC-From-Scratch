@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/18 14:31:28 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/28 03:16:45 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/06/15 01:42:59 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,8 @@
  * int max_fd + 1 for select argument
  */
 
-int	try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd)
+int	try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info)
 {
-	std::string nick_cmd = "NICK";
 	char		c;
 	std::string cmd_res;
 	size_t			i = 0;
@@ -41,8 +40,12 @@ int	try_commands(std::vector<client_credentials> &client_cred, int index, std::s
 		cmd_res[i] = c;
 		i++;
 	}
-	if (cmd_res == nick_cmd)
+	if (cmd_res == "NICK")
 		return (nick(client_cred, cmd, index));
+	if (cmd_res == "USER")
+		return (user(client_cred, cmd, index));
+	if (cmd_res == "PASS")
+		return (pass(client_cred, cmd, index, server_info));
 	return -1;
 }
 
@@ -72,9 +75,14 @@ int	remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_creden
 	return 0;
 }
 
-int main()
+int main(int ac, char **av)
 {
-	ServerInfo server_info;
+	if (ac != 3)
+	{
+		std::cerr << "usage: ./ircserv <port> <password>" << std::endl; 
+		return -1;
+	}
+	ServerInfo server_info(av[2], av[1]);
 	std::vector<client_credentials> client_cred;
 	const char *greetings = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: the server's password\n-nick: to set your nickname\n";
 	ssize_t len = strlen(greetings);
@@ -127,7 +135,7 @@ int main()
 				{
 					server_info.Buffer[recv_ret] = 0;
 					ssize_t buflen = strlen(server_info.Buffer);
-					if (try_commands(client_cred, i, server_info.Buffer) == 0)
+					if (try_commands(client_cred, i, server_info.Buffer, server_info) == 0)
 						continue;
 					if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)
 					{

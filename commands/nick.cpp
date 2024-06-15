@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/27 02:21:18 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/05/28 03:16:46 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/06/14 21:57:11 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,20 +34,13 @@ int	nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 			result.push_back(str);
 	}
 	if (result.size() == 1 || (result.size() == 2 && result[1][0] == ':'))
-	{
-		std::cerr << "Error(431): No nickname given" << std::endl;
-		return 0;
-	}
+		return(error_handler(client_cred[index], 431));
 	else
 	{
 		while (i < result[1].size())
 		{
 			if (check_ifalphanum(result[1][i]) == -1)
-			{
-				std::cout << "invalid nick =" << result[1] << std::endl;
-				std::cerr << "Error(432): invalid nickname only numbers and characters are available !" << std::endl;
-				return 0;
-			}
+				return(error_handler(client_cred[index], 432));
 			if (result[1][i] == '\n' || result[1][i] == '\r')
 				result[1][i] = 0;
 			i++;
@@ -56,10 +49,7 @@ int	nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 	while (i < client_cred.size())
 	{
 		if (client_cred[i].nick_name == result[1] && i != index)
-		{
-			std::cerr << "Error(433): This nickname is already in use. Please choose a different nickname." << std::endl;
-		return 0;
-		}
+			return(error_handler(client_cred[index], 433));
 		i++;
 	}
 	client_cred[index].nick_name = result[1];
