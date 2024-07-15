@@ -11,6 +11,9 @@
 #include <vector>
 #include <sys/poll.h>
 #include <sstream>
+#include <cstring>
+#include <cstdlib>
+#include <cstdio>
 
 #define TRUE 1
 #define FALSE 0
