@@ -12,15 +12,9 @@
 
 #include "../irc.hpp"
 
-int	check_credentials(char **av)
-{
-
-	std::cout << av[1] << std::endl;
-	std::cout << av[2] << std::endl;
-	return 0;
-}
-
-int	CreateTcpSocket()
+// this function creates a socket which is much like a pipe gha other end dyalo
+// katkon another socket chabaka 3ankabotia
+int CreateTcpSocket()
 {
 	int socketfd;
 
@@ -28,7 +22,7 @@ int	CreateTcpSocket()
 	if (socketfd == -1)
 	{
 		std::cerr << "TCP SOCKET CREATION FAILED !" << std::endl;
-		exit (-1);
+		exit(-1);
 	}
 	return socketfd;
 }
@@ -42,14 +36,14 @@ sockaddr_in *CreateServerAddress(int port)
 	return res;
 }
 
-int	error_handler(client_credentials &client_cred, size_t num)
+int error_handler(client_credentials &client_cred, size_t num)
 {
-	ssize_t		buff_len;
-	std::string	no431;
-	std::string	no432;
-	std::string	no433;
-	std::string	no461;
-	std::string	no462;
+	ssize_t buff_len;
+	std::string no431;
+	std::string no432;
+	std::string no433;
+	std::string no461;
+	std::string no462;
 
 	buff_len = 0;
 	no461 = "Error(461): Not enough parameters\n";
@@ -61,13 +55,13 @@ int	error_handler(client_credentials &client_cred, size_t num)
 	{
 		buff_len = no461.size();
 		if (send(client_cred.fd, no461.c_str(), buff_len, 0) != buff_len)
-			std::cerr << "Error: failed to send error 461 !"<< std::endl;
+			std::cerr << "Error: failed to send error 461 !" << std::endl;
 	}
 	else if (num == 462)
 	{
 		buff_len = no462.size();
 		if (send(client_cred.fd, no462.c_str(), buff_len, 0) != buff_len)
-			std::cerr << "Error: failed to send error 462 !"<< std::endl;
+			std::cerr << "Error: failed to send error 462 !" << std::endl;
 	}
 	return 0;
 }

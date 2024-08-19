@@ -30,9 +30,7 @@ int	user(std::vector<client_credentials> &client_cred, std::string data, size_t 
 	std::string					str;
 	std::vector<std::string>	result;
 	std::string					realname;
-	size_t						i;
 
-	i = 0;
 	if (check_if_regist(client_cred[index]) == -1)
 			return 0;
 	while(std::getline(buffer, str, ' '))
