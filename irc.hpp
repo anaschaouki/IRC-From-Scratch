@@ -52,6 +52,18 @@ public:
 	ServerInfo(std::string password, char *port);
 	~ServerInfo();
 };
+
+class Channel
+{
+public:
+	std::string name;
+	std::string password;
+	std::string topic;
+	size_t usr_limit;
+	std::vector<std::string> clients;	 // nickname on irc server cant be changed thus knowing chkon li mjoini
+	std::vector<std::string> moderators; // mods settings anzidhom f class dyal client hadi atholdi gha nickname (for now)
+};
+
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
 int user(std::vector<client_credentials> &client_cred, std::string data, size_t index);
 int pass(std::vector<client_credentials> &client_cred, std::string nickname, size_t index, ServerInfo &server_info);
