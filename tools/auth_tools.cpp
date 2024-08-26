@@ -1,7 +1,7 @@
 
 #include "../irc.hpp"
 
-int try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info)
+int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info)
 {
     char c;
     std::string cmd_res;

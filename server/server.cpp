@@ -5,6 +5,7 @@ int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> 
 {
     int status;
     int recv_ret;
+    std::vector<Channel> channel_list;
 
     status = 0;
     recv_ret = 0;
@@ -54,7 +55,9 @@ int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> 
                     //  normalmo client kaysift hadchi auto b7al limechat ama laknti mkonikti b nc
                     //  ghadirhom manually unless madrtihomch kamlin  you got no access lserver commands lakhrin
                     //  if success ghayarha
-                    if (try_commands(client_cred, i, server_info.Buffer, server_info) == 0)
+                    if (try_auth_commands(client_cred, i, server_info.Buffer, server_info) == 0)
+                        continue;
+                    else if (try_commands(channel_list, client_cred[i], server_info.Buffer) == 0)
                         continue;
                     // else sift l client li sift message lraso (channels cum in soon)
                     if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)
@@ -89,6 +92,7 @@ int launch_server(char **av)
     if (bind(server_info.ListenSocket, (sockaddr *)server_info.ServerIp, sizeof(*server_info.ServerIp)) == -1)
     {
         std::cout << "Socket Binding Failed !" << std::endl;
+        perror("error");
         exit(-1);
     }
 

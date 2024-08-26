@@ -70,8 +70,12 @@ int pass(std::vector<client_credentials> &client_cred, std::string nickname, siz
 int error_handler(client_credentials &client_cred, size_t num);
 int CreateTcpSocket();
 int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> &client_cred);
-int try_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
+int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
 int launch_server(char **av);
 int remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index);
 int add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket);
 sockaddr_in *CreateServerAddress(int port);
+
+// commands
+int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
+int try_commands(std::vector<Channel> &channel_list, client_credentials &client, std::string command);
