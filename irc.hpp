@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <sys/select.h>
 #include <vector>
+#include <map>
 #include <sys/poll.h>
 #include <sstream>
 #include <cstring>
