@@ -39,46 +39,29 @@ sockaddr_in *CreateServerAddress(int port)
 int error_handler(client_credentials &client_cred, size_t num)
 {
 	ssize_t buff_len;
-	std::string no431;
-	std::string no432;
-	std::string no433;
-	std::string no461;
-	std::string no462;
+	std::string error;
 
 	buff_len = 0;
-	no461 = "Error(461): Not enough parameters\n";
-	no462 = "Error(462): You may not register\n";
-	no431 = "Error(431): No nickname given\n";
-	no432 = "Error(432): invalid nickname only numbers and characters are available !\n";
-	no433 = "Error(433): This nickname is already in use. Please choose a different nickname.\n";
-	if (num == 461)
-	{
-		buff_len = no461.size();
-		if (send(client_cred.fd, no461.c_str(), buff_len, 0) != buff_len)
-			std::cerr << "Error: failed to send error 461 !" << std::endl;
-	}
+
+	if (num == 421)
+		error = (client_cred.nick_name + ERR_UNKNOWNCOMMAND_421);
+	else if (num == 451)
+		error = (client_cred.nick_name + ERR_NOTREGISTERED_451);
+	else if (num == 461)
+		error = (client_cred.nick_name + ERR_NEEDMOREPARAMS_461);
 	else if (num == 462)
-	{
-		buff_len = no462.size();
-		if (send(client_cred.fd, no462.c_str(), buff_len, 0) != buff_len)
-			std::cerr << "Error: failed to send error 462 !" << std::endl;
-	}
+		error = (client_cred.nick_name + ERR_ALREADYREGISTERED_462);
+	else if (num == 464)
+		error = (client_cred.nick_name + ERR_PASSWDMISMATCH_464);
+	else if (num == 431)
+		error = (client_cred.nick_name + ERR_NONICKNAMEGIVEN_431);
+	else if (num == 432)
+		error = (client_cred.nick_name + ERR_ERRONEUSNICKNAME_432);
+	else if (num == 433)
+		error = (client_cred.nick_name + ERR_NICKNAMEINUSE_433);
+
+	buff_len = error.size();
+	if (send(client_cred.fd, error.c_str(), buff_len, 0) != buff_len)
+		std::cerr << "Error: failed to send error to clien" << std::endl;
 	return 0;
 }
-/*
-addrinfo *CreateIpStruct(const char *ip, const char *port)
-{
-	struct addrinfo *res;
-	struct addrinfo hints;
-	res = NULL;
-	memset(&hints, 0, sizeof(hints));
-	hints.ai_family = AF_INET;
-	hints.ai_socktype = SOCK_STREAM;
-	if (getaddrinfo(ip, port, &hints, &res) != 0)
-	{
-		std::cout << "IP STRUCT CREATING FAILED !" << std::endl;
-		exit (-1);
-	}
-	return res;
-}
-*/

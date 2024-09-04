@@ -13,7 +13,8 @@ int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> 
     while (true)
     {
         // ghayarha lmiro
-        status = poll(&server_info.fd_list[0], server_info.fd_list.size(), 5000);
+        // status = poll(&server_info.fd_list[0], server_info.fd_list.size(), 5000);
+        status = poll(&server_info.fd_list[0], server_info.fd_list.size(), -1);
         if (status == -1 || status == 0)
             perror("poll");
         else if (server_info.fd_list[0].revents & POLLIN)
@@ -27,7 +28,6 @@ int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> 
             if (send((server_info.fd_list.end() - 1)->fd, server_info.greetings_message, len, 0) != len)
             {
                 std::cerr << "Greeting Message Failed To Send For " << (server_info.fd_list.end() - 2)->fd << " !" << std::endl;
-                exit(-1);
             }
             std::cout << "Greeting Message sent !" << std::endl;
         }
@@ -55,9 +55,10 @@ int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> 
                     //  normalmo client kaysift hadchi auto b7al limechat ama laknti mkonikti b nc
                     //  ghadirhom manually unless madrtihomch kamlin  you got no access lserver commands lakhrin
                     //  if success ghayarha
+                    // hna check if auth see lakano creds khawin
                     if (try_auth_commands(client_cred, i, server_info.Buffer, server_info) == 0)
                         continue;
-                    else if (try_commands(channel_list, client_cred[i], server_info.Buffer) == 0)
+                    else if (try_commands(channel_list, client_cred[i], server_info.Buffer) == 0 && client_cred[i].user_auth == 1)
                         continue;
                     // else sift l client li sift message lraso (channels cum in soon)
                     if (send(server_info.fd_list[i].fd, server_info.Buffer, buflen, 0) != buflen)

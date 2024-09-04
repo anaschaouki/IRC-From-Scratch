@@ -16,67 +16,46 @@
 #include <cstdlib>
 #include <cstdio>
 
+#include "./classes/clientClass/clientCredentials.hpp"
+#include "./classes/channelClass/channelInfo.hpp"
+#include "./classes/serverClass/serverInfo.hpp"
+
 #define TRUE 1
 #define FALSE 0
 
-class client_credentials
-{
-public:
-	int fd;
-	int user_auth;
-	int pass_valid;
-	std::string nick_name;
-	std::string user_name;
-	std::string real_name;
-	;
-	client_credentials() { pass_valid = 0; };
-	client_credentials(int socket)
-	{
-		fd = socket;
-	};
-};
+// not specific to one command
+#define ERR_UNKNOWNCOMMAND_421 " :Unknown command\n"
+#define ERR_NOTREGISTERED_451 " :You have not registered\n"
+#define ERR_NEEDMOREPARAMS_461 " :Not enough parameters\n"
+#define ERR_ALREADYREGISTERED_462 " :You may not register\n"
+// nick
+#define ERR_NONICKNAMEGIVEN_431 " :No nickname given\n"
+#define ERR_ERRONEUSNICKNAME_432 " :Invalid nickname only numbers and characters are available !\n"
+#define ERR_NICKNAMEINUSE_433 " :This nickname is already in use. Please choose a different nickname.\n"
 
-class ServerInfo
-{
-public:
-	int ListenSocket;			   // master socket
-	std::string server_pass;	   // server password
-	const char *greetings_message; // the only fans greetings message
-	int activity;				   // return value of select
-	struct sockaddr_in *ServerIp;  // struct for server address
-	char Buffer[1024];			   // buffer to store the recieved data
-	size_t sizerecieved;		   // size of buffer
-	int fd;
-	int new_client;
-	std::vector<struct pollfd> fd_list;
-	ServerInfo();
-	ServerInfo(std::string password, char *port);
-	~ServerInfo();
-};
+// pass
+#define ERR_PASSWDMISMATCH_464 " :Password incorrect\n"
 
-class Channel
-{
-public:
-	std::string name;
-	std::string password;
-	std::string topic;
-	size_t usr_limit;
-	std::vector<std::string> clients;	 // nickname on irc server cant be changed thus knowing chkon li mjoini
-	std::vector<std::string> moderators; // mods settings anzidhom f class dyal client hadi atholdi gha nickname (for now)
-};
+class ServerInfo;
+class client_credentials;
+class Channel;
+
+int CreateTcpSocket();
+sockaddr_in *CreateServerAddress(int port);
+int error_handler(client_credentials &client_cred, size_t num);
+
+// server functions
+int launch_server(char **av);
+int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> &client_cred);
+int add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket);
+int remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index);
+
+int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
+int try_commands(std::vector<Channel> &channel_list, client_credentials &client, std::string command);
 
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
 int user(std::vector<client_credentials> &client_cred, std::string data, size_t index);
 int pass(std::vector<client_credentials> &client_cred, std::string nickname, size_t index, ServerInfo &server_info);
-int error_handler(client_credentials &client_cred, size_t num);
-int CreateTcpSocket();
-int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> &client_cred);
-int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
-int launch_server(char **av);
-int remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index);
-int add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket);
-sockaddr_in *CreateServerAddress(int port);
 
 // commands
 int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
-int try_commands(std::vector<Channel> &channel_list, client_credentials &client, std::string command);
