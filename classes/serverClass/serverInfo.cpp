@@ -9,7 +9,7 @@ ServerInfo::ServerInfo(std::string password, char *port)
     int true_val = 1;
 
     // tar7ib 7aar
-    greetings_message = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: the server's password\n-nick: to set your nickname\n";
+    greetings_message = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: Usage PASS <password> \n-nick: NICK <nickname>\n-user: USER <username> 0 * <realname>\n";
 
     // hada howa lmodir li kayjiri clients wach daro chi 7araka such as sending a message or leaving the server aka listen socket
     // function sir liha l tools
@@ -31,7 +31,8 @@ ServerInfo::ServerInfo(std::string password, char *port)
     struct pollfd listen_fd;
     listen_fd.fd = ListenSocket;
     listen_fd.events = POLLIN;
-
+    for (int i = 0; i < 1024; i++)
+        Buffer[i] = 0;
     // الكلمة السرية للسيرفر
     server_pass = password;
 

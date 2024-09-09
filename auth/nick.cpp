@@ -12,35 +12,36 @@
 
 #include "../irc.hpp"
 
-int	check_ifalphanum(char c)
+int check_ifalphanum(char c)
 {
-	if (isdigit(c) || isalpha(c) || c == '\n' || c == '\r'|| c == '_')
+	if (isdigit(c) || isalpha(c) || c == '\n' || c == '\r' || c == '_')
 		return 0;
 	return -1;
 }
 
-int	nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index)
+// pass bug not enough...
+int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index)
 {
-	std::stringstream 		buffer(nickname);
-	std::string 			str;
+	std::stringstream buffer(nickname);
+	std::string str;
 	std::vector<std::string> result;
-	size_t						i;
+	size_t i;
 
 	i = 0;
 	std::cout << "og =" << nickname << std::endl;
-	while(std::getline(buffer, str, ' '))
+	while (std::getline(buffer, str, ' '))
 	{
 		if (str[0] != '\0' && str[0] != ' ' && str[0] != '\n')
 			result.push_back(str);
 	}
 	if (result.size() == 1 || (result.size() == 2 && result[1][0] == ':'))
-		return(error_handler(client_cred[index], 431));
+		return (error_handler(client_cred[index], 431));
 	else
 	{
 		while (i < result[1].size())
 		{
 			if (check_ifalphanum(result[1][i]) == -1)
-				return(error_handler(client_cred[index], 432));
+				return (error_handler(client_cred[index], 432));
 			if (result[1][i] == '\n' || result[1][i] == '\r')
 				result[1][i] = 0;
 			i++;
@@ -49,7 +50,7 @@ int	nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 	while (i < client_cred.size())
 	{
 		if (client_cred[i].nick_name == result[1] && i != index)
-			return(error_handler(client_cred[index], 433));
+			return (error_handler(client_cred[index], 433));
 		i++;
 	}
 	client_cred[index].nick_name = result[1];

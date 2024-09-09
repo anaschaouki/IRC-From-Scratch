@@ -19,12 +19,15 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	std::string command;
 	std::stringstream buffer(cmd);
 	getline(buffer, command, ' ');
+	while (command.empty())
+		getline(buffer, command, ' ');
 	while (getline(buffer, password, ' '))
 	{
 	}
 	if (!password.empty() && password[password.length() - 1] == '\n')
 		password.erase(password.length() - 1, password.length());
 	// pass w user
+	// dunno behiavor if dkhelti password correct w during auth dkhltiha
 	if (client_cred[index].user_auth == 1)
 		return (error_handler(client_cred[index], 462));
 	else if (password.empty())
