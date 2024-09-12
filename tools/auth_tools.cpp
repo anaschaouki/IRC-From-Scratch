@@ -15,7 +15,7 @@ int sendAutheticationSuccess(client_credentials &client_cred)
 
 int checkIfAuthComplete(client_credentials &client)
 {
-    if ((client.pass_valid = 1 && client.nick_name != "*") &&
+    if ((client.pass_valid == 1 && client.nick_name != "*") &&
         (!client.user_name.empty() && !client.nick_name.empty()))
     {
         client.user_auth = 1;

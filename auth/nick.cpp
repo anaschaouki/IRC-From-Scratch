@@ -20,6 +20,7 @@ int check_ifalphanum(char c)
 }
 
 // pass bug not enough...
+// duplicated nicks check for them
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index)
 {
 	std::stringstream buffer(nickname);

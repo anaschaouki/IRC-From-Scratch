@@ -46,12 +46,11 @@ int error_handler(client_credentials &client_cred, size_t num);
 
 // server functions
 int launch_server(char **av);
-int launch_server_loop(ServerInfo &server_info, std::vector<client_credentials> &client_cred);
 int add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket);
 int remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index);
 
 int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
-int try_commands(std::vector<Channel> &channel_list, client_credentials &client, std::string command);
+int try_commands(std::vector<Channel> &channel_list, std::vector<client_credentials> clients, client_credentials &client, std::string command);
 
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
 int user(std::vector<client_credentials> &client_cred, std::string data, size_t index);
@@ -59,3 +58,4 @@ int pass(std::vector<client_credentials> &client_cred, std::string nickname, siz
 
 // commands
 int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
+int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);

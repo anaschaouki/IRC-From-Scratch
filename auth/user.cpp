@@ -53,23 +53,19 @@ int user(std::vector<client_credentials> &client_cred, std::string data, size_t 
 	client_cred[index].user_name = result[0];
 	if (result[3][0] == ':')
 	{
-		if (result.size() == 4) // user g g g :name
+		if (result[3].length() < 2) // user g g g : name name
+		{
+			for (size_t i = 4; i < result.size(); i++)
+				client_cred[index].real_name += result[i];
+		}
+		if (result.size() >= 4) // user g g g :name / user g g g :name name...
 		{
 			puts("haaah");
 			std::cout << ">" << result[3] << "<" << std::endl;
 			result[3].erase(0, 1);
 			client_cred[index].real_name = result[3];
-		}
-		else if (result.size() > 4) // user g g g :name name name
-		{
-			result[3].erase(0, 1);
-			for (size_t i = 3; i < result.size(); i++)
-				client_cred[index].real_name += result[i];
-		}
-		else // user g g g : name name
-		{
 			for (size_t i = 4; i < result.size(); i++)
-				client_cred[index].real_name += result[i];
+				client_cred[index].real_name += (" " + result[i]);
 		}
 	}
 	else // user g g g name
@@ -78,6 +74,7 @@ int user(std::vector<client_credentials> &client_cred, std::string data, size_t 
 	std::cout << "real= " << client_cred[index].real_name << std::endl;
 	return 0;
 }
-// Command: USER
+// warning new line at last still there
+// Command: USER            igonred    ignored
 // Parameters: <username> <hostname> <servername> <realname>
 // Example: USER guest tolmoon tolsun :Ronnie Reagan

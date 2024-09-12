@@ -15,7 +15,7 @@ int sendGreetingsMsg(ServerInfo &server_info)
 // scs
 // hehe scs :Unknown command
 //  pass
-int launchServerLoop(ServerInfo &server_info, std::vector<client_credentials> &clients, std::vector<Channel> &channels)
+int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials> &clients, std::vector<Channel> &channels)
 {
 	int status;
 
@@ -38,7 +38,7 @@ int launchServerLoop(ServerInfo &server_info, std::vector<client_credentials> &c
 					continue;
 				if (try_auth_commands(clients, i, server_info.Buffer, server_info) == 0)
 					continue;
-				else if (try_commands(channels, clients[i], server_info.Buffer) == 0)
+				else if (try_commands(channels, clients, clients[i], server_info.Buffer) == 0)
 					continue;
 			}
 		}
@@ -62,43 +62,28 @@ int initiateServerLoop(ServerInfo &server_info, std::vector<client_credentials> 
 			add_client(server_info.fd_list, clients, server_info.ListenSocket);
 			sendGreetingsMsg(server_info);
 		}
-		launchServerLoop(server_info, clients, channels);
+		checkClientsActivity(server_info, clients, channels);
 	}
 }
 
 int launch_server(char **av)
 {
-	// sir l classes folder w irc.hpp hh
 	ServerInfo server_info(av[2], av[1]);
 	std::vector<client_credentials> client_cred;
-
-	// need the lenght of the string sent since send() if successful
-	// return the lenght of the string thus compare the return with the lenght to ensure it was successful
-	//( ＾◡＾)っ✂╰⋃╯
-
-	// 3la wed return values
 	int status = 0;
 
-	// bind asidi katchd lk port number li bghitih w katrd socket responsible 3lih
-	// hence the name bind is more like a slave trader
-	// the port is a slave w bind 9iydato lih socket f mo9ata3a
 	if (bind(server_info.ListenSocket, (sockaddr *)server_info.ServerIp, sizeof(*server_info.ServerIp)) == -1)
 	{
 		std::cout << "Socket Binding Failed !" << std::endl;
 		perror("error");
 		exit(-1);
 	}
-
-	// siir lmiro ghayarha
 	status = listen(server_info.ListenSocket, 5);
 	if (status != 0)
 	{
 		std::cout << "listen Failed !" << std::endl;
 		exit(-1);
 	}
-
-	// vector dyal class dyal clients aka clientinfo kanzido fiha
-	// awal socket li howa lboss
 	client_cred.push_back(server_info.ListenSocket);
 	status = initiateServerLoop(server_info, client_cred);
 	return (status);
