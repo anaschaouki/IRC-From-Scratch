@@ -26,16 +26,21 @@ int getData(std::string &command, std::vector<std::string> &targets, std::string
 
 	while (cmd.empty())
 		getline(buffer, cmd, ' ');
-	while (target.empty())
-		getline(buffer, target, ' ');
+	while (getline(buffer, target, ' '))
+	{
+		if (!target.empty() && (target[0] != '\0' && target[0] != ' ' && target[0] != '\n'))
+			break;
+	}
 	if (!target.empty())
 		getTargets(target, targets);
-	while (message.empty())
-		getline(buffer, message, ' ');
+	while (getline(buffer, message, ' '))
+	{
+		if (!message.empty() && (message[0] != '\0' && message[0] != ' ' && message[0] != '\n'))
+			break;
+	}
 	std::cout << "1 >" << cmd << "<" << std::endl;
 	std::cout << "2 >" << target << "<" << std::endl;
 	std::cout << "3 >" << message << "<" << std::endl;
-	// if message is missing error here
 	return 0;
 }
 
@@ -60,14 +65,19 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 {
 	std::vector<std::string> targets;
 	std::string message;
-	size_t message_len;
+	ssize_t message_len;
 	client_credentials target_info;
 	getData(command, targets, message);
+	std::cout << targets.size() << std::endl;
+	if (message.empty() && targets.size() == 0)
+		return (error_handler(client, 461));
+	if (message.empty())
+		return (error_handler(client, 412));
+
 	for (size_t i = 0; i < targets.size(); i++)
 	{
 		if (checkIfTargetExist(clients, targets[i], target_info) == 0)
 		{
-			puts("in");
 			if (!message.empty() && message[message.length() - 1] == '\n')
 				message.erase(message.length() - 1, message.length());
 			client.recent_cmd = message;
