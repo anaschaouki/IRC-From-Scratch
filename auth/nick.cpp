@@ -39,12 +39,12 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 		return (error_handler(client_cred[index], 431));
 	else
 	{
+		if (!result[1].empty() && result[1][result[1].length() - 1] == '\n')
+			result[1].erase(result[1].length() - 1, result[1].length());
 		while (i < result[1].size())
 		{
 			if (check_ifalphanum(result[1][i]) == -1)
 				return (error_handler(client_cred[index], 432));
-			if (result[1][i] == '\n' || result[1][i] == '\r')
-				result[1][i] = 0;
 			i++;
 		}
 	}

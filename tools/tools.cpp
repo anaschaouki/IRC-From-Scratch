@@ -43,6 +43,8 @@ int error_handler(client_credentials &client_cred, size_t num)
 
 	buff_len = 0;
 
+	if (num == 401)
+		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_NOSUCHNICK_401);
 	if (num == 421)
 		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_UNKNOWNCOMMAND_421);
 	else if (num == 451)

@@ -74,6 +74,7 @@ int user(std::vector<client_credentials> &client_cred, std::string data, size_t 
 	std::cout << "real= " << client_cred[index].real_name << std::endl;
 	return 0;
 }
+// user a a aa  bug
 // warning new line at last still there
 // Command: USER            igonred    ignored
 // Parameters: <username> <hostname> <servername> <realname>

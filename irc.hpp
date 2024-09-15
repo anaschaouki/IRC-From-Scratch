@@ -24,6 +24,7 @@
 #define FALSE 0
 
 // not specific to one command
+#define ERR_NOSUCHNICK_401 " :No such nick/channel"
 #define ERR_UNKNOWNCOMMAND_421 " :Unknown command\n"
 #define ERR_NOTREGISTERED_451 " :You have not registered\n"
 #define ERR_NEEDMOREPARAMS_461 " :Not enough parameters\n"
