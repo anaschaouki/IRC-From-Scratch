@@ -25,6 +25,8 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 		join_cmd(command, channel_list, client);
 	else if ("PRIVMSG" == cmd)
 		privmsg(clients, client, command);
+	else if ("TOPIC" == cmd)
+		topic(channel_list, client, command);
 	else
 		error_handler(client, 421);
 	return 0;

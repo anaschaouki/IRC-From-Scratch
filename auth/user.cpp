@@ -13,65 +13,84 @@
 #include "../irc.hpp"
 
 // checks if the user already registered
-int check_if_regist(client_credentials &client_cred)
+int check_if_regist(client_credentials &client)
 {
-	if (!client_cred.user_name.empty() || !client_cred.real_name.empty())
+	if (!client.user_name.empty() || !client.real_name.empty())
 	{
-		error_handler(client_cred, 462);
+		error_handler(client, 462);
 		return -1;
 	}
 	return 0;
 }
 
-int user(std::vector<client_credentials> &client_cred, std::string data, size_t index)
+int parseArgs(std::string data, std::vector<std::string> &parsed_args)
 {
-	std::string str;
-	std::vector<std::string> result;
+	std::stringstream buffer(data);
+	std::string temp;
 	std::string realname;
 
-	if (client_cred[index].user_auth == 1)
-		return (error_handler(client_cred[index], 462));
-	if (!data.empty() && data[data.length() - 1] == '\n')
-		data.erase(data.length() - 1, data.length());
-	std::stringstream buffer(data);
-	std::getline(buffer, str, ' ');
-	while (str.empty())
-		std::getline(buffer, str, ' ');
-	while (std::getline(buffer, str, ' '))
+	while (std::getline(buffer, temp, ' '))
 	{
-		while (str.empty())
-			std::getline(buffer, str, ' ');
-		std::cout << "lo7 " << str << std::endl;
-		result.push_back(str);
+		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+			break;
 	}
-	std::cout << "latay " << result.size() << std::endl;
-	std::cout << "lakhar >" << result[3] << "< | >" << result[3].length() << std::endl;
-	if (result.size() < 4)
-		return (error_handler(client_cred[index], 461));
-	if (result[3][0] == ':' && (result[3].length() < 2 && result.size() < 5))
-		return (error_handler(client_cred[index], 461));
-	client_cred[index].user_name = result[0];
-	if (result[3][0] == ':')
+	while (std::getline(buffer, temp, ' '))
 	{
-		if (result[3].length() < 2) // user g g g : name name
+		if (temp.empty())
 		{
-			for (size_t i = 4; i < result.size(); i++)
-				client_cred[index].real_name += result[i];
+			while (getline(buffer, temp, ' '))
+			{
+				if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+					break;
+			}
 		}
-		if (result.size() >= 4) // user g g g :name / user g g g :name name...
+		parsed_args.push_back(temp);
+	}
+	return 0;
+}
+
+int fillupCredentials(client_credentials &client, std::vector<std::string> parsed_args)
+{
+	if (parsed_args.size() < 4)
+		return (error_handler(client, 461));
+	if (parsed_args[3][0] == ':' && (parsed_args[3].length() < 2 && parsed_args.size() < 5))
+		return (error_handler(client, 461));
+	client.user_name = parsed_args[0];
+	if (parsed_args[3][0] == ':')
+	{
+		if (parsed_args[3].length() < 2) // user g g g : name name
 		{
-			puts("haaah");
-			std::cout << ">" << result[3] << "<" << std::endl;
-			result[3].erase(0, 1);
-			client_cred[index].real_name = result[3];
-			for (size_t i = 4; i < result.size(); i++)
-				client_cred[index].real_name += (" " + result[i]);
+			for (size_t i = 4; i < parsed_args.size(); i++)
+				client.real_name += parsed_args[i];
+		}
+		if (parsed_args.size() >= 4) // user g g g :name / user g g g :name name...
+		{
+			parsed_args[3].erase(0, 1);
+			client.real_name = parsed_args[3];
+			for (size_t i = 4; i < parsed_args.size(); i++)
+				client.real_name += (" " + parsed_args[i]);
 		}
 	}
 	else // user g g g name
-		client_cred[index].real_name = result[3];
-	std::cout << "user = " << client_cred[index].user_name << std::endl;
-	std::cout << "real= " << client_cred[index].real_name << std::endl;
+		client.real_name = parsed_args[3];
+
+	return 0;
+}
+
+int user(client_credentials &client, std::string data)
+{
+	std::string str;
+	std::vector<std::string> parsed_args;
+	std::string realname;
+
+	if (client.user_auth == 1)
+		return (error_handler(client, 462));
+	if (!data.empty() && data[data.length() - 1] == '\n')
+		data.erase(data.length() - 1, data.length());
+	parseArgs(data, parsed_args);
+	fillupCredentials(client, parsed_args);
+	std::cout << "user = " << client.user_name << std::endl;
+	std::cout << "real= " << client.real_name << std::endl;
 	return 0;
 }
 // user a a aa  bug

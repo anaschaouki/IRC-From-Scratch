@@ -45,12 +45,16 @@ int error_handler(client_credentials &client_cred, size_t num)
 
 	if (num == 401)
 		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_NOSUCHNICK_401);
-	if (num == 404)
+	else if (num == 403)
+		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_NOSUCHCHANNEL_403);
+	else if (num == 404)
 		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_CANNOTSENDTOCHAN_404);
-	if (num == 412)
+	else if (num == 412)
 		error = (client_cred.nick_name + " " + ERR_NOTEXTTOSEND_412);
-	if (num == 421)
+	else if (num == 421)
 		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_UNKNOWNCOMMAND_421);
+	else if (num == 442)
+		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_NOTONCHANNEL_442);
 	else if (num == 451)
 		error = (client_cred.nick_name + ERR_NOTREGISTERED_451);
 	else if (num == 461)

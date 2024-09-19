@@ -26,11 +26,13 @@
 // not specific to one command
 // privmsg
 #define ERR_NOSUCHNICK_401 " :No such nick/channel\n"
+#define ERR_NOSUCHCHANNEL_403 " :No such channel\n"
 #define ERR_CANNOTSENDTOCHAN_404 " :Cannot send to channel\n"
 #define ERR_NOTEXTTOSEND_412 " :No text to send\n"
 
 #define ERR_NOSUCHCHANNEL_403 " :No such channel\n"
 #define ERR_UNKNOWNCOMMAND_421 " :Unknown command\n"
+#define ERR_NOTONCHANNEL_442 " :You're not on that channel\n"
 #define ERR_NOTREGISTERED_451 " :You have not registered\n"
 #define ERR_NEEDMOREPARAMS_461 " :Not enough parameters\n"
 #define ERR_ALREADYREGISTERED_462 " :You may not register\n"
@@ -59,9 +61,10 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 int try_commands(std::vector<Channel> &channel_list, std::vector<client_credentials> clients, client_credentials &client, std::string command);
 
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
-int user(std::vector<client_credentials> &client_cred, std::string data, size_t index);
+int user(client_credentials &client, std::string data);
 int pass(std::vector<client_credentials> &client_cred, std::string nickname, size_t index, ServerInfo &server_info);
 
 // commands
 int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
 int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
+int topic(std::vector<Channel> channels, client_credentials &client, std::string command);

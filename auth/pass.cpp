@@ -18,11 +18,16 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	std::string password;
 	std::string command;
 	std::stringstream buffer(cmd);
-	getline(buffer, command, ' ');
-	while (command.empty())
-		getline(buffer, command, ' ');
+
+	while (getline(buffer, command, ' '))
+	{
+		if (!command.empty() && (command[0] != '\0' && command[0] != ' ' && command[0] != '\n'))
+			break;
+	}
 	while (getline(buffer, password, ' '))
 	{
+		if (!password.empty() && (password[0] != '\0' && password[0] != ' ' && password[0] != '\n'))
+			break;
 	}
 	if (!password.empty() && password[password.length() - 1] == '\n')
 		password.erase(password.length() - 1, password.length());
