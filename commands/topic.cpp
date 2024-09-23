@@ -1,6 +1,16 @@
 
 #include "../irc.hpp"
 
+int getChannelIndex(std::string channel_name, std::vector<Channel> &channels)
+{
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		if (channel_name == channels[i].name)
+			return i;
+	}
+	return -1;
+}
+
 int parseCommand(std::string &channel, std::string &argument, std::string command)
 {
 	std::string temp;
@@ -20,8 +30,10 @@ int parseCommand(std::string &channel, std::string &argument, std::string comman
 	}
 	while (getline(buffer, temp, ' '))
 	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			argument += temp + ' ';
+		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n') && argument.empty())
+			argument = temp;
+		else if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+			argument += (' ' + temp);
 	}
 	if (!channel.empty() && channel[channel.size() - 1] == '\n')
 		channel.erase(channel.size() - 1, channel.size());
@@ -42,7 +54,7 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 		if (channel == channels[i].name)
 		{
 			channel_exist = TRUE;
-			for (int d = 0; d < channels[i].clients.size(); d++)
+			for (size_t d = 0; d < channels[i].clients.size(); d++)
 			{
 				if (client.nick_name == channels[i].clients[d])
 				{
@@ -68,6 +80,95 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 	return 1;
 }
 
+int getTopicVec(std::vector<std::string> topic_vec, std::string argument)
+{
+	std::stringstream buffer(argument);
+	std::string temp;
+	std::string realname;
+
+	while (std::getline(buffer, temp, ' '))
+	{
+		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+			break;
+	}
+	while (std::getline(buffer, temp, ' '))
+	{
+		if (temp.empty())
+		{
+			while (getline(buffer, temp, ' '))
+			{
+				if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+					break;
+			}
+		}
+		topic_vec.push_back(temp);
+	}
+	return 0;
+}
+
+int isMod(Channel &channel, client_credentials &client)
+{
+	for (size_t i = 0; i < channel.moderators.size(); i++)
+	{
+		if (client.nick_name == channel.moderators[i])
+		{
+			return TRUE;
+			break;
+		}
+	}
+	return FALSE;
+}
+
+int executeCommand(std::string channel, std::string argument, client_credentials &client, std::vector<Channel> channels)
+{
+
+	ssize_t message_size;
+	std::vector<std::string> topic_vec;
+	size_t index = getChannelIndex(channel, channels);
+	int is_mod = isMod(channels[index], client);
+	if (argument.empty())
+	{
+		if (channels[index].topic.empty())
+			return (error_handler(client, 331));
+		message_size = channels[index].topic.size();
+		if (send(client.fd, channels[index].topic.c_str(), message_size, 0) != message_size)
+		{
+			std::cerr << "Error: cannot send topic message" << std::endl;
+			return 0;
+		}
+	}
+	else if (argument == ":")
+	{
+		if (channels[index].topic.empty())
+			return (error_handler(client, 331));
+		else
+			channels[index].topic.clear();
+	}
+	else if (argument[0] == ':' && argument.size() > 2)
+	{
+		if (is_mod == FALSE)
+			return (error_handler(client, 482));
+		getTopicVec(topic_vec, argument);
+		if (!channels[index].topic.empty())
+			channels[index].topic.empty();
+		if (topic_vec[0].length() < 2) // user g g g : name name
+		{
+			for (size_t i = 1; i < topic_vec.size(); i++)
+				channels[index].topic += topic_vec[i];
+		}
+		else if (topic_vec[0][0] == ':' && topic_vec[0].length() > 1) // user g g g :name / user g g g :name name...
+		{
+			topic_vec[0].erase(0, 1);
+			channels[index].topic = topic_vec[0];
+			for (size_t i = 1; i < topic_vec.size(); i++)
+				channels[index].topic += (" " + topic_vec[i]);
+		}
+		else // user g g g name
+			channels[index].topic = topic_vec[0];
+	}
+	return 0;
+}
+
 int topic(std::vector<Channel> channels, client_credentials &client, std::string command)
 {
 	std::string channel;
@@ -77,6 +178,7 @@ int topic(std::vector<Channel> channels, client_credentials &client, std::string
 	std::cout << "argument asi " << argument << std::endl;
 	if (checkForErrors(channel, argument, client, channels) == 0)
 		return 0;
+	executeCommand(channel, argument, client, channels);
 	return 0;
 }
 
@@ -86,3 +188,4 @@ int topic(std::vector<Channel> channels, client_credentials &client, std::string
 //   TOPIC #test :                   ; Clearing the topic on "#test"
 
 //   TOPIC #test                     ; Checking the topic for "#test"
+// test if newline gets added with a space to the end for  TOPIC #test    |end meaning there are spaces

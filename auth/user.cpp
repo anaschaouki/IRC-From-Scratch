@@ -63,7 +63,7 @@ int fillupCredentials(client_credentials &client, std::vector<std::string> parse
 			for (size_t i = 4; i < parsed_args.size(); i++)
 				client.real_name += parsed_args[i];
 		}
-		if (parsed_args.size() >= 4) // user g g g :name / user g g g :name name...
+		else if (parsed_args.size() >= 4) // user g g g :name / user g g g :name name...
 		{
 			parsed_args[3].erase(0, 1);
 			client.real_name = parsed_args[3];

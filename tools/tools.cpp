@@ -69,7 +69,8 @@ int error_handler(client_credentials &client_cred, size_t num)
 		error = (client_cred.nick_name + ERR_ERRONEUSNICKNAME_432);
 	else if (num == 433)
 		error = (client_cred.nick_name + ERR_NICKNAMEINUSE_433);
-
+	else if (num == 482)
+		error = (client_cred.nick_name + " " + client_cred.recent_cmd + ERR_CHANOPRIVSNEEDED_482);
 	buff_len = error.size();
 	if (send(client_cred.fd, error.c_str(), buff_len, 0) != buff_len)
 		std::cerr << "Error: failed to send error to clien" << std::endl;

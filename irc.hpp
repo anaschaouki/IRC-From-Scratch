@@ -23,12 +23,12 @@
 #define TRUE 1
 #define FALSE 0
 
-// not specific to one command
-// privmsg
+#define RPL_NOTOPIC_331 " :No topic is set"
 #define ERR_NOSUCHNICK_401 " :No such nick/channel\n"
 #define ERR_NOSUCHCHANNEL_403 " :No such channel\n"
 #define ERR_CANNOTSENDTOCHAN_404 " :Cannot send to channel\n"
 #define ERR_NOTEXTTOSEND_412 " :No text to send\n"
+#define ERR_CHANOPRIVSNEEDED_482 " :You're not channel operator\n"
 
 #define ERR_NOSUCHCHANNEL_403 " :No such channel\n"
 #define ERR_UNKNOWNCOMMAND_421 " :Unknown command\n"
