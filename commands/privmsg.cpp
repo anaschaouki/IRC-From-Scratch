@@ -24,8 +24,11 @@ int getData(std::string &command, std::vector<std::string> &targets, std::string
 
 	std::stringstream buffer(command);
 
-	while (cmd.empty())
-		getline(buffer, cmd, ' ');
+	while (getline(buffer, cmd, ' '))
+	{
+		if (!cmd.empty() && (cmd[0] != '\0' && cmd[0] != ' ' && cmd[0] != '\n'))
+			break;
+	}
 	while (getline(buffer, target, ' '))
 	{
 		if (!target.empty() && (target[0] != '\0' && target[0] != ' ' && target[0] != '\n'))
@@ -38,6 +41,7 @@ int getData(std::string &command, std::vector<std::string> &targets, std::string
 		if (!message.empty() && (message[0] != '\0' && message[0] != ' ' && message[0] != '\n'))
 			break;
 	}
+	buffer.clear();
 	std::cout << "1 >" << cmd << "<" << std::endl;
 	std::cout << "2 >" << target << "<" << std::endl;
 	std::cout << "3 >" << message << "<" << std::endl;
@@ -61,6 +65,8 @@ int checkIfTargetExist(std::vector<client_credentials> &clients, std::string tar
 	return 0;
 }
 
+// until channels are done then add channel features
+// add : hi dude you forgot to add this feature
 int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command)
 {
 	std::vector<std::string> targets;
@@ -85,6 +91,8 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 		}
 		else
 		{
+			if (!message.empty() && message[message.length() - 1] != '\n')
+				message += '\n';
 			message_len = strlen(message.c_str());
 			if (send(target_info.fd, message.c_str(), message_len, 0) != message_len)
 				std::cerr << "Error: " << "failed to send message to target !" << std::endl;
