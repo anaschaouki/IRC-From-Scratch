@@ -27,6 +27,8 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 		privmsg(clients, client, command);
 	else if ("TOPIC" == cmd)
 		topic(channel_list, client, command);
+	else if ("KICK" == cmd)
+		kick(command, channel_list, clients, client);
 	else
 		error_handler(client, 421);
 	return 0;

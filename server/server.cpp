@@ -78,7 +78,7 @@ int launch_server(char **av)
 		perror("error");
 		exit(-1);
 	}
-	status = listen(server_info.ListenSocket, 5);
+	status = listen(server_info.ListenSocket, 200);
 	if (status != 0)
 	{
 		std::cout << "listen Failed !" << std::endl;

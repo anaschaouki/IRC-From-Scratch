@@ -68,3 +68,4 @@ int pass(std::vector<client_credentials> &client_cred, std::string nickname, siz
 int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
 int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
 int topic(std::vector<Channel> channels, client_credentials &client, std::string command);
+int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client);
