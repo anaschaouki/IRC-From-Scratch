@@ -29,6 +29,7 @@
 #define ERR_CANNOTSENDTOCHAN_404 " :Cannot send to channel\n"
 #define ERR_NOTEXTTOSEND_412 " :No text to send\n"
 #define ERR_CHANOPRIVSNEEDED_482 " :You're not channel operator\n"
+#define ERR_USERNOTINCHANNEL_441 " :They aren't on that channel\n"
 
 #define ERR_NOSUCHCHANNEL_403 " :No such channel\n"
 #define ERR_UNKNOWNCOMMAND_421 " :Unknown command\n"
