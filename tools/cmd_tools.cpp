@@ -7,7 +7,7 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 	std::string cmd;
 	std::stringstream buffer(command);
 
-	if (client.user_auth == 0)
+	if (client.getUserAuth() == 0)
 		return (error_handler(client, 451));
 	getline(buffer, cmd, ' ');
 	while (cmd.empty())
@@ -17,7 +17,7 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 	if (cmd[cmd.length() - 1] == '\n')
 		cmd.erase(cmd.length() - 1, cmd.length());
 	std::cout << ">" << cmd << "<" << std::endl;
-	client.recent_cmd = cmd;
+	client.setrecentCmd(cmd);
 	for (size_t i = 0; i < cmd.size(); i++)
 		cmd[i] = toupper(cmd[i]);
 	std::cout << ">" << cmd << "<" << std::endl;

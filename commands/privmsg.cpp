@@ -52,11 +52,11 @@ int checkIfTargetExist(std::vector<client_credentials> &clients, std::string tar
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].nick_name[clients[i].nick_name.length() - 1] == '\r')
-			clients[i].nick_name.erase(clients[i].nick_name.length() - 1, clients[i].nick_name.length());
-		std::cout << ">" << clients[i].nick_name << "<" << ">" << target << "<" << std::endl;
-		std::cout << ">" << clients[i].nick_name.length() << "<" << ">" << target.length() << "<" << std::endl;
-		if (clients[i].nick_name == target)
+		if (clients[i].getNickName()[clients[i].getNickName().length() - 1] == '\r')
+			clients[i].getNickName().erase(clients[i].getNickName().length() - 1, clients[i].getNickName().length());
+		std::cout << ">" << clients[i].getNickName() << "<" << ">" << target << "<" << std::endl;
+		std::cout << ">" << clients[i].getNickName().length() << "<" << ">" << target.length() << "<" << std::endl;
+		if (clients[i].getNickName() == target)
 		{
 			target_info = clients[i];
 			return 1;
@@ -86,7 +86,7 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 		{
 			if (!message.empty() && message[message.length() - 1] == '\n')
 				message.erase(message.length() - 1, message.length());
-			client.recent_cmd = message;
+			client.setrecentCmd(message);
 			error_handler(client, 401);
 		}
 		else
@@ -94,7 +94,7 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 			if (!message.empty() && message[message.length() - 1] != '\n')
 				message += '\n';
 			message_len = strlen(message.c_str());
-			if (send(target_info.fd, message.c_str(), message_len, 0) != message_len)
+			if (send(target_info.getFd(), message.c_str(), message_len, 0) != message_len)
 				std::cerr << "Error: " << "failed to send message to target !" << std::endl;
 		}
 	}

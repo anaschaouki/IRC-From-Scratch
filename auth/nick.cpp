@@ -50,11 +50,11 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 	}
 	while (i < client_cred.size())
 	{
-		if (client_cred[i].nick_name == result[1] && i != index)
+		if (client_cred[i].getNickName() == result[1] && i != index)
 			return (error_handler(client_cred[index], 433));
 		i++;
 	}
-	client_cred[index].nick_name = result[1];
+	client_cred[index].setNickName(result[1]);
 	std::cout << "Your are known now as " << result[1] << std::endl;
 	return 0;
 }

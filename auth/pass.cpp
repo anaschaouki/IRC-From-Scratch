@@ -33,13 +33,14 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 		password.erase(password.length() - 1, password.length());
 	// pass w user
 	// dunno behiavor if dkhelti password correct w during auth dkhltiha
-	if (client_cred[index].user_auth == 1)
+	// if someone enters right password then wrong password denied 
+	if (client_cred[index].getUserAuth() == 1)
 		return (error_handler(client_cred[index], 462));
 	else if (password.empty())
 		return (error_handler(client_cred[index], 461));
-	else if (password == server_info.server_pass)
-		client_cred[index].pass_valid = 1;
-	else if (password != server_info.server_pass)
+	else if (password == server_info.getServerPass())
+		client_cred[index].getPassValid() == 1;
+	else if (password != server_info.getServerPass())
 		return (error_handler(client_cred[index], 464));
 	return 0;
 }

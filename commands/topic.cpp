@@ -56,7 +56,7 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 			channel_exist = TRUE;
 			for (size_t d = 0; d < channels[i].clients.size(); d++)
 			{
-				if (client.nick_name == channels[i].clients[d])
+				if (client.getNickName() == channels[i].clients[d])
 				{
 					client_in_ch = TRUE;
 					break;
@@ -67,14 +67,14 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 	}
 	if (channel_exist == FALSE)
 	{
-		client.recent_cmd = channel;
-		std::cout << "channel error " << client.recent_cmd << std::endl;
+		client.setrecentCmd(channel);
+		std::cout << "channel error " << client.getrecentCmd() << std::endl;
 		std::cout << "channel error " << channel << std::endl;
 		return (error_handler(client, 403));
 	}
 	if (client_in_ch == FALSE)
 	{
-		client.recent_cmd = channel;
+		client.setrecentCmd(channel);
 		return (error_handler(client, 442));
 	}
 	return 1;
@@ -110,7 +110,7 @@ int isMod(Channel &channel, client_credentials &client)
 {
 	for (size_t i = 0; i < channel.moderators.size(); i++)
 	{
-		if (client.nick_name == channel.moderators[i])
+		if (client.getNickName() == channel.moderators[i])
 		{
 			return TRUE;
 			break;
@@ -131,7 +131,7 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 		if (channels[index].topic.empty())
 			return (error_handler(client, 331));
 		message_size = channels[index].topic.size();
-		if (send(client.fd, channels[index].topic.c_str(), message_size, 0) != message_size)
+		if (send(client.getFd(), channels[index].topic.c_str(), message_size, 0) != message_size)
 		{
 			std::cerr << "Error: cannot send topic message" << std::endl;
 			return 0;

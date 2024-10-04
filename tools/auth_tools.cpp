@@ -8,17 +8,17 @@ int sendAutheticationSuccess(client_credentials &client_cred)
 
 	auth_message = "Authentication successful\nFeel free to use the commands at your disposal\n";
 	size = auth_message.size();
-	if (send(client_cred.fd, auth_message.c_str(), size, 0) != size)
+	if (send(client_cred.getFd(), auth_message.c_str(), size, 0) != size)
 		std::cerr << "Error: Failed to send auth success message" << std::endl;
 	return 0;
 }
 
 int checkIfAuthComplete(client_credentials &client)
 {
-	if ((client.pass_valid == 1 && client.nick_name != "*") &&
-		(!client.user_name.empty() && !client.nick_name.empty()))
+	if ((client.getPassValid() == 1 && client.getNickName() != "*") &&
+		(!client.getUserName().empty() && !client.getNickName().empty()))
 	{
-		client.user_auth = 1;
+		client.setUserAuth(1);
 		sendAutheticationSuccess(client);
 	}
 	return 0;
@@ -54,7 +54,7 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 		cmd_res[i] = c;
 		i++;
 	}
-	if (cmd_res != "PASS" && client_cred[index].pass_valid == 0)
+	if (cmd_res != "PASS" && client_cred[index].getPassValid() == 0)
 		return (error_handler(client_cred[index], 451));
 	if (cmd_res == "NICK") // ongoing
 		nick(client_cred, cmd, index);
@@ -64,7 +64,7 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 		pass(client_cred, cmd, index, server_info);
 	else
 		status = -1;
-	if (client_cred[index].user_auth == 0)
+	if (client_cred[index].getUserAuth() == 0)
 		checkIfAuthComplete(client_cred[index]);
 	return status;
 }

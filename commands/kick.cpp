@@ -37,6 +37,7 @@ int getParsedReason(std::stringstream &buffer, std::string &reason)
 	}
 	return 0;
 }
+
 int parseCommand(std::string &command, std::string &channel, std::string &user, std::string &reason)
 {
 	std::stringstream buffer(command);
@@ -103,15 +104,54 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 	return 0;
 }
 
+int	parseUsers(std::string &user, std::vector<std::string> &users)
+{
+	std::stringstream	buffer(user);
+	std::string			temp;
+
+	while (getline(buffer, temp, ','))
+	{
+		if (!temp.empty() && (temp[0] != ' ' && temp[0] != '\n'))
+			users.push_back(temp);
+	}
+}
+
+int	executeCommand(std::string channel, std::vector<Channel> channels, std::string user, std::string reason, client_credentials &client)
+{
+
+	std::string	message;
+	size_t		message_size;
+	
+
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		if (channel == channels[i].name)
+		{
+			for (size_t d = 0; d < channels[i].clients.size(); d++)
+			{
+				// send message to clients on that channel
+				//probably including the 
+			}
+		}
+	}
+}
+
 // fixed the bug of multiple spaces make sure to patch it in other commands as well
 int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client)
 {
 	std::string channel;
 	std::string user;
+	std::vector<std::string> users;
 	std::string reason;
 
 	parseCommand(command, channel, user, reason);
-	checkForErrors(client, channels, channel, user);
+	parseUsers(user, users);
+	for (size_t i = 0; i < users.size();i++)
+	{
+		if (checkForErrors(client, channels, channel, user) == 0)
+			executeCommand(channel, channels, user, reason, client);
+	}
+	
 	(void)clients;
 	(void)client;
 	(void)channels;

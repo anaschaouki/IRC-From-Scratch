@@ -55,8 +55,8 @@ int error_handler(client_credentials &client_cred, size_t num);
 
 // server functions
 int launch_server(char **av);
-int add_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int listen_socket);
-int remove_client(std::vector<struct pollfd> &fd_list, std::vector<client_credentials> &client_cred, int index);
+int add_client(ServerInfo &server_info, std::vector<client_credentials> &client_cred, int listen_socket);
+int remove_client(ServerInfo &server_info, std::vector<client_credentials> &client_cred, int index);
 
 int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
 int try_commands(std::vector<Channel> &channel_list, std::vector<client_credentials> clients, client_credentials &client, std::string command);
