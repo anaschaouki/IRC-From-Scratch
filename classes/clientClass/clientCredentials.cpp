@@ -10,10 +10,13 @@ client_credentials::client_credentials()
 
 client_credentials::client_credentials(int socket)
 {
+    char buffer[256];
     fd = socket;
     nick_name = "*";
     pass_valid = 0;
     user_auth = 0;
+    gethostname(buffer, sizeof(buffer));
+    serversHostname_ = buffer;
 }
 
 client_credentials::~client_credentials()
@@ -47,6 +50,11 @@ std::string	client_credentials::getRealName()
 std::string	client_credentials::getrecentCmd()
 {
     return recent_cmd;
+}
+
+std::string client_credentials::GetHostname()
+{
+    return serversHostname_;
 }
 
 void        client_credentials::setFd(int fd)

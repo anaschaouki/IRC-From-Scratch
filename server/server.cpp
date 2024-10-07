@@ -11,10 +11,6 @@ int sendGreetingsMsg(ServerInfo &server_info)
 	return 0;
 }
 
-//           pass
-// scs
-// hehe scs :Unknown command
-//  pass
 int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials> &clients, std::vector<Channel> &channels)
 {
 	int	status;
@@ -79,7 +75,7 @@ int launch_server(char **av)
 		perror("error");
 		exit(-1);
 	}
-	status = listen(server_info.getListenSocket(), 200);
+	status = listen(server_info.getListenSocket(), 128);
 	if (status != 0)
 	{
 		std::cout << "listen Failed !" << std::endl;

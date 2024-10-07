@@ -17,7 +17,7 @@ int check_if_regist(client_credentials &client)
 {
 	if (!client.getUserName().empty() || !client.getNickName().empty())
 	{
-		error_handler(client, 462);
+		SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname()));
 		return -1;
 	}
 	return 0;
@@ -53,9 +53,9 @@ int fillupCredentials(client_credentials &client, std::vector<std::string> parse
 {
 	std::string realname;
 	if (parsed_args.size() < 4)
-		return (error_handler(client, 461));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	if (parsed_args[3][0] == ':' && (parsed_args[3].length() < 2 && parsed_args.size() < 5))
-		return (error_handler(client, 461));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	client.setUserName(parsed_args[0]);
 	if (parsed_args[3][0] == ':')
 	{
@@ -86,7 +86,7 @@ int user(client_credentials &client, std::string data)
 	std::string realname;
 
 	if (client.getUserAuth() == 1)
-		return (error_handler(client, 462));
+		return (SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname())));
 	if (!data.empty() && data[data.length() - 1] == '\n')
 		data.erase(data.length() - 1, data.length());
 	parseArgs(data, parsed_args);

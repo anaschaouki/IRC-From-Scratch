@@ -8,7 +8,7 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 	std::stringstream buffer(command);
 
 	if (client.getUserAuth() == 0)
-		return (error_handler(client, 451));
+		return (SendError(client, ERR_NOTREGISTERED(client, client.getNickName(), client.GetHostname())));
 	getline(buffer, cmd, ' ');
 	while (cmd.empty())
 		getline(buffer, cmd, ' ');
@@ -30,6 +30,6 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 	else if ("KICK" == cmd)
 		kick(command, channel_list, clients, client);
 	else
-		error_handler(client, 421);
+		SendError(client,  ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
 	return 0;
 }

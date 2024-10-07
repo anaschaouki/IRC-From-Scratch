@@ -76,9 +76,9 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 	getData(command, targets, message);
 	std::cout << targets.size() << std::endl;
 	if (message.empty() && targets.size() == 0)
-		return (error_handler(client, 461));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	if (message.empty())
-		return (error_handler(client, 412));
+		return (SendError(client, ERR_NOTEXTTOSEND(client.GetHostname(), client.getNickName())));
 
 	for (size_t i = 0; i < targets.size(); i++)
 	{
@@ -87,7 +87,7 @@ int privmsg(std::vector<client_credentials> &clients, client_credentials &client
 			if (!message.empty() && message[message.length() - 1] == '\n')
 				message.erase(message.length() - 1, message.length());
 			client.setrecentCmd(message);
-			error_handler(client, 401);
+			SendError(client, ERR_NOSUCHNICK(client.getNickName(), targets[i], "to be tested"));
 		}
 		else
 		{

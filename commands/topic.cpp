@@ -48,7 +48,7 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 	int channel_exist = FALSE;
 	int client_in_ch = FALSE;
 	if (channel.empty())
-		return (error_handler(client, 461));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (channel == channels[i].name)
@@ -70,12 +70,12 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 		client.setrecentCmd(channel);
 		std::cout << "channel error " << client.getrecentCmd() << std::endl;
 		std::cout << "channel error " << channel << std::endl;
-		return (error_handler(client, 403));
+		return (SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), channel, client.getNickName())));
 	}
 	if (client_in_ch == FALSE)
 	{
 		client.setrecentCmd(channel);
-		return (error_handler(client, 442));
+		return (SendError(client,  ERR_NOTONCHANNEL(client.GetHostname(), channel)));
 	}
 	return 1;
 }
@@ -129,7 +129,7 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	if (argument.empty())
 	{
 		if (channels[index].topic.empty())
-			return (error_handler(client, 331));
+			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
 		message_size = channels[index].topic.size();
 		if (send(client.getFd(), channels[index].topic.c_str(), message_size, 0) != message_size)
 		{
@@ -140,14 +140,14 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	else if (argument == ":")
 	{
 		if (channels[index].topic.empty())
-			return (error_handler(client, 331));
+			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
 		else
 			channels[index].topic.clear();
 	}
 	else if (argument[0] == ':' && argument.size() > 2)
 	{
 		if (is_mod == FALSE)
-			return (error_handler(client, 482));
+			return (SendError(client, ERR_NOTOP(client.GetHostname(), channel)));
 		getTopicVec(topic_vec, argument);
 		if (!channels[index].topic.empty())
 			channels[index].topic.empty();

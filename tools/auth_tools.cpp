@@ -55,7 +55,7 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 		i++;
 	}
 	if (cmd_res != "PASS" && client_cred[index].getPassValid() == 0)
-		return (error_handler(client_cred[index], 451));
+		return (SendError(client_cred[index], ERR_NOTREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	if (cmd_res == "NICK") // ongoing
 		nick(client_cred, cmd, index);
 	else if (cmd_res == "USER") // still needs testing

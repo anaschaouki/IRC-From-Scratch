@@ -36,7 +36,7 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 			result.push_back(str);
 	}
 	if (result.size() == 1 || (result.size() == 2 && result[1][0] == ':'))
-		return (error_handler(client_cred[index], 431));
+		return (SendError(client_cred[index], ERR_NONICKNAMEGIVEN(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else
 	{
 		if (!result[1].empty() && result[1][result[1].length() - 1] == '\n')
@@ -44,14 +44,14 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 		while (i < result[1].size())
 		{
 			if (check_ifalphanum(result[1][i]) == -1)
-				return (error_handler(client_cred[index], 432));
+				return (SendError(client_cred[index],  ERR_ERRONEUSNICKNAME(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 			i++;
 		}
 	}
 	while (i < client_cred.size())
 	{
 		if (client_cred[i].getNickName() == result[1] && i != index)
-			return (error_handler(client_cred[index], 433));
+			return (SendError(client_cred[index], ERR_NICKNAMEINUSE(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 		i++;
 	}
 	client_cred[index].setNickName(result[1]);

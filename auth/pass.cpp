@@ -35,12 +35,12 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	// dunno behiavor if dkhelti password correct w during auth dkhltiha
 	// if someone enters right password then wrong password denied 
 	if (client_cred[index].getUserAuth() == 1)
-		return (error_handler(client_cred[index], 462));
+		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else if (password.empty())
-		return (error_handler(client_cred[index], 461));
+		return (SendError(client_cred[index], ERR_NEEDMOREPARAMS(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else if (password == server_info.getServerPass())
 		client_cred[index].getPassValid() == 1;
 	else if (password != server_info.getServerPass())
-		return (error_handler(client_cred[index], 464));
+		return (SendError(client_cred[index],  ERR_PASSWDMISMATCH(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	return 0;
 }
