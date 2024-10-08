@@ -3,13 +3,10 @@
 
 int sendAutheticationSuccess(client_credentials &client_cred)
 {
-	std::string auth_message;
-	ssize_t size;
-
-	auth_message = "Authentication successful\nFeel free to use the commands at your disposal\n";
-	size = auth_message.size();
-	if (send(client_cred.getFd(), auth_message.c_str(), size, 0) != size)
-		std::cerr << "Error: Failed to send auth success message" << std::endl;
+	SendError(client_cred, RPL_WELCOME(client_cred.getNickName(), client_cred.GetHostname()));
+	SendError(client_cred, RPL_YOURHOST(client_cred.getNickName(), client_cred.GetHostname()));
+	SendError(client_cred, RPL_CREATED(client_cred.getNickName(), client_cred.GetHostname()));
+	SendError(client_cred, RPL_MYINFO(client_cred.getNickName(), client_cred.GetHostname()));
 	return 0;
 }
 

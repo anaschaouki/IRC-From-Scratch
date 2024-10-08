@@ -8,7 +8,7 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 	std::stringstream buffer(command);
 
 	if (client.getUserAuth() == 0)
-		return (SendError(client, ERR_NOTREGISTERED(client, client.getNickName(), client.GetHostname())));
+		return (SendError(client, ERR_NOTREGISTERED(client.getNickName(), client.GetHostname())));
 	getline(buffer, cmd, ' ');
 	while (cmd.empty())
 		getline(buffer, cmd, ' ');

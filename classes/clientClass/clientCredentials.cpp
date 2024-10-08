@@ -3,18 +3,18 @@
 
 client_credentials::client_credentials()
 {
-    nick_name = "*";
-    pass_valid = 0;
-    user_auth = 0;
+    nickName_ = "*";
+    passValid_ = 0;
+    userAuth_ = 0;
 }
 
 client_credentials::client_credentials(int socket)
 {
     char buffer[256];
-    fd = socket;
-    nick_name = "*";
-    pass_valid = 0;
-    user_auth = 0;
+    fd_ = socket;
+    nickName_ = "*";
+    passValid_ = 0;
+    userAuth_ = 0;
     gethostname(buffer, sizeof(buffer));
     serversHostname_ = buffer;
 }
@@ -25,31 +25,31 @@ client_credentials::~client_credentials()
 
 int			client_credentials::getFd()
 {
-    return fd;
+    return fd_;
 }
 int			client_credentials::getUserAuth()
 {
-    return user_auth;
+    return userAuth_;
 }
 int			 client_credentials::getPassValid()
 {
-    return pass_valid;
+    return passValid_;
 }
 std::string	client_credentials::getNickName()
 {
-    return nick_name;
+    return nickName_;
 }
 std::string	client_credentials::getUserName()
 {
-    return user_name;
+    return userName_;
 }
 std::string	client_credentials::getRealName()
 {
-    return real_name;
+    return realName_;
 }
 std::string	client_credentials::getrecentCmd()
 {
-    return recent_cmd;
+    return recentCmd_;
 }
 
 std::string client_credentials::GetHostname()
@@ -59,29 +59,29 @@ std::string client_credentials::GetHostname()
 
 void        client_credentials::setFd(int fd)
 {
-    this->fd = fd;
+    this->fd_ = fd;
 }
 void		client_credentials::setUserAuth(int userauth)
 {
-    this->user_auth = user_auth;
+    this->userAuth_ = userauth;
 }
 void		client_credentials::setPassValid(int passvalid)
 {
-    this->pass_valid = passvalid;
+    this->passValid_ = passvalid;
 }
 void    	client_credentials::setNickName(std::string nickname)
 {
-    this->nick_name = nickname;
+    this->nickName_ = nickname;
 }
 void    	client_credentials::setUserName(std::string username)
 {
-    this->user_name = username;
+    this->userName_ = username;
 }
 void    	client_credentials::setRealName(std::string realname)
 {
-    this->real_name = realname;
+    this->realName_ = realname;
 }
 void    	client_credentials::setrecentCmd(std::string recentcmd)
 {
-    this->recent_cmd = recentcmd;
+    this->recentCmd_ = recentcmd;
 }

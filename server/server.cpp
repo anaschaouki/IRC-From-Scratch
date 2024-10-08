@@ -1,16 +1,6 @@
 
 #include "../irc.hpp"
 
-int sendGreetingsMsg(ServerInfo &server_info)
-{
-	ssize_t len = strlen(server_info.getGreetingsMessage());
-	if (send((server_info.getFdList().end() - 1)->fd, server_info.getGreetingsMessage(), len, 0) != len)
-	{
-		std::cerr << "Greeting Message Failed To Send For " << (server_info.getFdList().end() - 2)->fd << " !" << std::endl;
-	}
-	return 0;
-}
-
 int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials> &clients, std::vector<Channel> &channels)
 {
 	int	status;
@@ -51,13 +41,14 @@ int initiateServerLoop(ServerInfo &server_info, std::vector<client_credentials> 
 	status = 0;
 	while (true)
 	{
+		std::cout << "listen fd = " << server_info.getFdList().size() << std::endl;
 		status = poll(&server_info.getFdList()[0], server_info.getFdList().size(), -1);
 		if (status == -1 || status == 0)
 			perror("poll");
 		else if (server_info.getFdList()[0].revents & POLLIN)
 		{
 			add_client(server_info, clients, server_info.getListenSocket());
-			sendGreetingsMsg(server_info);
+			puts("client added");
 		}
 		checkClientsActivity(server_info, clients, channels);
 	}

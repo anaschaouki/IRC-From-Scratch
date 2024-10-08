@@ -12,6 +12,19 @@
 
 #include "../irc.hpp"
 
+int	CheckForDups(std::vector<client_credentials> clients, int index, std::string nickname)
+{
+	for (size_t i = 0; i < clients.size();i++)
+	{
+		if (clients[i].getNickName() == nickname)
+		{
+			SendError(clients[index], ERR_NICKNAMEINUSE(clients[index].getNickName(), clients[index].GetHostname()));
+			return 1;
+		}
+	}
+	return 0;
+}
+
 int check_ifalphanum(char c)
 {
 	if (isdigit(c) || isalpha(c) || c == '\n' || c == '\r' || c == '_')
@@ -54,7 +67,10 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 			return (SendError(client_cred[index], ERR_NICKNAMEINUSE(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 		i++;
 	}
-	client_cred[index].setNickName(result[1]);
-	std::cout << "Your are known now as " << result[1] << std::endl;
+	if (CheckForDups(client_cred, index, result[1]) == 0)
+	{
+		client_cred[index].setNickName(result[1]);
+		std::cout << "Your are known now as " << result[1] << std::endl;
+	}
 	return 0;
 }

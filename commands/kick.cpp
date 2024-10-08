@@ -80,7 +80,7 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 	int client_in = FALSE;
 
 	if (channel.empty() || user.empty())
-		return (error_handler(client, 461));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (channel == channels[i].name)
@@ -97,9 +97,9 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 			break;
 		}
 		if (channel_exist == FALSE)
-			return (error_handler(client, 403));
+			return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), channel, client.getNickName())));
 		else if (client_in == FALSE)
-			return (error_handler(client, 441)); // add message in error handler
+			return (SendError(client, ERR_USERNOTINCHANNEL(client.GetHostname(), channel))); // add message in error handler
 	}
 	return 0;
 }
@@ -114,14 +114,17 @@ int	parseUsers(std::string &user, std::vector<std::string> &users)
 		if (!temp.empty() && (temp[0] != ' ' && temp[0] != '\n'))
 			users.push_back(temp);
 	}
+	return 0;
 }
 
 int	executeCommand(std::string channel, std::vector<Channel> channels, std::string user, std::string reason, client_credentials &client)
 {
 
 	std::string	message;
-	size_t		message_size;
-	
+	// size_t		message_size;
+	(void)user;
+	(void)reason;
+	(void)client;
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
@@ -134,6 +137,7 @@ int	executeCommand(std::string channel, std::vector<Channel> channels, std::stri
 			}
 		}
 	}
+	return 0;
 }
 
 // fixed the bug of multiple spaces make sure to patch it in other commands as well

@@ -2,55 +2,49 @@
 
 ServerInfo::ServerInfo()
 {
-	 greetings_message = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: Usage PASS <password> \n-nick: NICK <nickname>\n-user: USER <username> 0 * <realname>\n";
 }
 
 ServerInfo::ServerInfo(std::string password, char *port)
 {
     int true_val = 1;
 	gethostname(hostname_, sizeof(hostname_));
-    greetings_message = "Welcome to our Only Fans Server !\nYou seem to be unauthenticated by the server !\nTo authenticate yourself you have three commands at your disposal:\n-pass: Usage PASS <password> \n-nick: NICK <nickname>\n-user: USER <username> 0 * <realname>\n";
-    ListenSocket = CreateTcpSocket();
-    setsockopt(ListenSocket, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
-    ServerIp = CreateServerAddress(atoi(port));
+    listenSocket_ = CreateTcpSocket();
+    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
+    serverIp_ = CreateServerAddress(atoi(port));
     struct pollfd listen_fd;
-    listen_fd.fd = ListenSocket;
+    listen_fd.fd = listenSocket_;
     listen_fd.events = POLLIN;
     for (int i = 0; i < 1024; i++)
-        Buffer[i] = 0;
-    server_pass = password;
-    fd_list.push_back(listen_fd);
+        buffer_[i] = 0;
+    serverPass_ = password;
+    fdList_.push_back(listen_fd);
 }
 
 ServerInfo::~ServerInfo()
 {
-    close(ListenSocket);
+    close(listenSocket_);
 }
 
  int ServerInfo::getListenSocket()
  {
-    return (ListenSocket);
+    return (listenSocket_);
  }
  
 std::string ServerInfo::getServerPass()
 {
-    return (server_pass);
-}
-const char *ServerInfo::getGreetingsMessage()
-{
-    return (greetings_message);
+    return (serverPass_);
 }
 sockaddr_in	*ServerInfo::getServerIp()
 {
-    return (ServerIp);
+    return (serverIp_);
 }
 char *ServerInfo::getBuffer()
 {
-    return (Buffer);
+    return (buffer_);
 }
-std::vector<struct pollfd> ServerInfo::getFdList()
+std::vector<struct pollfd> &ServerInfo::getFdList()
 {
-    return (fd_list);
+    return (fdList_);
 }
 
 std::string					ServerInfo::GetHostname()
@@ -60,22 +54,22 @@ std::string					ServerInfo::GetHostname()
 
 void						ServerInfo::setListenSocket(int listen_socket)
 {
-    this->ListenSocket = listen_socket;
+    this->listenSocket_ = listen_socket;
 }
 void						ServerInfo::setServerPass(std::string server_pass)
 {
-    this->server_pass = server_pass;
+    this->serverPass_ = server_pass;
 }
 
 void						ServerInfo::setFdList(struct pollfd &new_client)
 {
-    fd_list.push_back(new_client);
+    fdList_.push_back(new_client);
 }
 
 void                        ServerInfo::removeFd(int index)
 {
     std::vector<struct pollfd>::iterator iter;
 
-    iter = fd_list.begin() + (index);
-    fd_list.erase(iter);
+    iter = fdList_.begin() + (index);
+    fdList_.erase(iter);
 }

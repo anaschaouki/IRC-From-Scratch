@@ -5,13 +5,13 @@
 class client_credentials
 {
     private:
-        int fd; //  should be named fd_ and the second one named userAuth_
-        int user_auth;
-        int pass_valid;
-        std::string nick_name;
-        std::string user_name;
-        std::string real_name;
-        std::string recent_cmd;
+        int fd_; //  should be named fd_ and the second one named userAuth_
+        int userAuth_;
+        int passValid_;
+        std::string nickName_;
+        std::string userName_;
+        std::string realName_;
+        std::string recentCmd_;
         std::string serversHostname_;
     public:
         client_credentials();
