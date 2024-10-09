@@ -32,8 +32,7 @@ int check_ifalphanum(char c)
 	return -1;
 }
 
-// pass bug not enough...
-// duplicated nicks check for them
+// duplicated nicks check for them (fixed)
 int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index)
 {
 	std::stringstream buffer(nickname);
@@ -60,12 +59,6 @@ int nick(std::vector<client_credentials> &client_cred, std::string nickname, siz
 				return (SendError(client_cred[index],  ERR_ERRONEUSNICKNAME(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 			i++;
 		}
-	}
-	while (i < client_cred.size())
-	{
-		if (client_cred[i].getNickName() == result[1] && i != index)
-			return (SendError(client_cred[index], ERR_NICKNAMEINUSE(client_cred[index].getNickName(), client_cred[index].GetHostname())));
-		i++;
 	}
 	if (CheckForDups(client_cred, index, result[1]) == 0)
 	{

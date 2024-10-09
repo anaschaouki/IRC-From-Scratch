@@ -41,7 +41,6 @@ int initiateServerLoop(ServerInfo &server_info, std::vector<client_credentials> 
 	status = 0;
 	while (true)
 	{
-		std::cout << "listen fd = " << server_info.getFdList().size() << std::endl;
 		status = poll(&server_info.getFdList()[0], server_info.getFdList().size(), -1);
 		if (status == -1 || status == 0)
 			perror("poll");

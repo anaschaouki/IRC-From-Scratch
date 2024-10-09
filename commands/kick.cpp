@@ -24,7 +24,7 @@ int getParsedReason(std::stringstream &buffer, std::string &reason)
 			placeholder.clear();
 			while (getline(buffer, placeholder, ' '))
 			{
-				reason += " " + placeholder;
+				reason += " " + placeholder; //space is added because of getline returns empty when space is detected
 				placeholder.clear();
 			}
 			break;

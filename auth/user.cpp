@@ -23,35 +23,10 @@ int check_if_regist(client_credentials &client)
 	return 0;
 }
 
-int parseArgs(std::string data, std::vector<std::string> &parsed_args)
-{
-	std::stringstream buffer(data);
-	std::string temp;
-	std::string realname;
-
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			break;
-	}
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (temp.empty())
-		{
-			while (getline(buffer, temp, ' '))
-			{
-				if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-					break;
-			}
-		}
-		parsed_args.push_back(temp);
-	}
-	return 0;
-}
-
 int fillupCredentials(client_credentials &client, std::vector<std::string> parsed_args)
 {
 	std::string realname;
+	size_t		index;
 	if (parsed_args.size() < 4)
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	if (parsed_args[3][0] == ':' && (parsed_args[3].length() < 2 && parsed_args.size() < 5))
@@ -59,26 +34,70 @@ int fillupCredentials(client_credentials &client, std::vector<std::string> parse
 	client.setUserName(parsed_args[0]);
 	if (parsed_args[3][0] == ':')
 	{
-		if (parsed_args[3].length() < 2) // user g g g : name name
+		if (parsed_args[3].length() == 1) // user g g g : name name
 		{
-			for (size_t i = 4; i < parsed_args.size(); i++)
-				realname += parsed_args[i];
+			index = 4;
+			while (index < parsed_args.size() && parsed_args[index] == " ") // might remove this after checking if spaces after : are in 
+				index++;
+			while  (index < parsed_args.size())
+			{
+				realname += parsed_args[index];
+				index++;
+			}
 		}
 		else if (parsed_args.size() >= 4) // user g g g :name / user g g g :name name...
 		{
 			parsed_args[3].erase(0, 1);
-				realname = parsed_args[3];
+			realname = parsed_args[3];
 			for (size_t i = 4; i < parsed_args.size(); i++)
-				realname += (" " + parsed_args[i]);
+				realname += (parsed_args[i]);
 		}
 	}
 	else // user g g g name
 		realname = parsed_args[3];
 	client.setRealName(realname);
-
 	return 0;
 }
 
+int parseArgs(std::string data, std::vector<std::string> &parsed_args)
+{
+	std::stringstream buffer(data);
+	std::string temp;
+
+	while (std::getline(buffer, temp, ' '))
+	{
+		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+			break; 
+	}
+	temp.clear();
+	while (std::getline(buffer, temp, ' '))
+	{
+		if (parsed_args.size() == 3 && temp[0] == ':')
+		{
+			std::cout << "pushed >" << temp << "<" <<std::endl;
+			parsed_args.push_back(temp);
+			while (std::getline(buffer, temp, ' '))
+			{
+				std::cout << "pushed >" << temp << "<" <<std::endl;
+				if (temp.empty())
+					parsed_args.push_back(" ");
+				else
+				{
+					temp += ' ';
+					parsed_args.push_back(temp);
+				}
+			}
+		}
+		else if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+		{
+			parsed_args.push_back(temp);
+			temp.clear();
+		}
+	}
+	return 0;
+}
+
+// >user a a a    < bug
 int user(client_credentials &client, std::string data)
 {
 	std::string str;

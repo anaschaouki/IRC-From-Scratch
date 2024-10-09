@@ -7,6 +7,7 @@ int sendAutheticationSuccess(client_credentials &client_cred)
 	SendError(client_cred, RPL_YOURHOST(client_cred.getNickName(), client_cred.GetHostname()));
 	SendError(client_cred, RPL_CREATED(client_cred.getNickName(), client_cred.GetHostname()));
 	SendError(client_cred, RPL_MYINFO(client_cred.getNickName(), client_cred.GetHostname()));
+	// might need to add RPL_ISUPPORT (005)
 	return 0;
 }
 
@@ -32,16 +33,8 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 	getline(buffer, cmd_res, ' ');
 	while (cmd_res.empty()) // handles this case "  pass"
 		getline(buffer, cmd_res, ' ');
-	// std::cout << cmd << "|" << std::endl;
-	// std::cout << cmd_res << "|" << std::endl;
 	if (cmd_res.empty() || cmd_res[0] == '\n')
 		return 0;
-	// while (i < cmd.size() && cmd[i] != ' ' && cmd[i] != '\n' && cmd[i] != ':')
-	// {
-	//     cmd_res += cmd[i];
-	//     i++;
-	// }
-	// i = 0;
 	std::stringstream newline(cmd_res);
 	getline(newline, cmd_res, '\n');
 	std::cout << cmd_res << "|" << std::endl;

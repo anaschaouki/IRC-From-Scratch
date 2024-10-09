@@ -13,6 +13,11 @@
 #include "../irc.hpp"
 
 // tanrja3 nt2akad but so far so good
+// take the last param or the first must ask ex: pass gg hh
+// password change if pass command is done again (fixed)
+// >pass<  w
+// >pass        < w
+// >     pass<  w
 int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t index, ServerInfo &server_info)
 {
 	std::string password;
@@ -31,9 +36,6 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	}
 	if (!password.empty() && password[password.length() - 1] == '\n')
 		password.erase(password.length() - 1, password.length());
-	// pass w user
-	// dunno behiavor if dkhelti password correct w during auth dkhltiha
-	// if someone enters right password then wrong password denied 
 	if (client_cred[index].getUserAuth() == 1)
 		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else if (password.empty())
@@ -41,6 +43,10 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	else if (password == server_info.getServerPass())
 		client_cred[index].setPassValid(1);
 	else if (password != server_info.getServerPass())
+	{
+		client_cred[index].setPassValid(0);
+		client_cred[index].setUserAuth(0);
 		return (SendError(client_cred[index],  ERR_PASSWDMISMATCH(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+	}
 	return 0;
 }
