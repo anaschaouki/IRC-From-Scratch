@@ -18,6 +18,7 @@
 // >pass<  w
 // >pass        < w
 // >     pass<  w
+//ila sift pong walo
 int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t index, ServerInfo &server_info)
 {
 	std::string password;
@@ -35,6 +36,8 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 			break;
 	}
 	if (!password.empty() && password[password.length() - 1] == '\n')
+		password.erase(password.length() - 1, password.length());
+	if (!password.empty() && password[password.length() - 1] == '\r')
 		password.erase(password.length() - 1, password.length());
 	if (client_cred[index].getUserAuth() == 1)
 		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));

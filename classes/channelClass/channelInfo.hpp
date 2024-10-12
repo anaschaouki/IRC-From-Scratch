@@ -2,15 +2,35 @@
 
 #include "../../irc.hpp"
 
-class Channel
+class	client_credentials;
+
+class    Channel
 {
-public:
-    std::string name;
-    std::string password;
-    std::string topic;
-    size_t usr_limit;
-    std::vector<std::string> clients;    // nickname on irc server cant be changed thus knowing chkon li mjoini
-    std::vector<std::string> moderators; // mods settings anzidhom f class dyal client hadi atholdi gha nickname (for now)
-    Channel();
-    ~Channel();
+	public:
+
+		Channel( std::string const & name );
+		~Channel();
+
+		size_t		const & getChannelUserLimit() const;
+		std::string const & getChannelName() const;
+		std::string const & getChannelKey() const;
+		std::string const & getChannelTopic() const;
+		std::vector<client_credentials*> const & getChannelMembers() const;
+		std::vector<client_credentials*> const & getChannelModerators() const;
+
+		void    setChannelUserLimit();
+		void    setChannelName();
+		void    setChannelKey();
+		void    setChannelTopic();
+		void    setChannelMember();
+		void    setChannelModerator();
+
+	private:
+
+		size_t                                channelUserLimit_;
+		std::string const                    channelName_;
+		std::string const                    channelKey_;
+		std::string                            channelTopic_;
+		std::vector<client_credentials*>    channelMembers_;
+		std::vector<client_credentials*>    channelModerators_;
 };

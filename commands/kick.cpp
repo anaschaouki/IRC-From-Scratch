@@ -74,6 +74,8 @@ int parseCommand(std::string &command, std::string &channel, std::string &user, 
 	return 0;
 }
 
+
+// might need to check the modlist as well
 int checkForErrors(client_credentials &client, std::vector<Channel> &channels, std::string &channel, std::string &user)
 {
 	int channel_exist = FALSE;
@@ -83,12 +85,12 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].name)
+		if (channel == channels[i].getChannelName())
 		{
 			channel_exist = TRUE;
-			for (size_t d = 0; d < channels[i].clients.size(); d++)
+			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
 			{
-				if (channels[i].clients[d] == user) // ps remove newline
+				if (channels[i].getChannelMembers()[d]->getNickName() == user) // ps remove newline
 				{
 					client_in = TRUE;
 					break;
@@ -128,9 +130,9 @@ int	executeCommand(std::string channel, std::vector<Channel> channels, std::stri
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].name)
+		if (channel == channels[i].getChannelName())
 		{
-			for (size_t d = 0; d < channels[i].clients.size(); d++)
+			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
 			{
 				// send message to clients on that channel
 				//probably including the 

@@ -58,7 +58,7 @@
 #define RPL_MODEISOP(channel, hostname, mode, target) ":" + hostname + " MODE " + channel + " " + mode + " " + target + "\r\n"
 #define ERR_INVALIDMODEPARAM(channel, hostname, flag) ":" + hostname + " 696 " + channel + " " + flag + " * you must specifiy a parameter for the op mode\r\n"
 #define ERR_USERNOTINCHANNEL(hostname, channel) ":" + hostname + " 441 " + channel + " " + ":they aren't on that channel\r\n"
-#define ERR_NOTOP(hostname, channel) ":" + hostname + " 482 " + channel + " " + ":You're not a channel operator\r\n"
+#define ERR_CHANOPRIVSNEEDED(hostname, channel) ":" + hostname + " 482 " + channel + " " + ":You're not a channel operator\r\n"
 
 #define RPL_CREATIONTIME(hostname, channelName, nick, time) ":" + hostname + " 329 " + nick + " " + channelName + " " + time + "\r\n"
 #define RPL_CHANNELMODES(hostname, channelName, nick, channelmode) ":" + hostname + " 324 " + nick + " " + channelName + " " + channelmode + "\r\n"
@@ -112,3 +112,6 @@ int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client
 int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
 int topic(std::vector<Channel> channels, client_credentials &client, std::string command);
 int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client);
+
+
+int Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd);

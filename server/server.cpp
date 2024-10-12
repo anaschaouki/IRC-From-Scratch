@@ -23,6 +23,7 @@ int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials
 				buffer[status] = 0;
 				if (buffer[0] == '\n')
 					continue;
+				std::cout << "laformatik >" << buffer << "<" << std::endl;
 				if (try_auth_commands(clients, i, buffer, server_info) == 0)
 					continue;
 				else if (try_commands(channels, clients, clients[i], buffer) == 0)

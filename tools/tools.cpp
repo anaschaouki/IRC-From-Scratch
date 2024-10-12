@@ -43,7 +43,7 @@ int SendError(client_credentials &client, std::string errorMessage)
 	buffLen = errorMessage.size();
 	if (send(client.getFd(), errorMessage.c_str(), buffLen, 0) != buffLen)
 		std::cerr << "Error: failed to send error to clien" << std::endl;
-	return 0;
+	return -1;
 }
 
 // int	BroadcastError(client_credentials &client, Channel &channel, std::string errorMessage)

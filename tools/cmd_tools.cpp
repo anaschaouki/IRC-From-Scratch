@@ -1,9 +1,8 @@
 
 #include "../irc.hpp"
 
-int try_commands(std::vector<Channel> &channel_list, std::vector<client_credentials> clients, client_credentials &client, std::string command)
+int try_commands(std::vector<Channel> &channels, std::vector<client_credentials> clients, client_credentials &client, std::string command)
 {
-	(void)channel_list;
 	std::string cmd;
 	std::stringstream buffer(command);
 
@@ -22,13 +21,15 @@ int try_commands(std::vector<Channel> &channel_list, std::vector<client_credenti
 		cmd[i] = toupper(cmd[i]);
 	std::cout << ">" << cmd << "<" << std::endl;
 	if ("JOIN" == cmd)
-		join_cmd(command, channel_list, client);
+		join_cmd(command, channels, client);
 	else if ("PRIVMSG" == cmd)
 		privmsg(clients, client, command);
 	else if ("TOPIC" == cmd)
-		topic(channel_list, client, command);
+		topic(channels, client, command);
 	else if ("KICK" == cmd)
-		kick(command, channel_list, clients, client);
+		kick(command, channels, clients, client);
+	else if ("INVITE" == cmd)
+		Invite(client, channels, command);
 	else
 		SendError(client,  ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
 	return 0;
