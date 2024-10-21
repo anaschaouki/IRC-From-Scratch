@@ -21,7 +21,7 @@ int try_commands(std::vector<Channel> &channels, std::vector<client_credentials>
 		cmd[i] = toupper(cmd[i]);
 	std::cout << ">" << cmd << "<" << std::endl;
 	if ("JOIN" == cmd)
-		join_cmd(command, channels, client);
+		Join(&client, channels, command);
 	else if ("PRIVMSG" == cmd)
 		privmsg(clients, client, command);
 	else if ("TOPIC" == cmd)

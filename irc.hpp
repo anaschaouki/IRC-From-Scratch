@@ -2,12 +2,13 @@
 
 #include <iostream>
 #include <sys/socket.h>
-#include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netinet/in.h>
 #include <netdb.h>
 #include <sys/unistd.h>
 #include <unistd.h>
 #include <sys/select.h>
+#include <string>
 #include <vector>
 #include <map>
 #include <sys/poll.h>
@@ -17,11 +18,19 @@
 #include <cstdio>
 
 #include "./classes/clientClass/clientCredentials.hpp"
-#include "./classes/channelClass/channelInfo.hpp"
+#include "./classes/channelClass/Channel.hpp"
 #include "./classes/serverClass/serverInfo.hpp"
 
 #define TRUE 1
 #define FALSE 0
+
+#define SPACE	'\x20'
+#define TAB		'\t'
+#define COL		':'
+#define CR		'\x0D'			// Carriage return
+#define LF		'\x0A'			// Line feed
+#define CRLF 	"\x0D\x0A"		// Carriage return + Line feed (\r\n)
+#define BEL 	'\x07'			// ASCII 7
 
 #define RPL_WELCOME(nick, hostname) ":" + hostname + " 001 " + nick + " :Welcome " + nick + " to the OnlyFans network !\r\n"
 #define RPL_YOURHOST(nick, hostname) ":" + hostname + " 002 " + nick + " :Your host is " + hostname + " running version 1.0 !\r\n"
@@ -108,10 +117,11 @@ int user(client_credentials &client, std::string data);
 int pass(std::vector<client_credentials> &client_cred, std::string nickname, size_t index, ServerInfo &server_info);
 
 // commands
-int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
 int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
 int topic(std::vector<Channel> channels, client_credentials &client, std::string command);
 int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client);
 
 
 int Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd);
+
+int	Join(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);

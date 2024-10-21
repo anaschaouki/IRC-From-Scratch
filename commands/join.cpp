@@ -1,85 +1,117 @@
-
 #include "../irc.hpp"
 
-// int parse_channels(std::map<std::string, std::string> &channels, std::string chnl_str)
-// {
-// 	std::stringstream buffer(chnl_str);
-// 	std::string temp;
-// 	while (getline(buffer, temp, ','))
-// 		channels[temp];
-// 	return (0);
-// }
+// JOIN	Parameters: <channel>{,<channel>} [<key>{,<key>}]
+//	Alt Params: 0
 
-// int parse_passwords(std::map<std::string, std::string> &passwords, std::string pswd_str)
-// {
-// 	std::stringstream buffer(pswd_str);
-// 	std::string temp;
-// 	std::map<std::string, std::string>::iterator iter;
+// [JOIN]
+// [#channel1,#channel2]
+// [password1,password2]
+// [\r\n]
 
-// 	iter = passwords.begin();
-// 	while (getline(buffer, temp, ',') && iter != passwords.end())
-// 	{
-// 		passwords[iter->first] = temp;
-// 		iter++;
-// 	}
-// 	return (0);
-// }
-
-// int check_chnl(std::map<std::string, std::string>::iterator channel, std::vector<Channel> channel_vec)
-// {
-// 	if (channel_vec.size() < 1)
-// 		return -1;
-// 	for (size_t i = 0; i < channel_vec.size(); i++)
-// 		if (channel->first == channel_vec[i].name)
-// 			return 0;
-// 	return -1;
-// }
-
-// expected command join channel,channel password,password
-// split them using space as a delimiter
-// send eache splited part example channel,channel to the channel parser
-// and it will fill out the map of channels[key,value] for you capiche
-
-// still didn't take the edge cases in consideration ඞsus
-
-// so far if the command is used correctly data is collected perfectly
-
-// next ill search the channel map  to see if it contains the requested channel
-
-// all the above is done
-
-// if the channel exists i'll see if the password correct then add the user to it
-// else ill throw an error of wrong password or something tanchof lman
-
-// else if not exist ill create a channel class intialize it with name and password
-// then ill add it to the official channel vector
-// lastly i'll add the user who used the command
-// ps if command args are more than two it aint it mate
-int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client)
+void	SkipSpaces(std::stringstream &stream, std::string &chunk, char sep)
 {
-	(void)channel_vec;
-	(void)channel_info;
-	(void)client;
-	// std::map<std::string, std::string> channels;
-	// std::stringstream buffer(channel_info);
-	// std::string temp;
-	// getline(buffer, temp, ' ');
-	// getline(buffer, temp, ' ');
-	// parse_channels(channels, temp);
-	// getline(buffer, temp, ' ');
-	// parse_passwords(channels, temp);
-	// std::map<std::string, std::string>::iterator iter = channels.begin();
-	// // while (iter != channels.end())
-	// // {
-	// // 	std::cout << "channel: " << iter->first << std::endl;
-	// // 	std::cout << "password: " << iter->second << std::endl;
-	// // 	iter++;
-	// // }
-	// while (iter != channels.end())
-	// {
-	// 	int i = check_chnl(iter, channel_vec);
-	// 	std::cout << "result = " << i << std::endl;
-	// 	iter++;
-	// }
+	while (getline(stream, chunk, sep))
+	{
+		if (!chunk.empty())
+			break;
+	}
+}
+
+void	GetFields(std::vector<std::string> &args, std::string &chunk)
+{
+	std::stringstream	stream(chunk);
+	std::string			arg;
+
+	while (getline(stream, arg, ','))
+	{
+		if (!arg.empty())
+			args.push_back(arg);
+	}
+	chunk.clear();
+}
+
+void	GetJoinArgs(std::string &cmdline, std::vector<std::string> &channels, std::vector<std::string> &passwords)
+{
+	std::stringstream	stream(cmdline);
+	std::string			chunk;
+
+	SkipSpaces(stream, chunk, SPACE);
+	// std::cout << "CMD: " << '[' << chunk << ']' << LF;
+	chunk.clear();
+
+	SkipSpaces(stream, chunk, SPACE);
+	// std::cout << "Channels: " << '[' << chunk << ']' << LF;
+	GetFields(channels, chunk);
+
+	SkipSpaces(stream, chunk, SPACE);
+	// std::cout << "Passwords: " << '[' << chunk << ']' << LF;
+	GetFields(passwords, chunk);
+}
+
+void	CapitalizeString(std::string &str)
+{
+	for (size_t i = 0; i < str.size(); i++)
+		str[i] = toupper(str[i]);
+}
+
+int	CheckValidChannelName(std::string &channelName)
+{
+	CapitalizeString(channelName);
+	if (channelName[0] == '#')
+	{
+		if (channelName.find(TAB) != std::string::npos || \
+			channelName.find(COL) != std::string::npos || \
+			channelName.find(BEL) != std::string::npos)
+			return 1;
+	}
 	return 0;
+}
+
+size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels)
+{
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		if (channels[i].GetChannelName() == channelName)
+			return i;
+	}
+	return std::string::npos;
+}
+
+void	CreateChannelInstance(client_credentials *client, std::vector<Channel> &channels, std::string channelName)
+{
+	// Password will be set later when MODE is implemented.
+	channels.push_back(Channel(channelName));
+	// This might be moved to the Channel's constructor
+	channels.back().SetChannelModerator(client);
+}
+
+int	TryLaunchRequestedChannels
+(client_credentials *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
+{
+	size_t	channelIndex = std::string::npos;
+
+	for (size_t i = 0; i < channelNames.size(); i++)
+	{
+		if (CheckValidChannelName(channelNames[i]))
+		{
+			channelIndex = CheckChannelExistance(channelNames[i], channels);
+			if (channelIndex != std::string::npos)
+				channels[i].SetChannelMember(client);
+			else
+				CreateChannelInstance(client, channels, channelNames[i]);
+		}
+		else
+			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
+										// We will keep it for password matching purposes.
+	}
+}
+
+// Will be called in the command dispatcher
+int	Join(client_credentials *client, std::vector<Channel>& channels, std::string &cmdLine)
+{
+	std::vector<std::string>	channelNames;
+	std::vector<std::string>	channelPasswords;
+	
+	GetJoinArgs(cmdLine, channelNames, channelPasswords);
+	TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
 }
