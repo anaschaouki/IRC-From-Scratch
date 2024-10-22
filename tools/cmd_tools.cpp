@@ -20,8 +20,11 @@ int try_commands(std::vector<Channel> &channels, std::vector<client_credentials>
 	for (size_t i = 0; i < cmd.size(); i++)
 		cmd[i] = toupper(cmd[i]);
 	std::cout << ">" << cmd << "<" << std::endl;
+	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("JOIN" == cmd)
 		Join(&client, channels, command);
+	else if ("PART" == cmd)
+		Part(&client, channels, command);
 	else if ("PRIVMSG" == cmd)
 		privmsg(clients, client, command);
 	else if ("TOPIC" == cmd)

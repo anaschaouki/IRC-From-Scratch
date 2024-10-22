@@ -85,6 +85,21 @@ void	CreateChannelInstance(client_credentials *client, std::vector<Channel> &cha
 	channels.back().SetChannelModerator(client);
 }
 
+int	UserAlreadyInChannel(client_credentials *client, Channel &channel)
+{
+	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
+	{
+		if (client == channel.GetChannelMembers()[i])
+			return 1;
+	}
+	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+	{
+		if (client == channel.GetChannelModerators()[i])
+			return 1;
+	}
+	return 0;
+}
+
 int	TryLaunchRequestedChannels
 (client_credentials *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
 {
@@ -96,7 +111,12 @@ int	TryLaunchRequestedChannels
 		{
 			channelIndex = CheckChannelExistance(channelNames[i], channels);
 			if (channelIndex != std::string::npos)
-				channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
+			{
+				if (!UserAlreadyInChannel(client, channels[i]))
+					channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
+				else
+					std::cout << "User Already In Channel: You should set the appropriate reply\n";
+			}
 			else
 				CreateChannelInstance(client, channels, channelNames[i]);
 		}
@@ -115,3 +135,8 @@ int	Join(client_credentials *client, std::vector<Channel>& channels, std::string
 	GetJoinArgs(cmdLine, channelNames, channelPasswords);
 	TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
 }
+
+/*
+join #existing_channel --? if not user already in channel --> add user to channel --> else : discard request with reply.
+join #new_channel --> add user to channel
+*/

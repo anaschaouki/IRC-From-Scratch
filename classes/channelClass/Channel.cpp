@@ -81,6 +81,7 @@ bool	CheckClientData(client_credentials *client, std::string const & providedKey
 	return false;
 }
 
+// Will be adjusted later to support moderation purposes, Not used for the moment.
 void	Channel::JoinChannel(client_credentials *client, std::string const & providedKey)
 {
 	if (CheckClientData(client, providedKey, this->channelKey_))
