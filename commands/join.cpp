@@ -126,6 +126,17 @@ int	TryLaunchRequestedChannels
 	}
 }
 
+void	JoinNull(client_credentials *client, std::vector<Channel> &channels)
+{
+	std::string	cmdLine;
+
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		cmdLine = ("PART " + channels[i].GetChannelName());
+		Part(client, channels, cmdLine);
+	}
+}
+
 // Will be called in the command dispatcher
 int	Join(client_credentials *client, std::vector<Channel>& channels, std::string &cmdLine)
 {
@@ -133,10 +144,14 @@ int	Join(client_credentials *client, std::vector<Channel>& channels, std::string
 	std::vector<std::string>	channelPasswords;
 	
 	GetJoinArgs(cmdLine, channelNames, channelPasswords);
-	TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
+	if (channelNames[0] == "0")
+		JoinNull(client, channels); // Part all channels.
+	else
+		TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
 }
 
 /*
 join #existing_channel --? if not user already in channel --> add user to channel --> else : discard request with reply.
 join #new_channel --> add user to channel
+join 0 --> part all channels.
 */
