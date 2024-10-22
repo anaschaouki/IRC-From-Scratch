@@ -67,8 +67,7 @@ void	Channel::SetChannelMember(client_credentials *member) {
 	return ;
 }
 
-void	Channel::SetChannelModerator(client_credentials *moderator)
-{
+void	Channel::SetChannelModerator(client_credentials *moderator) {
 	if (moderator)
 		this->channelModerators_.push_back(moderator);
 	return ;
@@ -86,4 +85,27 @@ void	Channel::JoinChannel(client_credentials *client, std::string const & provid
 {
 	if (CheckClientData(client, providedKey, this->channelKey_))
 		this->channelMembers_.push_back(client);
+}
+
+void	Channel::PartChannel(client_credentials *client)
+{
+	if (client && client->getUserAuth() == 1)
+	{
+		for (size_t i = 0; i < this->channelMembers_.size(); i++)
+		{
+			if (client == channelMembers_[i])
+			{
+				this->channelMembers_.erase(channelMembers_.begin() + i);
+				return ;
+			}
+		}
+		for (size_t i = 0; i < this->channelModerators_.size(); i++)
+		{
+			if (client == channelModerators_[i])
+			{
+				this->channelModerators_.erase(channelModerators_.begin() + i);
+				return ;
+			}
+		}
+	}
 }

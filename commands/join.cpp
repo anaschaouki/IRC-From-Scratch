@@ -96,7 +96,7 @@ int	TryLaunchRequestedChannels
 		{
 			channelIndex = CheckChannelExistance(channelNames[i], channels);
 			if (channelIndex != std::string::npos)
-				channels[i].SetChannelMember(client);
+				channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
 			else
 				CreateChannelInstance(client, channels, channelNames[i]);
 		}

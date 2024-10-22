@@ -125,3 +125,8 @@ int kick(std::string command, std::vector<Channel> &channels, std::vector<client
 int Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd);
 
 int	Join(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);
+int	Part(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);
+
+// Helper functions
+void	SkipSpaces(std::stringstream &stream, std::string &chunk, char sep);
+void	GetFields(std::vector<std::string> &args, std::string &chunk);

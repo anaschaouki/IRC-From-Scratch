@@ -28,6 +28,7 @@ class	Channel
 		void	SetChannelUserLimit(int userLimit);
 
 		void	JoinChannel(client_credentials *client, std::string const & providedKey);
+		void	PartChannel(client_credentials *client);
 
 	private:
 
