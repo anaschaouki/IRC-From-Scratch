@@ -66,8 +66,8 @@
 #define RPL_INVITING(hostname, inviting, invited, channel) ":" + hostname + " 341 " + inviting + " " + invited + " " + channel + " :Inviting " + invited + " to " + channel + "\r\n"
 #define RPL_INVITE(nick, username, clienthostname, invited, channel) ":" + nick + "!" + username + "@" + clienthostname + " INVITE " + invited + " :" + channel + "\r\n"
 #define ERR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
-#define ERR_NOSUCHCHANNEL(hostname, channel, nick) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
-#define ERR_NOSUCHNICK(hostname, channel, argument) ":" + hostname + " 401 " + channel + " " + argument + " :No such nick/channel\r\n"
+#define ERR_NOSUCHCHANNEL(hostname, nick, channel) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
+#define ERR_NOSUCHNICK(hostname, nickname, channel) ":" + hostname + " 401 " + nickname + " " + channel + " :No such nick/channel\r\n"
 #define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + "  :is already on channel\r\n"
 
 #define ERR_INPUTTOOLONG(nick, hostname) ":" + hostname + " 417 " + nick + " :Input line was too long !\r\n"
@@ -83,9 +83,13 @@
 
 #define ERR_UNKNOWNMODE(nick, hostname, channel, character) ":" + hostname + " 472 " + nick + " " + channel + " " + character + " :is unknown mode char to me\r\n"
 #define RPL_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + ":You are now an IRC operator\r\n"
-#define RPL_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
-#define PRIVMSG_FORMAT(senderNick, senderUsername, senderHostname, receiver, message) ":" + senderNick + "!~" + senderUsername + "@" + senderHostname + " PRIVMSG " + receiver + " :" + message + "\r\n"
+// #define RPL_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
+#define RPL_KICK(hostname, sender, toBeKicked, message) ":" + sender + "!~@" + hostname + " KICK " + toBeKicked + " :" + message + "\r\n"
+// #define PRIVMSG_FORMAT(senderNick, senderUsername, senderHostname, receiver, message) ":" + senderNick + "!~" + senderUsername + "@" + senderHostname + " PRIVMSG " + receiver + " :" + message + "\r\n"
+#define RPL_SENDMSG(hostname, sender, receiver, message) ":" + sender + "!~@" + hostname + " PRIVMSG " + receiver + " " + ":" + message + "\r\n"   // instead of PRIVMSG_FORMAT
 #define ERR_UNKNOWNCOMMAND(nick, hostname, command) ":" + hostname + " 421 " + nick + " " + command + " :Unknown command\r\n"
+#define ERR_NORECIPIENT(hostname, nickname,  command) ":" + hostname + " 411 " + nickname + ":No recipient given " + "(" + command + ")\r\n"
+#define ERR_CANNOTSENDTOCHAN(hostname, nickname, channel) ":" + hostname + " 404 " + nickname + " " + channel + " :Cannot send to channel\r\n" // may need revising 
 
 class ServerInfo;
 class client_credentials;
@@ -109,9 +113,13 @@ int pass(std::vector<client_credentials> &client_cred, std::string nickname, siz
 
 // commands
 int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client);
-int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
+int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::vector<Channel> &channels, std::string command);
 int topic(std::vector<Channel> channels, client_credentials &client, std::string command);
 int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client);
 
 
 int Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd);
+
+int	RemoveUnwantedChars(std::string &cmd);
+int	BroadcastReply(client_credentials &client, Channel &channel, std::string errorMessage);
+int SendReply(client_credentials &client, std::string errorMessage);

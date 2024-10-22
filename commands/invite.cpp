@@ -41,7 +41,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, client_credentials
 		}
 	}
 	if (ifChannelExist == FALSE)
-		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), channel, client.getNickName())));
+		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
 	else if (ifUserOnChannel == FALSE)
 		return(SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channel)));
 	else if (ifUserIsMod == FALSE)
@@ -96,7 +96,7 @@ int    Invite(client_credentials &client, std::vector<Channel> &channels, std::s
 	if (channelIndex == -1)
 		return -1;
 	//change function name to send Reply or make a new one will see tommorow
-	SendError(client, RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
+	BroadcastReply(client, channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
 	//broadcast the message to all other users on channel here 
 	// give access to the channel since the invite has been successful 
 	return 0;

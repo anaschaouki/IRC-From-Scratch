@@ -9,6 +9,11 @@ Channel::~Channel()
 {
     
 }
+Channel::Channel()
+{
+    
+}
+
 
 void    Channel::setChannelUserLimit()
 {
@@ -58,4 +63,15 @@ std::vector<client_credentials*> const & Channel::getChannelMembers() const
 std::vector<client_credentials*> const & Channel::getChannelModerators() const
 {
     return  channelModerators_;
+}
+
+
+Channel								&Channel::operator=(const Channel &channel)
+{
+    if (this != &channel)
+    {
+        channelUserLimit_ = channel.getChannelUserLimit();
+    
+    }
+      return *this;
 }

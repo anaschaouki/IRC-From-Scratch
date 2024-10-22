@@ -70,7 +70,7 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 		client.setrecentCmd(channel);
 		std::cout << "channel error " << client.getrecentCmd() << std::endl;
 		std::cout << "channel error " << channel << std::endl;
-		return (SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), channel, client.getNickName())));
+		return (SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
 	}
 	if (client_in_ch == FALSE)
 	{

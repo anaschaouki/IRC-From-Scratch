@@ -14,7 +14,7 @@ int sendAutheticationSuccess(client_credentials &client_cred)
 int checkIfAuthComplete(client_credentials &client)
 {
 	if ((client.getPassValid() == 1 && client.getNickName() != "*") &&
-		(!client.getUserName().empty() && !client.getNickName().empty()))
+		(!client.getUserName().empty() && !client.getNickName().empty()) && !client.getRealName().empty())
 	{
 		client.setUserAuth(1);
 		sendAutheticationSuccess(client);
@@ -26,17 +26,18 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 {
 	char c;
 	std::string cmd_res;
+	RemoveUnwantedChars(cmd);
 	std::stringstream buffer(cmd);
 	size_t i = 0;
-	int status = 0;
+	int status = -1;
 
-	getline(buffer, cmd_res, ' ');
-	while (cmd_res.empty()) // handles this case "  pass"
-		getline(buffer, cmd_res, ' ');
-	if (cmd_res.empty() || cmd_res[0] == '\n')
-		return 0;
-	std::stringstream newline(cmd_res);
-	getline(newline, cmd_res, '\n');
+	while (getline(buffer, cmd_res, ' ')) // handles this case "  pass"
+	{
+		if (!cmd.empty())
+			break;
+	}
+	if (cmd_res.empty())
+		return -1;
 	std::cout << cmd_res << "|" << std::endl;
 	while (i < cmd_res.size())
 	{
@@ -44,6 +45,7 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 		cmd_res[i] = c;
 		i++;
 	}
+	std::cout << "up cmd >"<< cmd_res << "<" << std::endl;
 	if (cmd_res != "PASS" && client_cred[index].getPassValid() == 0)
 		return (SendError(client_cred[index], ERR_NOTREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	if (cmd_res == "NICK") // ongoing
@@ -53,7 +55,7 @@ int try_auth_commands(std::vector<client_credentials> &client_cred, int index, s
 	else if (cmd_res == "PASS") // no bugs so far
 		pass(client_cred, cmd, index, server_info);
 	else
-		status = -1;
+		status = 0;
 	if (client_cred[index].getUserAuth() == 0)
 		checkIfAuthComplete(client_cred[index]);
 	return status;

@@ -9,6 +9,7 @@ class    Channel
 	public:
 
 		Channel( std::string const & name );
+		Channel();
 		~Channel();
 
 		size_t		const & getChannelUserLimit() const;
@@ -17,6 +18,7 @@ class    Channel
 		std::string const & getChannelTopic() const;
 		std::vector<client_credentials*> const & getChannelMembers() const;
 		std::vector<client_credentials*> const & getChannelModerators() const;
+		Channel								&operator=(const Channel &channel);
 
 		void    setChannelUserLimit();
 		void    setChannelName();
