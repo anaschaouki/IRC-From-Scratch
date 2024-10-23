@@ -9,16 +9,16 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channels[i].getChannelName() == target)
+		if (channels[i].GetChannelName() == target)
 		{
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (client.getNickName() == channels[i].getChannelMembers()[d]->getNickName())
+				if (client.getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
 					userIn = TRUE;
 			}
-			for (size_t d = 0; d < channels[i].getChannelModerators().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
 			{
-				if (client.getNickName() == channels[i].getChannelModerators()[d]->getNickName())
+				if (client.getNickName() == channels[i].GetChannelModerators()[d]->getNickName())
 					userIn = TRUE;
 			}
 			if (userIn != TRUE)

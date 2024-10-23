@@ -13,16 +13,16 @@ int	ExecuteCommand(std::string channel, std::vector<Channel> channels, std::stri
 	(void)client;
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (send(channels[i].getChannelMembers()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize) // fix reply
+				if (send(channels[i].GetChannelMembers()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize) // fix reply
 					std::cerr << "Error: cannot send kick reason" << std::endl;
 			}
-			for (size_t d = 0; d < channels[i].getChannelModerators().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
 			{
-				if (send(channels[i].getChannelModerators()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize)
+				if (send(channels[i].GetChannelModerators()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize)
 					std::cerr << "Error: cannot send kick reason" << std::endl;
 			}
 		}
@@ -41,20 +41,20 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
 			channel_exist = TRUE;
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)  // checking the channel members
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)  // checking the channel members
 			{
-				if (channels[i].getChannelMembers()[d]->getNickName() == user) // ps remove newline
+				if (channels[i].GetChannelMembers()[d]->getNickName() == user) // ps remove newline
 				{
 					client_in = TRUE;
 					break;
 				}
 			}
-			for (size_t d = 0; d < channels[i].getChannelModerators().size() && client_in != TRUE; d++)  // checking the channels mods
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size() && client_in != TRUE; d++)  // checking the channels mods
 			{
-				if (channels[i].getChannelModerators()[d]->getNickName() == user) // ps remove newline
+				if (channels[i].GetChannelModerators()[d]->getNickName() == user) // ps remove newline
 				{
 					client_in = TRUE;
 					break;

@@ -149,15 +149,9 @@ int ExecuteCommand(std::string channel, std::string argument, Client &client, st
 	{
 		if (is_mod == FALSE)
 			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channel)));
-<<<<<<< HEAD
-		getTopicVec(topic_vec, argument);
+		GetTopicVec(topic_vec, argument);
 		if (!channels[index].GetChannelTopic().empty())
 			channels[index].SetChannelTopic(""); // set it to empty
-=======
-		GetTopicVec(topic_vec, argument);
-		if (!channels[index].getChannelTopic().empty())
-			channels[index].setChannelTopic(); // set it to empty
->>>>>>> b97e049aabc5036a88010a61215d9f1990fdb7c7
 		if (topic_vec[0].length() < 2) // user g g g : name name
 		{
 			for (size_t i = 1; i < topic_vec.size(); i++)

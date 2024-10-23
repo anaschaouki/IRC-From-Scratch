@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   user.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/06/03 19:06:22 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/06/13 22:41:50 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/10/23 16:44:21 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ int getParsedRealname(std::stringstream &buffer, std::string &realname)
 	return 0;
 }
 
-int ParseCommand(client_credentials &client, std::string &command, std::string &username, std::string &realname)
+int ParseCommand(Client &client, std::string &command, std::string &username, std::string &realname)
 {
 	std::stringstream buffer(command);
 	std::string placeholder;
@@ -92,7 +92,7 @@ int ParseCommand(client_credentials &client, std::string &command, std::string &
 	return 0;
 }
 // >user a a a    < bug
-int user(client_credentials &client, std::string data)
+int user(Client &client, std::string data)
 {
 	std::string str;
 	std::string username;

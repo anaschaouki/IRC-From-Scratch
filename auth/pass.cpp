@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   pass.c                                             :+:      :+:    :+:   */
+/*   pass.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/06/14 21:57:49 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/06/14 22:44:48 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/10/23 16:52:06 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 // >pass        < w
 // >     pass<  w
 //ila sift pong walo
-int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t index, ServerInfo &server_info)
+int pass(std::vector<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
 {
 	std::string password;
 	std::string command;

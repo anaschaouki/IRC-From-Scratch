@@ -77,7 +77,7 @@ size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &cha
 	return std::string::npos;
 }
 
-void	CreateChannelInstance(client_credentials *client, std::vector<Channel> &channels, std::string channelName)
+void	CreateChannelInstance(Client *client, std::vector<Channel> &channels, std::string channelName)
 {
 	// Password will be set later when MODE is implemented.
 	channels.push_back(Channel(channelName));
@@ -86,7 +86,7 @@ void	CreateChannelInstance(client_credentials *client, std::vector<Channel> &cha
 	std::cout << client->getNickName() << " created and joined as moderator " << channels.back().GetChannelName() << "[ Channel ID: " << channels.back().GetChannelId() << " ]\n"; // Debug mode
 }
 
-int	UserAlreadyInChannel(client_credentials *client, Channel &channel)
+int	UserAlreadyInChannel(Client *client, Channel &channel)
 {
 	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
 	{
@@ -102,7 +102,7 @@ int	UserAlreadyInChannel(client_credentials *client, Channel &channel)
 }
 
 int	TryLaunchRequestedChannels
-(client_credentials *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
+(Client *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
 {
 	(void)channelPasswords;
 	size_t	channelIndex = std::string::npos;
@@ -136,7 +136,7 @@ int	TryLaunchRequestedChannels
 }
 
 // This approach could be improved.
-void	JoinNull(client_credentials *client, std::vector<Channel> &channels)
+void	JoinNull(Client *client, std::vector<Channel> &channels)
 {
 	std::string	cmdLine;
 
@@ -149,12 +149,14 @@ void	JoinNull(client_credentials *client, std::vector<Channel> &channels)
 }
 
 // Will be called in the command dispatcher
-int	Join(client_credentials *client, std::vector<Channel>& channels, std::string &cmdLine)
+int	Join(Client *client, std::vector<Channel>& channels, std::string &cmdLine)
 {
 	std::vector<std::string>	channelNames;
 	std::vector<std::string>	channelPasswords;
 	
 	GetJoinArgs(cmdLine, channelNames, channelPasswords);
+	if (channelNames.empty())
+		return 1;
 	if (channelNames[0] == "0")
 		JoinNull(client, channels); // Part all channels.
 	else

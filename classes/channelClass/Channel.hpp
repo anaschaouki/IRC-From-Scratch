@@ -2,7 +2,7 @@
 
 #include "../../irc.hpp"
 
-class	client_credentials;
+class	Client;
 
 class	Channel
 {
@@ -16,25 +16,25 @@ class	Channel
 		std::string const & GetChannelName() const;
 		std::string const & GetChannelKey() const;
 		std::string const & GetChannelTopic() const;
-		const std::vector<client_credentials*>& GetChannelMembers() const;
-		const std::vector<client_credentials*>& GetChannelModerators() const;
+		const std::vector<Client*>& GetChannelMembers() const;
+		const std::vector<Client*>& GetChannelModerators() const;
 		int	GetChannelUserLimit() const;
 
 		void	SetChannelTopic(std::string channelTopic);
-		void	SetChannelMember(client_credentials *member);
-		void	SetChannelModerator(client_credentials *moderator);
+		void	SetChannelMember(Client *member);
+		void	SetChannelModerator(Client *moderator);
 		void	SetChannelUserLimit(int userLimit);
 
-		void	JoinChannel(client_credentials *client, std::string const & providedKey);
-		void	PartChannel(client_credentials *client);
+		void	JoinChannel(Client *client, std::string const & providedKey);
+		void	PartChannel(Client *client);
 
 	private:
 
 		std::string const					channelName_;
 		std::string const					channelKey_;
 		std::string							channelTopic_;
-		std::vector<client_credentials*>	channelMembers_;
-		std::vector<client_credentials*>	channelModerators_;
+		std::vector<Client*>	channelMembers_;
+		std::vector<Client*>	channelModerators_;
 		int									channelUserLimit_;
 		size_t const						channelId_;
 };

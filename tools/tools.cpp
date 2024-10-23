@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   tools.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/06/15 01:02:17 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/10/23 16:50:30 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,6 @@
 int CreateTcpSocket()
 {
 	int socketfd;
-	FILE *fi;
 
 	socketfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketfd == -1)
@@ -62,16 +61,16 @@ int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage)
 	std::string 	reply;
 	ssize_t			replyLen;
 
-	reply = RPL_SENDMSG(client.GetHostname(), client.getNickName(), channel.getChannelName(), errorMessage);
+	reply = RPL_SENDMSG(client.GetHostname(), client.getNickName(), channel.GetChannelName(), errorMessage);
 	replyLen = strlen(reply.c_str());
-	for (size_t i = 0; i < channel.getChannelMembers().size(); i++)
+	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
 	{
-		if (send(channel.getChannelMembers()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
+		if (send(channel.GetChannelMembers()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
 			std::cerr << "Error: cannot broadcast message !" << std::endl;
 	}
-	for (size_t i = 0; i < channel.getChannelModerators().size(); i++)
+	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
 	{
-		if (send(channel.getChannelModerators()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
+		if (send(channel.GetChannelModerators()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
 			std::cerr << "Error: cannot broadcast message !" << std::endl;
 	}
 	return 0;

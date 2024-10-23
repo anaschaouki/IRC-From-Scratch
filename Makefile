@@ -1,5 +1,5 @@
 SRCS = ./srcs/main.cpp ./server/server.cpp ./tools/tools.cpp ./tools/auth_tools.cpp ./tools/client_tools.cpp \
-		./tools/cmd_tools.cpp ./classes/serverClass/serverInfo.cpp ./classes/clientClass/clientCredentials.cpp \
+		./tools/cmd_tools.cpp ./classes/serverClass/server.cpp ./classes/clientClass/client.cpp \
 		./auth/nick.cpp ./auth/user.cpp ./auth/pass.cpp ./commands/join.cpp \
 		./commands/privmsg.cpp ./commands/topic.cpp ./commands/kick.cpp ./commands/invite.cpp \
 		./commands/part.cpp ./classes/channelClass/Channel.cpp

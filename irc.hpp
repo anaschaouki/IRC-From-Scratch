@@ -18,7 +18,7 @@
 #include <cstdio>
 
 #include "./classes/clientClass/client.hpp"
-#include "./classes/channelClass/channelInfo.hpp"
+#include "./classes/channelClass/Channel.hpp"
 #include "./classes/serverClass/server.hpp"
 
 #define TRUE 1
@@ -121,7 +121,6 @@ int user(Client &client, std::string data);
 int pass(std::vector<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
 
 // commands
-int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, Client &client);
 int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
 int Topic(std::vector<Channel> channels, Client &client, std::string command);
 int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client);
@@ -133,8 +132,8 @@ int	RemoveUnwantedChars(std::string &cmd);
 int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage);
 int SendReply(Client &client, std::string errorMessage);
 
-int	Join(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);
-int	Part(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);
+int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
+int	Part(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
 
 // Helper functions
 void	SkipSpaces(std::stringstream &stream, std::string &chunk, char sep);

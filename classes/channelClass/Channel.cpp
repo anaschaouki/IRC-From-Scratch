@@ -37,11 +37,11 @@ std::string const &	Channel::GetChannelTopic() const {
 	return this->channelTopic_;
 }
 
-const std::vector<client_credentials*>&	Channel::GetChannelMembers() const {
+const std::vector<Client*>&	Channel::GetChannelMembers() const {
 	return this->channelMembers_;
 }
 
-const std::vector<client_credentials*>&	Channel::GetChannelModerators() const {
+const std::vector<Client*>&	Channel::GetChannelModerators() const {
 	return this->channelModerators_;
 }
 
@@ -53,19 +53,19 @@ void	Channel::SetChannelTopic(std::string channelTopic) {
 	this->channelTopic_ = channelTopic;
 }
 
-void	Channel::SetChannelMember(client_credentials *member) {
+void	Channel::SetChannelMember(Client *member) {
 	if (member)
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
 	return ;
 }
 
-void	Channel::SetChannelModerator(client_credentials *moderator) {
+void	Channel::SetChannelModerator(Client *moderator) {
 	if (moderator)
 		this->channelModerators_.push_back(moderator);
 	return ;
 }
 
-bool	CheckClientData(client_credentials *client, std::string const & providedKey, std::string const & channelKey)
+bool	CheckClientData(Client *client, std::string const & providedKey, std::string const & channelKey)
 {
 	if (client && client->getUserAuth() == 1)
 		if (providedKey == channelKey)
@@ -74,13 +74,13 @@ bool	CheckClientData(client_credentials *client, std::string const & providedKey
 }
 
 // Will be adjusted later to support moderation purposes, Not used for the moment.
-void	Channel::JoinChannel(client_credentials *client, std::string const & providedKey)
+void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 {
 	if (CheckClientData(client, providedKey, this->channelKey_))
 		this->channelMembers_.push_back(client);
 }
 
-void	Channel::PartChannel(client_credentials *client)
+void	Channel::PartChannel(Client *client)
 {
 	if (client && client->getUserAuth() == 1)
 	{
