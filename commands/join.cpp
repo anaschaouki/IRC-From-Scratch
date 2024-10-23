@@ -48,17 +48,20 @@ void	GetJoinArgs(std::string &cmdline, std::vector<std::string> &channels, std::
 	GetFields(passwords, chunk);
 }
 
-void	CapitalizeString(std::string &str)
+std::string	CapitalizeString(const std::string &str)
 {
-	for (size_t i = 0; i < str.size(); i++)
-		str[i] = toupper(str[i]);
+	std::string	capitalized(str);
+
+	for (size_t i = 0; i < capitalized.size(); i++)
+		capitalized[i] = toupper(capitalized[i]);
+	return capitalized;
 }
 
 int	CheckValidChannelName(std::string &channelName)
 {
-	CapitalizeString(channelName);
 	if (channelName[0] == '#')
 	{
+		// SUS
 		if (channelName.find(TAB) == std::string::npos || \
 			channelName.find(COL) == std::string::npos || \
 			channelName.find(BEL) == std::string::npos)
@@ -71,7 +74,7 @@ size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &cha
 {
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channels[i].GetChannelName() == channelName)
+		if (CapitalizeString(channels[i].GetChannelName()) == CapitalizeString(channelName))
 			return i;
 	}
 	return std::string::npos;
