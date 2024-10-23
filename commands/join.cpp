@@ -4,7 +4,7 @@
 //	Alt Params: 0
 
 // [JOIN]
-// [#channel1,#channel2]
+// [#channel1,#channel2] | [0]
 // [password1,password2]
 // [\r\n]
 
@@ -103,6 +103,7 @@ int	UserAlreadyInChannel(client_credentials *client, Channel &channel)
 int	TryLaunchRequestedChannels
 (client_credentials *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
 {
+	(void)channelPasswords;
 	size_t	channelIndex = std::string::npos;
 
 	for (size_t i = 0; i < channelNames.size(); i++)
@@ -124,8 +125,10 @@ int	TryLaunchRequestedChannels
 			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
 										// We will keep it for password matching purposes.
 	}
+	return 0;
 }
 
+// This approach could be improved.
 void	JoinNull(client_credentials *client, std::vector<Channel> &channels)
 {
 	std::string	cmdLine;
@@ -148,6 +151,7 @@ int	Join(client_credentials *client, std::vector<Channel>& channels, std::string
 		JoinNull(client, channels); // Part all channels.
 	else
 		TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
+	return 0;
 }
 
 /*

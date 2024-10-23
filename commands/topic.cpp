@@ -5,7 +5,7 @@ int getChannelIndex(std::string channel_name, std::vector<Channel> &channels)
 {
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel_name == channels[i].getChannelName())
+		if (channel_name == channels[i].GetChannelName())
 			return i;
 	}
 	return -1;
@@ -51,12 +51,12 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
 			channel_exist = TRUE;
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (client.getNickName() == channels[i].getChannelMembers()[d]->getNickName())
+				if (client.getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
 				{
 					client_in_ch = TRUE;
 					break;
@@ -108,9 +108,9 @@ int getTopicVec(std::vector<std::string> topic_vec, std::string argument)
 
 int isMod(Channel &channel, client_credentials &client)
 {
-	for (size_t i = 0; i < channel.getChannelModerators().size(); i++)
+	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
 	{
-		if (client.getNickName() == channel.getChannelModerators()[i]->getNickName())
+		if (client.getNickName() == channel.GetChannelModerators()[i]->getNickName())
 		{
 			return TRUE;
 			break;
@@ -129,10 +129,10 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	int is_mod = isMod(channels[index], client);
 	if (argument.empty())
 	{
-		if (channels[index].getChannelTopic().empty())
+		if (channels[index].GetChannelTopic().empty())
 			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
-		message_size = channels[index].getChannelTopic().size();
-		if (send(client.getFd(), channels[index].getChannelTopic().c_str(), message_size, 0) != message_size)
+		message_size = channels[index].GetChannelTopic().size();
+		if (send(client.getFd(), channels[index].GetChannelTopic().c_str(), message_size, 0) != message_size)
 		{
 			std::cerr << "Error: cannot send topic message" << std::endl;
 			return 0;
@@ -140,18 +140,18 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	}
 	else if (argument == ":")
 	{
-		if (channels[index].getChannelTopic().empty())
+		if (channels[index].GetChannelTopic().empty())
 			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
 		else
-			channels[index].setChannelTopic(); // set it to empty
+			channels[index].SetChannelTopic(""); // set it to empty
 	}
 	else if (argument[0] == ':' && argument.size() > 2)
 	{
 		if (is_mod == FALSE)
 			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channel)));
 		getTopicVec(topic_vec, argument);
-		if (!channels[index].getChannelTopic().empty())
-			channels[index].setChannelTopic(); // set it to empty
+		if (!channels[index].GetChannelTopic().empty())
+			channels[index].SetChannelTopic(""); // set it to empty
 		if (topic_vec[0].length() < 2) // user g g g : name name
 		{
 			for (size_t i = 1; i < topic_vec.size(); i++)
@@ -166,7 +166,7 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 		}
 		else // user g g g name
 			topic = topic_vec[0];
-		channels[index].setChannelTopic(); // here set it with the variable topic
+		channels[index].SetChannelTopic(topic); // here set it with the variable topic
 	}
 	return 0;
 }

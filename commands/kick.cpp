@@ -85,12 +85,12 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
 			channel_exist = TRUE;
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (channels[i].getChannelMembers()[d]->getNickName() == user) // ps remove newline
+				if (channels[i].GetChannelMembers()[d]->getNickName() == user) // ps remove newline
 				{
 					client_in = TRUE;
 					break;
@@ -130,9 +130,9 @@ int	executeCommand(std::string channel, std::vector<Channel> channels, std::stri
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
-			for (size_t d = 0; d < channels[i].getChannelMembers().size(); d++)
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
 				// send message to clients on that channel
 				//probably including the 

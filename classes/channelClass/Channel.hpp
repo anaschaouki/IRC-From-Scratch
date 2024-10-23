@@ -12,16 +12,16 @@ class	Channel
 		Channel( std::string const & channelName, std::string const & channelKey );
 		~Channel();
 
-		size_t const		GetChannelId() const;
+		size_t				GetChannelId() const;
 		std::string const & GetChannelName() const;
 		std::string const & GetChannelKey() const;
 		std::string const & GetChannelTopic() const;
 		const std::vector<client_credentials*>& GetChannelMembers() const;
 		const std::vector<client_credentials*>& GetChannelModerators() const;
-		int const GetChannelUserLimit() const;
+		int	GetChannelUserLimit() const;
 
-		void	SetChannelName(std::string const & channelName);
-		void	SetChannelKey(std::string const & channelkey);
+		// void	SetChannelName(std::string const & channelName);
+		// void	SetChannelKey(std::string const & channelkey);
 		void	SetChannelTopic(std::string channelTopic);
 		void	SetChannelMember(client_credentials *member);
 		void	SetChannelModerator(client_credentials *moderator);
@@ -32,11 +32,11 @@ class	Channel
 
 	private:
 
-		size_t const						channelId_;
 		std::string const					channelName_;
 		std::string const					channelKey_;
 		std::string							channelTopic_;
 		std::vector<client_credentials*>	channelMembers_;
 		std::vector<client_credentials*>	channelModerators_;
 		int									channelUserLimit_;
+		size_t const						channelId_;
 };

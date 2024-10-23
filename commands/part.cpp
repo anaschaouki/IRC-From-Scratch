@@ -24,38 +24,10 @@ void	GetPartArgs(std::string &cmdline, std::vector<std::string> &toPart, std::st
 	GetMessage(partMessage, chunk);
 }
 
-void	CapitalizeString(std::string &str)
-{
-	for (size_t i = 0; i < str.size(); i++)
-		str[i] = toupper(str[i]);
-}
-
-int	CheckValidChannelName(std::string &channelName)
-{
-	CapitalizeString(channelName);
-	if (channelName[0] == '#')
-	{
-		if (channelName.find(TAB) != std::string::npos || \
-			channelName.find(COL) != std::string::npos || \
-			channelName.find(BEL) != std::string::npos)
-			return 1;
-	}
-	return 0;
-}
-
-size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels)
-{
-	for (size_t i = 0; i < channels.size(); i++)
-	{
-		if (channels[i].GetChannelName() == channelName)
-			return i;
-	}
-	return std::string::npos;
-}
-
 void	TryRemoveClientFromRequestedChannels
 (client_credentials *client, std::vector<Channel> &channels, std::vector<std::string> &toPart, std::string &partMessage)
 {
+	(void)partMessage;
 	size_t	channelIndex = std::string::npos;
 
 	for (size_t i = 0; i < toPart.size(); i++)
@@ -76,4 +48,5 @@ int	Part(client_credentials *client, std::vector<Channel> &channels, std::string
 
 	GetPartArgs(cmdLine, toPart, partMessage);
 	TryRemoveClientFromRequestedChannels(client, channels, toPart, partMessage);
+	return 0;
 }

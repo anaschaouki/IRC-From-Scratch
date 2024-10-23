@@ -17,11 +17,11 @@ Channel::~Channel() {
 	//Nothing for the moment
 }
 
-size_t const	Channel::GetChannelId() const {
+size_t	Channel::GetChannelId() const {
 	return this->channelId_;
 }
 
-int	const	Channel::GetChannelUserLimit() const {
+int	Channel::GetChannelUserLimit() const {
 	return this->channelUserLimit_;
 }
 
@@ -49,13 +49,13 @@ void	Channel::SetChannelUserLimit(int userLimit) {
 	this->channelUserLimit_ = userLimit;
 }
 
-void	Channel::SetChannelName(std::string const & channelName) {
-	//The channel name is set upon construction
-}
+// void	Channel::SetChannelName(std::string const & channelName) {
+// 	//The channel name is set upon construction
+// }
 
-void	Channel::SetChannelKey(std::string const & channelKey) {
-	//The channel key is set upon construction
-}
+// void	Channel::SetChannelKey(std::string const & channelKey) {
+// 	//The channel key is set upon construction
+// }
 
 void	Channel::SetChannelTopic(std::string channelTopic) {
 	this->channelTopic_ = channelTopic;

@@ -14,10 +14,10 @@ int	ErrorHandler(std::string &nickName, std::string &channel, client_credentials
 		return(SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size();i++)
 	{
-		if (channel == channels[i].getChannelName())
+		if (channel == channels[i].GetChannelName())
 		{
-			clientsInChannel = channels[i].getChannelMembers();
-			modsInChannel = channels[i].getChannelModerators();
+			clientsInChannel = channels[i].GetChannelMembers();
+			modsInChannel = channels[i].GetChannelModerators();
 			ifChannelExist = TRUE;
 			channelIndex = i;
 			for(size_t d = 0; d < clientsInChannel.size(); d++)
@@ -45,7 +45,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, client_credentials
 	else if (ifUserOnChannel == FALSE)
 		return(SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channel)));
 	else if (ifUserIsMod == FALSE)
-		return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].getChannelName())));
+		return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].GetChannelName())));
 	if (ifUserAlreadyIn == TRUE)
 		return (SendError(client, ERR_USERONCHANNEL(client.GetHostname(), channel, client.getNickName())));
 	return channelIndex;
