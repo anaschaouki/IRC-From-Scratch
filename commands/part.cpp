@@ -12,15 +12,15 @@ void	GetPartArgs(std::string &cmdline, std::vector<std::string> &toPart, std::st
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "CMD: " << '[' << chunk << ']' << LF;
+	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
 	chunk.clear();
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "Channels: " << '[' << chunk << ']' << LF;
+	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(toPart, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "Part Message: " << '[' << chunk << ']' << LF;
+	std::cout << "Part Message: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetMessage(partMessage, chunk);
 }
 

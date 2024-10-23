@@ -36,15 +36,15 @@ void	GetJoinArgs(std::string &cmdline, std::vector<std::string> &channels, std::
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "CMD: " << '[' << chunk << ']' << LF;
+	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
 	chunk.clear();
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "Channels: " << '[' << chunk << ']' << LF;
+	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(channels, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
-	// std::cout << "Passwords: " << '[' << chunk << ']' << LF;
+	std::cout << "Passwords: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(passwords, chunk);
 }
 
@@ -59,9 +59,9 @@ int	CheckValidChannelName(std::string &channelName)
 	CapitalizeString(channelName);
 	if (channelName[0] == '#')
 	{
-		if (channelName.find(TAB) != std::string::npos || \
-			channelName.find(COL) != std::string::npos || \
-			channelName.find(BEL) != std::string::npos)
+		if (channelName.find(TAB) == std::string::npos || \
+			channelName.find(COL) == std::string::npos || \
+			channelName.find(BEL) == std::string::npos)
 			return 1;
 	}
 	return 0;
@@ -83,6 +83,7 @@ void	CreateChannelInstance(client_credentials *client, std::vector<Channel> &cha
 	channels.push_back(Channel(channelName));
 	// This might be moved to the Channel's constructor
 	channels.back().SetChannelModerator(client);
+	std::cout << client->getNickName() << " created and joined as moderator " << channels.back().GetChannelName() << "[ Channel ID: " << channels.back().GetChannelId() << " ]\n"; // Debug mode
 }
 
 int	UserAlreadyInChannel(client_credentials *client, Channel &channel)
@@ -114,16 +115,22 @@ int	TryLaunchRequestedChannels
 			if (channelIndex != std::string::npos)
 			{
 				if (!UserAlreadyInChannel(client, channels[i]))
+				{
 					channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
+					std::cout << client->getNickName() << " joined " << channels[i].GetChannelName() << "[ Channel ID: " << channels[i].GetChannelId() << " ]\n"; // Debug mode
+				}
 				else
-					std::cout << "User Already In Channel: You should set the appropriate reply\n";
+					std::cout << "User Already In Channel: Appropriate reply will be set later\n"; // Debug mode
 			}
 			else
 				CreateChannelInstance(client, channels, channelNames[i]);
 		}
 		else
+		{
+			std::cout << "Cannot create or join the requested channel: [ " << channelNames[i] << " ] Invalid channel name\n"; // Debug mode
 			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
 										// We will keep it for password matching purposes.
+		}
 	}
 	return 0;
 }
@@ -136,6 +143,7 @@ void	JoinNull(client_credentials *client, std::vector<Channel> &channels)
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		cmdLine = ("PART " + channels[i].GetChannelName());
+		std::cout << "PART command invoked as follows: [ " << cmdLine << " ]\n"; // Debug mode
 		Part(client, channels, cmdLine);
 	}
 }

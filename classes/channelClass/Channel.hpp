@@ -20,8 +20,6 @@ class	Channel
 		const std::vector<client_credentials*>& GetChannelModerators() const;
 		int	GetChannelUserLimit() const;
 
-		// void	SetChannelName(std::string const & channelName);
-		// void	SetChannelKey(std::string const & channelkey);
 		void	SetChannelTopic(std::string channelTopic);
 		void	SetChannelMember(client_credentials *member);
 		void	SetChannelModerator(client_credentials *moderator);

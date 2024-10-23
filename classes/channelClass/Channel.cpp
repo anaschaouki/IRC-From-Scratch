@@ -49,14 +49,6 @@ void	Channel::SetChannelUserLimit(int userLimit) {
 	this->channelUserLimit_ = userLimit;
 }
 
-// void	Channel::SetChannelName(std::string const & channelName) {
-// 	//The channel name is set upon construction
-// }
-
-// void	Channel::SetChannelKey(std::string const & channelKey) {
-// 	//The channel key is set upon construction
-// }
-
 void	Channel::SetChannelTopic(std::string channelTopic) {
 	this->channelTopic_ = channelTopic;
 }
@@ -97,6 +89,7 @@ void	Channel::PartChannel(client_credentials *client)
 			if (client == channelMembers_[i])
 			{
 				this->channelMembers_.erase(channelMembers_.begin() + i);
+				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
 		}
@@ -105,6 +98,7 @@ void	Channel::PartChannel(client_credentials *client)
 			if (client == channelModerators_[i])
 			{
 				this->channelModerators_.erase(channelModerators_.begin() + i);
+				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
 		}
