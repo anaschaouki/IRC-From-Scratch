@@ -1,10 +1,10 @@
-#include "./serverInfo.hpp"
+#include "server.hpp"
 
-ServerInfo::ServerInfo()
+Server::Server()
 {
 }
 
-ServerInfo::ServerInfo(std::string password, char *port)
+Server::Server(std::string password, char *port)
 {
     int true_val = 1;
 	gethostname(hostname_, sizeof(hostname_));
@@ -20,53 +20,54 @@ ServerInfo::ServerInfo(std::string password, char *port)
     fdList_.push_back(listen_fd);
 }
 
-ServerInfo::~ServerInfo()
+Server::~Server()
 {
     close(listenSocket_);
+	free(serverIp_);
 }
 
- int ServerInfo::getListenSocket()
+ int Server::getListenSocket()
  {
     return (listenSocket_);
  }
  
-std::string ServerInfo::getServerPass()
+std::string Server::getServerPass()
 {
     return (serverPass_);
 }
-sockaddr_in	*ServerInfo::getServerIp()
+sockaddr_in	*Server::getServerIp()
 {
     return (serverIp_);
 }
-char *ServerInfo::getBuffer()
+char *Server::getBuffer()
 {
     return (buffer_);
 }
-std::vector<struct pollfd> &ServerInfo::getFdList()
+std::vector<struct pollfd> &Server::getFdList()
 {
     return (fdList_);
 }
 
-std::string					ServerInfo::GetHostname()
+std::string					Server::GetHostname()
 {
     return (hostname_);
 }
 
-void						ServerInfo::setListenSocket(int listen_socket)
+void						Server::setListenSocket(int listen_socket)
 {
     this->listenSocket_ = listen_socket;
 }
-void						ServerInfo::setServerPass(std::string server_pass)
+void						Server::setServerPass(std::string server_pass)
 {
     this->serverPass_ = server_pass;
 }
 
-void						ServerInfo::setFdList(struct pollfd &new_client)
+void						Server::setFdList(struct pollfd &new_client)
 {
     fdList_.push_back(new_client);
 }
 
-void                        ServerInfo::removeFd(int index)
+void                        Server::removeFd(int index)
 {
     std::vector<struct pollfd>::iterator iter;
 

@@ -55,7 +55,7 @@
 // then ill add it to the official channel vector
 // lastly i'll add the user who used the command
 // ps if command args are more than two it aint it mate
-int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, client_credentials &client)
+int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, Client &client)
 {
 	(void)channel_vec;
 	(void)channel_info;

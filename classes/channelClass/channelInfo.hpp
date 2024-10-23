@@ -2,7 +2,7 @@
 
 #include "../../irc.hpp"
 
-class	client_credentials;
+class	Client;
 
 class    Channel
 {
@@ -16,8 +16,8 @@ class    Channel
 		std::string const & getChannelName() const;
 		std::string const & getChannelKey() const;
 		std::string const & getChannelTopic() const;
-		std::vector<client_credentials*> const & getChannelMembers() const;
-		std::vector<client_credentials*> const & getChannelModerators() const;
+		std::vector<Client*> const & getChannelMembers() const;
+		std::vector<Client*> const & getChannelModerators() const;
 		Channel								&operator=(const Channel &channel);
 
 		void    setChannelUserLimit();
@@ -33,6 +33,6 @@ class    Channel
 		std::string const                    channelName_;
 		std::string const                    channelKey_;
 		std::string                            channelTopic_;
-		std::vector<client_credentials*>    channelMembers_;
-		std::vector<client_credentials*>    channelModerators_;
+		std::vector<Client*>    channelMembers_;
+		std::vector<Client*>    channelModerators_;
 };

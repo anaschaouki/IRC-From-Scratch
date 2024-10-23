@@ -2,7 +2,7 @@
 #include "../irc.hpp"
 
 //check priv when 
-int	executeCommand(std::string channel, std::vector<Channel> channels, std::string user, std::string reason, client_credentials &client)
+int	ExecuteCommand(std::string channel, std::vector<Channel> channels, std::string user, std::string reason, Client &client)
 {
 	std::string	kickReply;
 	ssize_t		reasonSize;
@@ -32,7 +32,7 @@ int	executeCommand(std::string channel, std::vector<Channel> channels, std::stri
 	return 0;
 }
 
-int checkForErrors(client_credentials &client, std::vector<Channel> &channels, std::string &channel, std::string &user)
+int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &channel, std::string &user)
 {
 	int channel_exist = FALSE;
 	int client_in = FALSE;
@@ -70,20 +70,20 @@ int checkForErrors(client_credentials &client, std::vector<Channel> &channels, s
 	return 0;
 }
 
-int	parseUsers(std::string &user, std::vector<std::string> &users)
+int	ParseUsers(std::string &user, std::vector<std::string> &users)
 {
 	std::stringstream	buffer(user);
 	std::string			temp;
 
 	while (getline(buffer, temp, ','))
 	{
-		if (!temp.empty() && (temp[0] != ' ' && temp[0] != '\n'))
+		if (!temp.empty() && temp[0] != '\n')
 			users.push_back(temp);
 	}
 	return 0;
 }
 
-int getParsedReason(std::stringstream &buffer, std::string &reason)
+int GetParsedReason(std::stringstream &buffer, std::string &reason)
 {
 	std::string placeholder;
 	while (getline(buffer, placeholder, ' '))
@@ -97,7 +97,7 @@ int getParsedReason(std::stringstream &buffer, std::string &reason)
 				placeholder.clear();
 				while (getline(buffer, placeholder, ' '))
 				{
-					if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+					if (!placeholder.empty() && placeholder[0] != '\n')
 						break;
 				}
 			}
@@ -122,19 +122,19 @@ int getParsedReason(std::stringstream &buffer, std::string &reason)
 	return 0;
 }
 
-int parseCommand(std::string &command, std::string &channel, std::string &user, std::string &reason)
+int ParseCommand(std::string &command, std::string &channel, std::string &user, std::string &reason)
 {
 	std::stringstream buffer(command);
 	std::string placeholder;
 	while (getline(buffer, placeholder, ' '))
 	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		if (!placeholder.empty() && placeholder[0] != '\n')
 			break;
 	}
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		if (!placeholder.empty() && placeholder[0] != '\n')
 		{
 			channel = placeholder;
 			break;
@@ -143,14 +143,14 @@ int parseCommand(std::string &command, std::string &channel, std::string &user, 
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		if (!placeholder.empty() &&  placeholder[0] != '\n')
 		{
 			user = placeholder;
 			break;
 		}
 	}
 	placeholder.clear();
-	getParsedReason(buffer, reason);
+	GetParsedReason(buffer, reason);
 	std::cout << "channel =" << channel << "<" << std::endl;
 	std::cout << "user =" << user << "<" << std::endl;
 	std::cout << "reason =" << reason << "<" << std::endl;
@@ -159,19 +159,19 @@ int parseCommand(std::string &command, std::string &channel, std::string &user, 
 
 // fixed the bug of multiple spaces make sure to patch it in other commands as well
 // dont     
-int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client)
+int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client)
 {
 	std::string channel;
 	std::string user;
 	std::vector<std::string> users;
 	std::string reason;
 
-	parseCommand(command, channel, user, reason);
-	parseUsers(user, users);
+	ParseCommand(command, channel, user, reason);
+	ParseUsers(user, users);
 	for (size_t i = 0; i < users.size();i++)
 	{
-		if (checkForErrors(client, channels, channel, user) == 0)
-			executeCommand(channel, channels, user, reason, client);
+		if (CheckForErrors(client, channels, channel, user) == 0)
+			ExecuteCommand(channel, channels, user, reason, client);
 	}
 	(void)clients;
 	(void)client;

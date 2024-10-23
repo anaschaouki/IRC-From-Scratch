@@ -1,7 +1,7 @@
 
 #include "../irc.hpp"
 
-int getChannelIndex(std::string channel_name, std::vector<Channel> &channels)
+int GetChannelIndex(std::string channel_name, std::vector<Channel> &channels)
 {
 	for (size_t i = 0; i < channels.size(); i++)
 	{
@@ -11,7 +11,7 @@ int getChannelIndex(std::string channel_name, std::vector<Channel> &channels)
 	return -1;
 }
 
-int parseCommand(std::string &channel, std::string &argument, std::string command)
+int ParseCommand(std::string &channel, std::string &argument, std::string command)
 {
 	std::string temp;
 	std::stringstream buffer(command);
@@ -42,7 +42,7 @@ int parseCommand(std::string &channel, std::string &argument, std::string comman
 	return 0;
 }
 
-int checkForErrors(std::string channel, std::string argument, client_credentials &client, std::vector<Channel> channels)
+int CheckForErrors(std::string channel, std::string argument, Client &client, std::vector<Channel> channels)
 {
 	(void)argument;
 	int channel_exist = FALSE;
@@ -80,7 +80,7 @@ int checkForErrors(std::string channel, std::string argument, client_credentials
 	return 1;
 }
 
-int getTopicVec(std::vector<std::string> topic_vec, std::string argument)
+int GetTopicVec(std::vector<std::string> topic_vec, std::string argument)
 {
 	std::stringstream buffer(argument);
 	std::string temp;
@@ -106,7 +106,7 @@ int getTopicVec(std::vector<std::string> topic_vec, std::string argument)
 	return 0;
 }
 
-int isMod(Channel &channel, client_credentials &client)
+int IsMod(Channel &channel, Client &client)
 {
 	for (size_t i = 0; i < channel.getChannelModerators().size(); i++)
 	{
@@ -119,14 +119,14 @@ int isMod(Channel &channel, client_credentials &client)
 	return FALSE;
 }
 
-int executeCommand(std::string channel, std::string argument, client_credentials &client, std::vector<Channel> channels)
+int ExecuteCommand(std::string channel, std::string argument, Client &client, std::vector<Channel> channels)
 {
 
 	ssize_t message_size;
 	std::vector<std::string> topic_vec;
 	std::string					topic;
-	size_t index = getChannelIndex(channel, channels);
-	int is_mod = isMod(channels[index], client);
+	size_t index = GetChannelIndex(channel, channels);
+	int is_mod = IsMod(channels[index], client);
 	if (argument.empty())
 	{
 		if (channels[index].getChannelTopic().empty())
@@ -149,7 +149,7 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	{
 		if (is_mod == FALSE)
 			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channel)));
-		getTopicVec(topic_vec, argument);
+		GetTopicVec(topic_vec, argument);
 		if (!channels[index].getChannelTopic().empty())
 			channels[index].setChannelTopic(); // set it to empty
 		if (topic_vec[0].length() < 2) // user g g g : name name
@@ -171,16 +171,16 @@ int executeCommand(std::string channel, std::string argument, client_credentials
 	return 0;
 }
 
-int topic(std::vector<Channel> channels, client_credentials &client, std::string command)
+int Topic(std::vector<Channel> channels, Client &client, std::string command)
 {
 	std::string channel;
 	std::string argument;
-	parseCommand(channel, argument, command);
+	ParseCommand(channel, argument, command);
 	std::cout << "channel asi " << channel << std::endl;
 	std::cout << "argument asi " << argument << std::endl;
-	if (checkForErrors(channel, argument, client, channels) == 0)
+	if (CheckForErrors(channel, argument, client, channels) == 0)
 		return 0;
-	executeCommand(channel, argument, client, channels);
+	ExecuteCommand(channel, argument, client, channels);
 	return 0;
 }
 

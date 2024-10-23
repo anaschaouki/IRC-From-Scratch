@@ -12,7 +12,7 @@
 
 #include "../irc.hpp"
 
-int	CheckForDups(std::vector<client_credentials> clients, int index, std::string nickname)
+int	CheckForDups(std::vector<Client> clients, int index, std::string nickname)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
@@ -33,7 +33,7 @@ int check_ifalphanum(char c)
 }
 
 // duplicated nicks check for them (fixed)
-int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index)
+int nick(std::vector<Client> &client_cred, std::string nickname, size_t index)
 {
 	std::stringstream buffer(nickname);
 	std::string str;

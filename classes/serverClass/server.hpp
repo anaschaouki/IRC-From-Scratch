@@ -2,7 +2,7 @@
 
 #include "../../irc.hpp"
 
-class ServerInfo
+class Server
 {
 	private:
     	int							listenSocket_;                   // master socket
@@ -11,9 +11,9 @@ class ServerInfo
     	char				 		buffer_[1024];                  // buffer to store the recieved data
 		char						hostname_[256];
 	public:
-    	ServerInfo();
-    	ServerInfo(std::string password, char *port);
-    	~ServerInfo();
+    	Server();
+    	Server(std::string password, char *port);
+    	~Server();
     	std::vector<struct pollfd>	fdList_; // for poll
     	int							getListenSocket();
 		std::string					getServerPass();
