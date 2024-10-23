@@ -49,7 +49,7 @@ int pass(std::vector<client_credentials> &client_cred, std::string cmd, size_t i
 	{
 		client_cred[index].setPassValid(0);
 		client_cred[index].setUserAuth(0);
-		return (SendError(client_cred[index],  ERR_PASSWDMISMATCH(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+		return (SendError(client_cred[index], ERR_PASSWDMISMATCH(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	}
 	return 0;
 }

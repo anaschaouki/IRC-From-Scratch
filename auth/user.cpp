@@ -12,104 +12,97 @@
 
 #include "../irc.hpp"
 
-// checks if the user already registered
-int check_if_regist(client_credentials &client)
+int getParsedRealname(std::stringstream &buffer, std::string &realname)
 {
-	if (!client.getUserName().empty() || !client.getNickName().empty())
-	{
-		SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname()));
-		return -1;
-	}
-	return 0;
-}
+	std::string placeholder;
 
-int fillupCredentials(client_credentials &client, std::vector<std::string> parsed_args)
-{
-	std::string realname;
-	size_t		index;
-	if (parsed_args.size() < 4)
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
-	if (parsed_args[3][0] == ':' && (parsed_args[3].length() < 2 && parsed_args.size() < 5))
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
-	client.setUserName(parsed_args[0]);
-	if (parsed_args[3][0] == ':')
+	if (realname.empty())
+
+	while (getline(buffer, placeholder, ' '))
 	{
-		if (parsed_args[3].length() == 1) // user g g g : name name
+		if (!placeholder.empty() && placeholder[0] == ':')
 		{
-			index = 4;
-			while (index < parsed_args.size() && parsed_args[index] == " ") // might remove this after checking if spaces after : are in 
-				index++;
-			while  (index < parsed_args.size())
+			if (placeholder.length() > 1)
+				placeholder.erase(0, 1);
+			else
 			{
-				realname += parsed_args[index];
-				index++;
-			}
-		}
-		else if (parsed_args.size() >= 4) // user g g g :name / user g g g :name name...
-		{
-			parsed_args[3].erase(0, 1);
-			realname = parsed_args[3];
-			for (size_t i = 4; i < parsed_args.size(); i++)
-				realname += (parsed_args[i]);
-		}
-	}
-	else // user g g g name
-		realname = parsed_args[3];
-	client.setRealName(realname);
-	return 0;
-}
-
-int parseArgs(std::string data, std::vector<std::string> &parsed_args)
-{
-	std::stringstream buffer(data);
-	std::string temp;
-
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			break; 
-	}
-	temp.clear();
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (parsed_args.size() == 3 && temp[0] == ':')
-		{
-			std::cout << "pushed >" << temp << "<" <<std::endl;
-			parsed_args.push_back(temp);
-			while (std::getline(buffer, temp, ' '))
-			{
-				std::cout << "pushed >" << temp << "<" <<std::endl;
-				if (temp.empty())
-					parsed_args.push_back(" ");
-				else
+				placeholder.clear();
+				while (getline(buffer, placeholder, ' '))
 				{
-					temp += ' ';
-					parsed_args.push_back(temp);
+					if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+						break;
 				}
 			}
+			if (!placeholder.empty())
+				realname = placeholder;
+			placeholder.clear();
+			while (getline(buffer, placeholder, ' '))
+			{
+				realname += " " + placeholder; //space is added because of getline returns empty when space is detected
+				placeholder.clear();
+			}
+			break;
 		}
-		else if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
+		else if (!placeholder.empty())
 		{
-			parsed_args.push_back(temp);
-			temp.clear();
+			realname = placeholder;
+			break;
 		}
 	}
+		
 	return 0;
 }
 
+int ParseCommand(client_credentials &client, std::string &command, std::string &username, std::string &realname)
+{
+	std::stringstream buffer(command);
+	std::string placeholder;
+
+	while (getline(buffer, placeholder, ' ')) // skip USER
+	{
+		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+			break;
+	}
+	placeholder.clear();
+	while (getline(buffer, placeholder, ' ')) // take username aka first argument in user command
+	{
+		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		{
+			username = placeholder;
+			break;
+		}
+	}
+	placeholder.clear();
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+			break;
+	}
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n')) // both loops to skip uncollected args
+			break;
+	}
+	placeholder.clear();
+	getParsedRealname(buffer, realname);
+	client.setUserName(username);
+	client.setRealName(realname);
+	if (username.empty() || realname.empty())
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	return 0;
+}
 // >user a a a    < bug
 int user(client_credentials &client, std::string data)
 {
 	std::string str;
-	std::vector<std::string> parsed_args;
+	std::string username;
 	std::string realname;
 
 	if (client.getUserAuth() == 1)
 		return (SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname())));
 	if (!data.empty() && data[data.length() - 1] == '\n')
 		data.erase(data.length() - 1, data.length());
-	parseArgs(data, parsed_args);
-	fillupCredentials(client, parsed_args);
+	ParseCommand(client, data, username, realname);
 	std::cout << "user = " << client.getUserName() << std::endl;
 	std::cout << "real= " << client.getRealName() << std::endl;
 	return 0;
