@@ -2,7 +2,7 @@
 
 #include "../../irc.hpp"
 
-class client_credentials
+class Client
 {
     private:
         int fd_; //  should be named fd_ and the second one named userAuth_
@@ -14,9 +14,9 @@ class client_credentials
         std::string recentCmd_;
         std::string serversHostname_;
     public:
-        client_credentials();
-        client_credentials(int socket);
-        ~client_credentials();
+        Client();
+        Client(int socket);
+        ~Client();
         int			getFd();
         int			getUserAuth();
         int			 getPassValid();

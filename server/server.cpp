@@ -1,7 +1,7 @@
 
 #include "../irc.hpp"
 
-int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials> &clients, std::vector<Channel> &channels)
+int CheckClientsActivity(Server &server_info, std::vector<Client> &clients, std::vector<Channel> &channels)
 {
 	int	status;
 	char	buffer[1024];
@@ -16,7 +16,7 @@ int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials
 			{
 				std::cout << "Socket number " << server_info.getFdList()[i].fd << " disconnected." << std::endl;
 				close(server_info.getFdList()[i].fd);
-				remove_client(server_info, clients, i);
+				RemoveClient(server_info, clients, i);
 			}
 			else
 			{
@@ -24,9 +24,9 @@ int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials
 				if (buffer[0] == '\n')
 					continue;
 				std::cout << "laformatik >" << buffer << "<" << std::endl;
-				if (try_auth_commands(clients, i, buffer, server_info) == -1)
+				if (TryAuthCommands(clients, i, buffer, server_info) == -1)
 					continue;
-				else if (try_commands(channels, clients, clients[i], buffer) == -1)
+				else if (TryCommands(channels, clients, clients[i], buffer) == -1)
 					continue;
 			}
 		}
@@ -34,7 +34,7 @@ int checkClientsActivity(ServerInfo &server_info, std::vector<client_credentials
 	return 0;
 }
 
-int initiateServerLoop(ServerInfo &server_info, std::vector<client_credentials> &clients)
+int InitiateServerLoop(Server &server_info, std::vector<Client> &clients)
 {
 	int status;
 	std::vector<Channel> channels;
@@ -47,17 +47,17 @@ int initiateServerLoop(ServerInfo &server_info, std::vector<client_credentials> 
 			perror("poll");
 		else if (server_info.getFdList()[0].revents & POLLIN)
 		{
-			add_client(server_info, clients, server_info.getListenSocket());
+			AddClient(server_info, clients, server_info.getListenSocket());
 			puts("client added");
 		}
-		checkClientsActivity(server_info, clients, channels);
+		CheckClientsActivity(server_info, clients, channels);
 	}
 }
 
 int launch_server(char **av)
 {
-	ServerInfo server_info(av[2], av[1]);
-	std::vector<client_credentials> client_cred;
+	Server server_info(av[2], av[1]);
+	std::vector<Client> client_cred;
 	int status = 0;
 
 	if (bind(server_info.getListenSocket(), (sockaddr *)server_info.getServerIp(), sizeof(*server_info.getServerIp())) == -1)
@@ -73,6 +73,6 @@ int launch_server(char **av)
 		exit(-1);
 	}
 	client_cred.push_back(server_info.getListenSocket());
-	status = initiateServerLoop(server_info, client_cred);
+	status = InitiateServerLoop(server_info, client_cred);
 	return (status);
 }

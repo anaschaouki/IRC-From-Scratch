@@ -17,6 +17,7 @@
 int CreateTcpSocket()
 {
 	int socketfd;
+	FILE *fi;
 
 	socketfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketfd == -1)
@@ -36,7 +37,7 @@ sockaddr_in *CreateServerAddress(int port)
 	return res;
 }
 
-int SendError(client_credentials &client, std::string errorMessage)
+int SendError(Client &client, std::string errorMessage)
 {
 	ssize_t buffLen;
 
@@ -46,7 +47,7 @@ int SendError(client_credentials &client, std::string errorMessage)
 	return -1;
 }
 
-int SendReply(client_credentials &client, std::string errorMessage)
+int SendReply(Client &client, std::string errorMessage)
 {
 	ssize_t buffLen;
 
@@ -56,7 +57,7 @@ int SendReply(client_credentials &client, std::string errorMessage)
 	return -1;
 }
 
-int	BroadcastReply(client_credentials &client, Channel &channel, std::string errorMessage)
+int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage)
 {
 	std::string 	reply;
 	ssize_t			replyLen;

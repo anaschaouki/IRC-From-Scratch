@@ -1,0 +1,87 @@
+
+#include "client.hpp"
+
+Client::Client()
+{
+    nickName_ = "*";
+    passValid_ = 0;
+    userAuth_ = 0;
+}
+
+Client::Client(int socket)
+{
+    char buffer[256];
+    fd_ = socket;
+    nickName_ = "*";
+    passValid_ = 0;
+    userAuth_ = 0;
+    gethostname(buffer, sizeof(buffer));
+    serversHostname_ = buffer;
+}
+
+Client::~Client()
+{
+}
+
+int			Client::getFd()
+{
+    return fd_;
+}
+int			Client::getUserAuth()
+{
+    return userAuth_;
+}
+int			 Client::getPassValid()
+{
+    return passValid_;
+}
+std::string	Client::getNickName()
+{
+    return nickName_;
+}
+std::string	Client::getUserName()
+{
+    return userName_;
+}
+std::string	Client::getRealName()
+{
+    return realName_;
+}
+std::string	Client::getrecentCmd()
+{
+    return recentCmd_;
+}
+
+std::string Client::GetHostname()
+{
+    return serversHostname_;
+}
+
+void        Client::setFd(int fd)
+{
+    this->fd_ = fd;
+}
+void		Client::setUserAuth(int userauth)
+{
+    this->userAuth_ = userauth;
+}
+void		Client::setPassValid(int passvalid)
+{
+    this->passValid_ = passvalid;
+}
+void    	Client::setNickName(std::string nickname)
+{
+    this->nickName_ = nickname;
+}
+void    	Client::setUserName(std::string username)
+{
+    this->userName_ = username;
+}
+void    	Client::setRealName(std::string realname)
+{
+    this->realName_ = realname;
+}
+void    	Client::setrecentCmd(std::string recentcmd)
+{
+    this->recentCmd_ = recentcmd;
+}

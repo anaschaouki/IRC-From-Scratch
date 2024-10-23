@@ -1,7 +1,7 @@
 
 #include "../irc.hpp"
 
-int sendAutheticationSuccess(client_credentials &client_cred)
+int sendAutheticationSuccess(Client &client_cred)
 {
 	SendError(client_cred, RPL_WELCOME(client_cred.getNickName(), client_cred.GetHostname()));
 	SendError(client_cred, RPL_YOURHOST(client_cred.getNickName(), client_cred.GetHostname()));
@@ -11,7 +11,7 @@ int sendAutheticationSuccess(client_credentials &client_cred)
 	return 0;
 }
 
-int checkIfAuthComplete(client_credentials &client)
+int checkIfAuthComplete(Client &client)
 {
 	if ((client.getPassValid() == 1 && client.getNickName() != "*") &&
 		(!client.getUserName().empty() && !client.getNickName().empty()) && !client.getRealName().empty())
@@ -22,7 +22,7 @@ int checkIfAuthComplete(client_credentials &client)
 	return 0;
 }
 
-int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info)
+int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info)
 {
 	char c;
 	std::string cmd_res;

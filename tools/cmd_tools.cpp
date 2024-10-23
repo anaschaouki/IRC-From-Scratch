@@ -17,16 +17,13 @@ int	RemoveUnwantedChars(std::string &cmd)
 	return 0;
 }
 
-int try_commands(std::vector<Channel> &channels, std::vector<client_credentials> clients, client_credentials &client, std::string command)
+int TryCommands(std::vector<Channel> &channels, std::vector<Client> clients, Client &client, std::string command)
 {
 	std::string cmd;
 	std::stringstream buffer(command);
 
 	if (client.getUserAuth() == 0)
-	{
-		puts("kifach");
 		return (SendError(client, ERR_NOTREGISTERED(client.getNickName(), client.GetHostname())));
-	}
 	getline(buffer, cmd, ' ');
 	while (cmd.empty())
 		getline(buffer, cmd, ' ');
@@ -43,11 +40,11 @@ int try_commands(std::vector<Channel> &channels, std::vector<client_credentials>
 	else if ("PART" == cmd)
 		Part(&client, channels, command);
 	else if ("PRIVMSG" == cmd)
-		privmsg(clients, client, channels, command);
+		Privmsg(clients, client, channels, command);
 	else if ("TOPIC" == cmd)
-		topic(channels, client, command);
+		Topic(channels, client, command);
 	else if ("KICK" == cmd)
-		kick(command, channels, clients, client);
+		Kick(command, channels, clients, client);
 	else if ("INVITE" == cmd)
 		Invite(client, channels, command);
 	else

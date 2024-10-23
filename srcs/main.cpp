@@ -20,7 +20,5 @@ int main(int ac, char **av)
 		return -1;
 	}
 	else
-	{
 		launch_server(av);
-	}
 }

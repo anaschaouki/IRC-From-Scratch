@@ -17,9 +17,9 @@
 #include <cstdlib>
 #include <cstdio>
 
-#include "./classes/clientClass/clientCredentials.hpp"
-#include "./classes/channelClass/Channel.hpp"
-#include "./classes/serverClass/serverInfo.hpp"
+#include "./classes/clientClass/client.hpp"
+#include "./classes/channelClass/channelInfo.hpp"
+#include "./classes/serverClass/server.hpp"
 
 #define TRUE 1
 #define FALSE 0
@@ -100,37 +100,38 @@
 #define ERR_NORECIPIENT(hostname, nickname,  command) ":" + hostname + " 411 " + nickname + ":No recipient given " + "(" + command + ")\r\n"
 #define ERR_CANNOTSENDTOCHAN(hostname, nickname, channel) ":" + hostname + " 404 " + nickname + " " + channel + " :Cannot send to channel\r\n" // may need revising 
 
-class ServerInfo;
-class client_credentials;
+class Server;
+class Client;
 class Channel;
 
 int CreateTcpSocket();
 sockaddr_in *CreateServerAddress(int port);
-int SendError(client_credentials &client, std::string errorMessage);
+int SendError(Client &client, std::string errorMessage);
 
 // server functions
 int launch_server(char **av);
-int add_client(ServerInfo &server_info, std::vector<client_credentials> &client_cred, int listen_socket);
-int remove_client(ServerInfo &server_info, std::vector<client_credentials> &client_cred, int index);
+int AddClient(Server &server_info, std::vector<Client> &client_cred, int listen_socket);
+int RemoveClient(Server &server_info, std::vector<Client> &client_cred, int index);
 
-int try_auth_commands(std::vector<client_credentials> &client_cred, int index, std::string cmd, ServerInfo &server_info);
-int try_commands(std::vector<Channel> &channel_list, std::vector<client_credentials> clients, client_credentials &client, std::string command);
+int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info);
+int TryCommands(std::vector<Channel> &channel_list, std::vector<Client> clients, Client &client, std::string command);
 
-int nick(std::vector<client_credentials> &client_cred, std::string nickname, size_t index);
-int user(client_credentials &client, std::string data);
-int pass(std::vector<client_credentials> &client_cred, std::string nickname, size_t index, ServerInfo &server_info);
+int nick(std::vector<Client> &client_cred, std::string nickname, size_t index);
+int user(Client &client, std::string data);
+int pass(std::vector<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
 
 // commands
-int privmsg(std::vector<client_credentials> &clients, client_credentials &client, std::string command);
-int topic(std::vector<Channel> channels, client_credentials &client, std::string command);
-int kick(std::string command, std::vector<Channel> &channels, std::vector<client_credentials> &clients, client_credentials client);
+int join_cmd(std::string channel_info, std::vector<Channel> &channel_vec, Client &client);
+int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
+int Topic(std::vector<Channel> channels, Client &client, std::string command);
+int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client);
 
 
-int Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd);
+int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(client_credentials &client, Channel &channel, std::string errorMessage);
-int SendReply(client_credentials &client, std::string errorMessage);
+int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage);
+int SendReply(Client &client, std::string errorMessage);
 
 int	Join(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);
 int	Part(client_credentials *client, std::vector<Channel> &channels, std::string &cmdLine);

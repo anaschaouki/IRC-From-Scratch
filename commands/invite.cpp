@@ -1,9 +1,9 @@
 #include "../irc.hpp"
 
-int	ErrorHandler(std::string &nickName, std::string &channel, client_credentials &client, std::vector<Channel> channels)
+int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::vector<Channel> channels)
 {
-	std::vector<client_credentials*> clientsInChannel;
-	std::vector<client_credentials*> modsInChannel;
+	std::vector<Client*> clientsInChannel;
+	std::vector<Client*> modsInChannel;
 	int	ifChannelExist = FALSE;
 	int	ifUserOnChannel = FALSE;
 	int	ifUserAlreadyIn = FALSE;
@@ -81,23 +81,20 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 }
 
 // if a user is a mod will he be both in clients list and mods list ? 
-int    Invite(client_credentials &client, std::vector<Channel> &channels, std::string &cmd)
+int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
 {
     std::string nickName;
     std::string channel;
 	int			channelIndex;
 
-	if (!cmd.empty() && cmd[cmd.length() - 1] == '\n')
-		cmd.erase(cmd.length() - 1, cmd.length());
-	if (!cmd.empty() && cmd[cmd.length() - 1] == '\r')
-		cmd.erase(cmd.length() - 1, cmd.length());
+	RemoveUnwantedChars(cmd);
     GetData(cmd, nickName, channel);
 	channelIndex = ErrorHandler(nickName, channel, client, channels);
 	if (channelIndex == -1)
 		return -1;
 	//change function name to send Reply or make a new one will see tommorow
 	BroadcastReply(client, channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
-	//broadcast the message to all other users on channel here 
+	//broadcast the message to all other users on channel here
 	// give access to the channel since the invite has been successful 
 	return 0;
 }
