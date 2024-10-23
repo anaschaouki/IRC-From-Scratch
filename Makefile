@@ -7,7 +7,7 @@ HEADER = ./irc.hpp
 NAME = ircserv
 OBJ= $(SRCS:.cpp=.o)
 RM= rm -f
-FLAGS= -Wall -Wextra -Werror -std=c++98 -fsanitize=address -g
+FLAGS= -Wall -Wextra -Werror -std=c++98 -fsanitize=address -g3
 
 all: $(NAME)
 
