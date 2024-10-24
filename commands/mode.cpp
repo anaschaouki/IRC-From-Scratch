@@ -1,6 +1,9 @@
 #include "../irc.hpp"
 
 /*
+	Command: MODE
+  Parameters: <target> [<modestring> [<mode arguments>...]]
+
 Supported Modes : i / t / k / o / l
 	* i : Set/remove Invite-only channel
 					MODE <channel> (-/+)i
@@ -22,12 +25,73 @@ Examples:
 
 */
 
+void	GetModeTarget(std::stringstream &stream, std::string &target)
+{
+	std::string	chunk;
+
+	SkipSpaces(stream, chunk, SPACE);
+	target = chunk;
+	std::cout << "Target Channel: " << '[' << chunk << ']' << LF;	// Debug mode
+}
+
+bool	InModeOptsSet(char c)
+{
+	if (c == 'i' || c == 't' || c == 'k' || c == 'o' || c == 'l')
+		return true;
+	return false;
+}
+
+void	ExtractIndividualOpts(std::string &optsStr, std::vector<std::string> &modes)
+{
+	std::string	modeOpt;
+	// Maybe trim whitespaces (Until further tests are done)
+	// Some cases of consecutive +/- signs or at the end of the string should be taken care of later.
+	// Needs tests.
+
+	if (optsStr.empty() || (optsStr[0] != '-' && optsStr[0] != '+'))
+		return ;
+	for (size_t i = 0; i < optsStr.size(); i++)
+	{
+		if (optsStr[i] == '+' || optsStr[i] == '-')
+		{
+			for (size_t j = i + 1; j < optsStr.size(); j++)
+			{
+				if (InModeOptsSet(optsStr[j]))
+				{
+					modeOpt.push_back(optsStr[i]);
+					modeOpt.push_back(optsStr[j]);
+					modes.push_back(modeOpt);
+				}
+				modeOpt.clear();
+			}
+		}
+	}
+}
+
+void	GetModeOpts(std::stringstream &stream, std::vector<std::string> &modes)
+{
+	std::string	chunk;
+
+	SkipSpaces(stream, chunk, SPACE);
+	ExtractIndividualOpts(chunk, modes);
+}
+
+void	GetModeParams(std::stringstream &stream, std::vector<std::string> &params)
+{
+	std::string	chunk;
+}
+
 void	GetModeArgs(std::string &cmdLine, std::string &target, std::vector<std::string> &modes, std::vector<std::string> &params)
 {
 	std::stringstream	stream(cmdLine);
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
+	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
+	
+	GetModeTarget(stream, target);
+	GetModeOpts(stream, modes);
+	GetModeParams(stream, params);
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
