@@ -30,11 +30,11 @@ class	Channel
 
 	private:
 
-		std::string const					channelName_;
-		std::string const					channelKey_;
-		std::string							channelTopic_;
+		std::string const		channelName_;
+		std::string const		channelKey_;
+		std::string				channelTopic_;
 		std::vector<Client*>	channelMembers_;
 		std::vector<Client*>	channelModerators_;
-		int									channelUserLimit_;
-		size_t const						channelId_;
+		int						channelUserLimit_;
+		size_t const			channelId_;
 };

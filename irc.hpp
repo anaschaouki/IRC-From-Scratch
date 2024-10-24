@@ -134,6 +134,7 @@ int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
 int	Part(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
+int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
 
 // Helper functions
 void			SkipSpaces(std::stringstream &stream, std::string &chunk, char sep);
@@ -141,3 +142,7 @@ void			GetFields(std::vector<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
+
+
+
+
