@@ -41,29 +41,43 @@ bool	InModeOptsSet(char c)
 	return false;
 }
 
+/*
+MODE #channel "oo5+-ti-+it+-"
+Expected :      < -t -i +i +t >
+
+MODE #channel "+yoy-----lg+til"
+Expected :      < +o -l +t +i +l >
+*/
 void	ExtractIndividualOpts(std::string &optsStr, std::vector<std::string> &modes)
 {
 	std::string	modeOpt;
+	size_t		i;
+	size_t		j;
 	// Maybe trim whitespaces (Until further tests are done)
 	// Some cases of consecutive +/- signs or at the end of the string should be taken care of later.
 	// Needs tests.
 
-	if (optsStr.empty() || (optsStr[0] != '-' && optsStr[0] != '+'))
+	if (optsStr.empty())
 		return ;
-	for (size_t i = 0; i < optsStr.size(); i++)
+	for (i = 0; i < optsStr.size(); i++)
 	{
-		if (optsStr[i] == '+' || optsStr[i] == '-')
+		if (optsStr[i] == '-' || optsStr[i] == '+')
 		{
-			for (size_t j = i + 1; j < optsStr.size(); j++)
+			for (j = i + 1; j < optsStr.size(); j++)
 			{
 				if (InModeOptsSet(optsStr[j]))
 				{
 					modeOpt.push_back(optsStr[i]);
 					modeOpt.push_back(optsStr[j]);
 					modes.push_back(modeOpt);
+					modeOpt.clear();
 				}
-				modeOpt.clear();
+				else if (optsStr[j] != '+' && optsStr[j] != '-')
+					continue ;
+				else
+					break ;
 			}
+			i = j - 1;
 		}
 	}
 }
