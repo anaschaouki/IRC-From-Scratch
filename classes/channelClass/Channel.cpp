@@ -5,64 +5,115 @@ static size_t	id = 0;
 Channel::Channel( std::string const & channelName, std::string const & channelKey ) :	channelName_(channelName),
 																						channelKey_(channelKey),
 																						channelUserLimit_(-1),
-																						channelId_(id++) {
-}
+																						channelId_(id++) ,
+																						channelActiveModes_(4, false) {}
 
 Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
 														channelUserLimit_(-1),
-														channelId_(id++) {
-}
+														channelId_(id++) ,
+														channelActiveModes_(4, false) {}
 
 Channel::~Channel() {
 	//Nothing for the moment
 }
 
-size_t	Channel::GetChannelId() const {
+size_t	Channel::GetChannelId() const
+{
 	return this->channelId_;
 }
 
-int	Channel::GetChannelUserLimit() const {
+int	Channel::GetChannelUserLimit() const
+{
 	return this->channelUserLimit_;
 }
 
-std::string const &	Channel::GetChannelName() const {
+std::string const &	Channel::GetChannelName() const
+{
 	return this->channelName_;
 }
 
-std::string const &	Channel::GetChannelKey() const {
+std::string const &	Channel::GetChannelKey() const
+{
 	return this->channelKey_;
 }
 
-std::string const &	Channel::GetChannelTopic() const {
+std::string const &	Channel::GetChannelTopic() const
+{
 	return this->channelTopic_;
 }
 
-const std::vector<Client*>&	Channel::GetChannelMembers() const {
+const std::vector<Client*>&	Channel::GetChannelMembers() const
+{
 	return this->channelMembers_;
 }
 
-const std::vector<Client*>&	Channel::GetChannelModerators() const {
+const std::vector<Client*>&	Channel::GetChannelModerators() const
+{
 	return this->channelModerators_;
 }
 
-void	Channel::SetChannelUserLimit(int userLimit) {
+void	Channel::SetChannelUserLimit(int userLimit)
+{
 	this->channelUserLimit_ = userLimit;
 }
 
-void	Channel::SetChannelTopic(std::string channelTopic) {
+void	Channel::SetChannelTopic(std::string channelTopic)
+{
 	this->channelTopic_ = channelTopic;
 }
 
-void	Channel::SetChannelMember(Client *member) {
+void	Channel::SetChannelMember(Client *member)
+{
 	if (member)
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
 	return ;
 }
 
-void	Channel::SetChannelModerator(Client *moderator) {
+void	Channel::SetChannelModerator(Client *moderator)
+{
 	if (moderator)
 		this->channelModerators_.push_back(moderator);
 	return ;
+}
+
+bool	Channel::SetInviteOnlyMode(bool toggle)
+{
+	if (this->channelActiveModes_[INVITE] != toggle)
+	{
+		this->channelActiveModes_[INVITE] = toggle;
+		return true;
+	}
+	return false;
+}
+
+bool	Channel::SetTopicRestrictionMode(bool toggle)
+{
+	if (this->channelActiveModes_[TOPIC] != toggle)
+	{
+		this->channelActiveModes_[TOPIC] = toggle;
+		return true;
+	}
+	return false;
+}
+
+bool	Channel::SetKeyRequiredMode(bool toggle)
+{
+	if (this->channelActiveModes_[KEY] != toggle)
+	{
+		this->channelActiveModes_[KEY] = toggle;
+		return true;
+	}
+	return false;
+}
+
+bool	Channel::SetChannelLimitMode(bool toggle)
+{
+	if (this->channelActiveModes_[U_LIMIT] != toggle)
+	{
+		this->channelActiveModes_[U_LIMIT] = toggle;
+		return true;
+	}
+	return false;
 }
 
 bool	CheckClientData(Client *client, std::string const & providedKey, std::string const & channelKey)

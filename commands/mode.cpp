@@ -93,6 +93,13 @@ void	GetModeOpts(std::stringstream &stream, std::vector<std::string> &modes)
 void	GetModeParams(std::stringstream &stream, std::vector<std::string> &params)
 {
 	std::string	chunk;
+
+	do
+	{
+		SkipSpaces(stream, chunk, SPACE);
+		if (!chunk.empty())
+			params.push_back(chunk);
+	}	while (stream.peek() != EOF);
 }
 
 void	GetModeArgs(std::string &cmdLine, std::string &target, std::vector<std::string> &modes, std::vector<std::string> &params)
@@ -108,11 +115,62 @@ void	GetModeArgs(std::string &cmdLine, std::string &target, std::vector<std::str
 	GetModeParams(stream, params);
 }
 
+bool	HasModePrivilege(Client *client, Channel &channel)
+{
+	if (client && client->getUserAuth() == 1)
+	{
+		for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+		{
+			if (client == channel.GetChannelModerators()[i])
+				return true;
+		}
+	}
+	return false;
+}
+
+/*
+-- Check if mode already applied (add a vector of active modes in a channel).
+-- Check if the necessary extra parameters are available and correct.
+-- Match the mode opts with their appropriate params and apply them one by one.
+*/
+bool	CheckModeOpts(std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
+{
+	for (size_t i = 0; i < modesToApply.size(); i++)
+	{
+	}
+}
+
+bool	ApplyModes(Channel channel, std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
+{
+}
+
+bool	TryApplyModes(Channel &channel, std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
+{
+	if (CheckModeOpts(modesToApply, modesParams))
+	{
+		ApplyModes(channel, modesToApply, modesParams);
+		return true;
+	}
+	return false;
+}
+
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
 {
 	std::string					targetChannel;
 	std::vector<std::string>	modesToApply;
 	std::vector<std::string>	modesParams;
+	size_t						channelIndex = std::string::npos;
 
 	GetModeArgs(cmdLine, targetChannel, modesToApply, modesParams);
+	if (CheckValidChannelName(targetChannel))
+	{
+		channelIndex = CheckChannelExistance(targetChannel, channels);
+		if (channelIndex != std::string::npos)
+		{
+			if (HasModePrivilege(client, channels[channelIndex]))
+			{
+				TryApplyModes(channels[channelIndex], modesToApply, modesParams);
+			}
+		}
+	}
 }

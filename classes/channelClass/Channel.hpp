@@ -2,6 +2,11 @@
 
 #include "../../irc.hpp"
 
+#define	INVITE	0
+#define	TOPIC	1
+#define	KEY		2
+#define	U_LIMIT	3
+
 class	Client;
 
 class	Channel
@@ -25,6 +30,11 @@ class	Channel
 		void	SetChannelModerator(Client *moderator);
 		void	SetChannelUserLimit(int userLimit);
 
+		bool	SetInviteOnlyMode(bool toggle);
+		bool	SetTopicRestrictionMode(bool toggle);
+		bool	SetKeyRequiredMode(bool toggle);
+		bool	SetChannelLimitMode(bool toggle);
+
 		void	JoinChannel(Client *client, std::string const & providedKey);
 		void	PartChannel(Client *client);
 
@@ -37,4 +47,5 @@ class	Channel
 		std::vector<Client*>	channelModerators_;
 		int						channelUserLimit_;
 		size_t const			channelId_;
+		std::vector<bool>		channelActiveModes_;
 };
