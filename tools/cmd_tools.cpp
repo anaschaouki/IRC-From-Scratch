@@ -17,23 +17,24 @@ int	RemoveUnwantedChars(std::string &cmd)
 	return 0;
 }
 
-int TryCommands(std::vector<Channel> &channels, std::vector<Client> clients, Client &client, std::string command)
+int TryCommands(std::vector<Channel> &channels, std::vector<Client> &clients, Client &client, std::string command)
 {
 	std::string cmd;
+	RemoveUnwantedChars(command);
 	std::stringstream buffer(command);
 
 	if (client.getUserAuth() == 0)
 		return (SendError(client, ERR_NOTREGISTERED(client.getNickName(), client.GetHostname())));
-	getline(buffer, cmd, ' ');
-	while (cmd.empty())
-		getline(buffer, cmd, ' ');
+	while (getline(buffer, cmd, ' '))
+	{
+		if (!cmd.empty())
+			break;
+	}
 	if (cmd.empty())
 		return 0;
 	RemoveUnwantedChars(cmd);
-	RemoveUnwantedChars(command);
-	client.setrecentCmd(cmd);
 	StrToUpper(cmd);
-	std::cout << ">" << cmd << "<" << std::endl;
+	// std::cout << ">" << cmd << "<" << std::endl;
 	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("JOIN" == cmd)
 		Join(&client, channels, command);

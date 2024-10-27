@@ -1,111 +1,6 @@
 
 #include "../irc.hpp"
 
-int GetChannelIndex(std::string channel_name, std::vector<Channel> &channels)
-{
-	for (size_t i = 0; i < channels.size(); i++)
-	{
-		if (channel_name == channels[i].GetChannelName())
-			return i;
-	}
-	return -1;
-}
-
-int ParseCommand(std::string &channel, std::string &argument, std::string command)
-{
-	std::string temp;
-	std::stringstream buffer(command);
-	while (getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			break;
-	}
-	while (getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-		{
-			channel = temp;
-			break;
-		}
-	}
-	while (getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n') && argument.empty())
-			argument = temp;
-		else if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			argument += (' ' + temp);
-	}
-	if (!channel.empty() && channel[channel.size() - 1] == '\n')
-		channel.erase(channel.size() - 1, channel.size());
-	if (!argument.empty() && argument[argument.size() - 1] == '\n')
-		argument.erase(argument.size() - 1, argument.size());
-	return 0;
-}
-
-int CheckForErrors(std::string channel, std::string argument, Client &client, std::vector<Channel> channels)
-{
-	(void)argument;
-	int channel_exist = FALSE;
-	int client_in_ch = FALSE;
-	if (channel.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
-	for (size_t i = 0; i < channels.size(); i++)
-	{
-		if (channel == channels[i].GetChannelName())
-		{
-			channel_exist = TRUE;
-			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
-			{
-				if (client.getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
-				{
-					client_in_ch = TRUE;
-					break;
-				}
-			}
-			break;
-		}
-	}
-	if (channel_exist == FALSE)
-	{
-		client.setrecentCmd(channel);
-		std::cout << "channel error " << client.getrecentCmd() << std::endl;
-		std::cout << "channel error " << channel << std::endl;
-		return (SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
-	}
-	if (client_in_ch == FALSE)
-	{
-		client.setrecentCmd(channel);
-		return (SendError(client,  ERR_NOTONCHANNEL(client.GetHostname(), channel)));
-	}
-	return 1;
-}
-
-int GetTopicVec(std::vector<std::string> topic_vec, std::string argument)
-{
-	std::stringstream buffer(argument);
-	std::string temp;
-	std::string realname;
-
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-			break;
-	}
-	while (std::getline(buffer, temp, ' '))
-	{
-		if (temp.empty())
-		{
-			while (getline(buffer, temp, ' '))
-			{
-				if (!temp.empty() && (temp[0] != '\0' && temp[0] != ' ' && temp[0] != '\n'))
-					break;
-			}
-		}
-		topic_vec.push_back(temp);
-	}
-	return 0;
-}
-
 int IsMod(Channel &channel, Client &client)
 {
 	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
@@ -119,68 +14,139 @@ int IsMod(Channel &channel, Client &client)
 	return FALSE;
 }
 
-int ExecuteCommand(std::string channel, std::string argument, Client &client, std::vector<Channel> channels)
+int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 {
-
-	ssize_t message_size;
-	std::vector<std::string> topic_vec;
-	std::string					topic;
-	size_t index = GetChannelIndex(channel, channels);
-	int is_mod = IsMod(channels[index], client);
-	if (argument.empty())
+	int isMod = IsMod(channel, client);
+	if (topic.empty())
 	{
-		if (channels[index].GetChannelTopic().empty())
-			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
-		message_size = channels[index].GetChannelTopic().size();
-		if (send(client.getFd(), channels[index].GetChannelTopic().c_str(), message_size, 0) != message_size)
-		{
-			std::cerr << "Error: cannot send topic message" << std::endl;
-			return 0;
-		}
-	}
-	else if (argument == ":")
-	{
-		if (channels[index].GetChannelTopic().empty())
-			return (SendError(client, ERR_NOTOPIC(client.getNickName(), channel)));
+		if (channel.GetChannelTopic().empty())
+			return (SendError(client, ERR_NOTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName())));
 		else
-			channels[index].SetChannelTopic(""); // set it to empty
+		{
+			return (SendReply(client, RPL_VIEWTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic())));
+			//send the RPL_TOPICWHOTIME (333) here 
+		}
 	}
-	else if (argument[0] == ':' && argument.size() > 2)
+	if (isMod == FALSE)
+		return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channel.GetChannelName())));
+	if (topic[0] == ':')
 	{
-		if (is_mod == FALSE)
-			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channel)));
-		GetTopicVec(topic_vec, argument);
-		if (!channels[index].GetChannelTopic().empty())
-			channels[index].SetChannelTopic(""); // set it to empty
-		if (topic_vec[0].length() < 2) // user g g g : name name
+		topic.erase(0, 1);
+		if (topic.empty()) // >topic #hh :< case
 		{
-			for (size_t i = 1; i < topic_vec.size(); i++)
-				topic += topic_vec[i];
+			channel.SetChannelTopic("");
+			return(BroadcastReply(channel, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), ":")));
 		}
-		else if (topic_vec[0][0] == ':' && topic_vec[0].length() > 1) // user g g g :name / user g g g :name name...
-		{
-			topic_vec[0].erase(0, 1);
-			topic = topic_vec[0];
-			for (size_t i = 1; i < topic_vec.size(); i++)
-				topic += (" " + topic_vec[i]);
-		}
-		else // user g g g name
-			topic = topic_vec[0];
-		channels[index].SetChannelTopic(topic); // here set it with the variable topic
+	}
+	if (!topic.empty())
+	{
+		channel.SetChannelTopic(topic);
+		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
+		return(BroadcastReply(channel, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), topic)));
 	}
 	return 0;
 }
 
-int Topic(std::vector<Channel> channels, Client &client, std::string command)
+int GetParsedTopic(std::stringstream &buffer, std::string &topic)
 {
-	std::string channel;
-	std::string argument;
-	ParseCommand(channel, argument, command);
-	std::cout << "channel asi " << channel << std::endl;
-	std::cout << "argument asi " << argument << std::endl;
-	if (CheckForErrors(channel, argument, client, channels) == 0)
-		return 0;
-	ExecuteCommand(channel, argument, client, channels);
+	std::string placeholder;
+
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty() && placeholder[0] == ':')
+		{
+			topic = placeholder;
+			placeholder.clear();
+			while (getline(buffer, placeholder, ' '))
+			{
+				topic += " " + placeholder; //space is added because of getline returns empty when space is detected
+				placeholder.clear();
+			}
+			break;
+		}
+		else if (!placeholder.empty())
+		{
+			topic  = placeholder;
+			break;
+		}
+	}
+	return 0;
+}
+
+int CheckForChannelErrors(Client &client, std::string &channel, std::vector<Channel> &channels, size_t &index)
+{
+	int channel_exist = FALSE;
+	int client_in_ch = FALSE;
+
+	if (channel.empty())
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		if (channel == channels[i].GetChannelName())
+		{
+			channel_exist = TRUE;
+			index = i;
+			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
+			{
+				if (client.getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
+				{
+					client_in_ch = TRUE;
+					break;
+				}
+			}
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
+			{
+				if (client.getNickName() == channels[i].GetChannelModerators()[d]->getNickName())
+				{
+					client_in_ch = TRUE;
+					break;
+				}
+			}
+			break;
+		}
+	}
+	if (channel_exist == FALSE)
+		return (SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
+	if (client_in_ch == FALSE)
+		return (SendError(client,  ERR_NOTONCHANNEL(client.GetHostname(), channel)));
+	return 0;
+}
+
+int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &command, size_t &index, std::string &topic)
+{
+	std::stringstream	buffer(command);
+	std::string			placeholder;
+	std::string			channel;
+
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty() && placeholder[0] != '\n')
+			break;
+	}
+	placeholder.clear();
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty() && placeholder[0] != '\n')
+		{
+			channel = placeholder;
+			break;
+		}
+	}
+	placeholder.clear();
+	if (CheckForChannelErrors(client, channel, channels, index) == -1)
+		return -1;
+	if (GetParsedTopic(buffer, topic) == -1)
+		return -1;
+	return 0;
+}
+
+int Topic(std::vector<Channel> &channels, Client &client, std::string command)
+{
+	size_t index;
+	std::string topic;
+	if (ParseCommand(client, channels, command, index, topic) == -1)
+		return -1;
+	ExecuteCommand(channels[index], client, topic);
 	return 0;
 }
 

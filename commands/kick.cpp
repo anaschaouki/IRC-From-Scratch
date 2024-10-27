@@ -2,32 +2,32 @@
 #include "../irc.hpp"
 
 //check priv when 
-int	ExecuteCommand(std::string channel, std::vector<Channel> channels, std::string user, std::string reason, Client &client)
+int	ExecuteCommand(std::string channel, std::vector<Channel> &channels, std::string user, std::string reason, Client &client)
 {
 	std::string	kickReply;
-	ssize_t		reasonSize;
+	ssize_t		replySize;
 
 	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), user, reason);
-	reasonSize = reason.size();
+	replySize = kickReply.size();
 	(void)user;
 	(void)client;
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (channel == channels[i].GetChannelName())
 		{
+			// erase the user here prob make a function
 			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (send(channels[i].GetChannelMembers()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize) // fix reply
+				if (send(channels[i].GetChannelMembers()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize) // fix reply
 					std::cerr << "Error: cannot send kick reason" << std::endl;
 			}
 			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
 			{
-				if (send(channels[i].GetChannelModerators()[d]->getFd(), reason.c_str(), reasonSize, 0) != reasonSize)
+				if (send(channels[i].GetChannelModerators()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize)
 					std::cerr << "Error: cannot send kick reason" << std::endl;
 			}
+			channels[i].RemoveClientFromChannel(user);
 		}
-		
-
 	}
 	return 0;
 }
@@ -170,8 +170,8 @@ int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client
 	ParseUsers(user, users);
 	for (size_t i = 0; i < users.size();i++)
 	{
-		if (CheckForErrors(client, channels, channel, user) == 0)
-			ExecuteCommand(channel, channels, user, reason, client);
+		if (CheckForErrors(client, channels, channel, users[i]) == 0)
+			ExecuteCommand(channel, channels, users[i], reason, client);
 	}
 	(void)clients;
 	(void)client;

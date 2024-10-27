@@ -117,7 +117,7 @@ int	TryLaunchRequestedChannels
 			channelIndex = CheckChannelExistance(channelNames[i], channels);
 			if (channelIndex != std::string::npos)
 			{
-				if (!UserAlreadyInChannel(client, channels[i]))
+				if (!UserAlreadyInChannel(client, channels[channelIndex]))
 				{
 					channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
 					std::cout << client->getNickName() << " joined " << channels[i].GetChannelName() << "[ Channel ID: " << channels[i].GetChannelId() << " ]\n"; // Debug mode

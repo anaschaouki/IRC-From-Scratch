@@ -23,7 +23,8 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 			}
 			if (userIn != TRUE)
 				SendError(client, ERR_CANNOTSENDTOCHAN(client.GetHostname(), client.getNickName(), target));
-			BroadcastReply(client, channels[i], message);
+			else
+				BroadcastReply(channels[i], RPL_SENDMSG(client.GetHostname(), client.getNickName(), channels[i].GetChannelName(), message));
 			return TRUE;
 		}
 	}

@@ -27,6 +27,7 @@ class	Channel
 
 		void	JoinChannel(Client *client, std::string const & providedKey);
 		void	PartChannel(Client *client);
+		void 	RemoveClientFromChannel(std::string &user);
 
 	private:
 

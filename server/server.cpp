@@ -23,7 +23,7 @@ int CheckClientsActivity(Server &server_info, std::vector<Client> &clients, std:
 				buffer[status] = 0;
 				if (buffer[0] == '\n')
 					continue;
-				std::cout << "laformatik >" << buffer << "<" << std::endl;
+				// std::cout << "laformatik >" << buffer << "<" << std::endl;
 				if (TryAuthCommands(clients, i, buffer, server_info) == -1)
 					continue;
 				else if (TryCommands(channels, clients, clients[i], buffer) == -1)

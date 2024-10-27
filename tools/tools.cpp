@@ -56,12 +56,12 @@ int SendReply(Client &client, std::string errorMessage)
 	return -1;
 }
 
-int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage)
+int	BroadcastReply(Channel &channel, std::string errorMessage)
 {
 	std::string 	reply;
 	ssize_t			replyLen;
 
-	reply = RPL_SENDMSG(client.GetHostname(), client.getNickName(), channel.GetChannelName(), errorMessage);
+	reply = errorMessage;
 	replyLen = strlen(reply.c_str());
 	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
 	{

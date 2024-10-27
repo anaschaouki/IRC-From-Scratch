@@ -56,7 +56,7 @@
 
 #define RPL_JOIN(nick, username, channelname, ipaddress) ":" + nick + "!~" + username + "@" + ipaddress + " JOIN " + channelname + "\r\n"
 #define RPL_TOPICDISPLAY(hostname, nick, channel, topic) ":" + hostname + " 332 " + nick + " " + channel + " :" + topic + "\r\n"
-#define RPL_TOPIC(hostname, nick, channel, setter, topic) ":" + hostname + " 332 " + nick + " " + channel + " :" + setter + " has set a new topic: " + topic + "\r\n"
+#define RPL_TOPIC(hostname, setter, channel, topic) ":" + setter + hostname + " TOPIC " + channel + " " + topic + "\r\n"
 
 #define RPL_TOPICWHOTIME(topicsetter, time, nick, hostname, channelName) ":" + hostname + " 333 " + nick + " " + channelName + " " + topicsetter + "!~" + topicsetter + "@" + hostname + " " + time + "\r\n"
 #define RPL_NAMREPLY(hostname, clients, channelname, nick) ":" + hostname + " 353 " + nick + " = " + channelname + " :" + clients + "\r\n"
@@ -85,7 +85,7 @@
 #define RPL_VIEWTIME(hostname, nick, channel, time) ":" + hostname + " 333 " + nick + " " + channel + " " + nick + " " + time + "\r\n"
 #define RPL_SETTOPIC(nick, hostname, channel, topic) ":" + nick + "!" + nick + "@" + hostname + " TOPIC " + channel + " :" + topic + "\r\n"
 #define ERR_NOTEXTTOSEND(hostname, nickname) ":" + hostname + " 412 " + nickname + " :No text to send" + "\r\n" 
-#define ERR_NOTOPIC(nickname, channel) "to be tested 331"
+#define ERR_NOTOPIC(hostname, nickname, channel) ":" + hostname + " 331 " + nickname + " " + channel + " :No topic is set\r\n"
 // #define RPL_BOT(hostname, nick, message) ":" + hostname + " 001 " + nick + " Dad joke: " + message + "\r\n"
 // #define ERR_BOT(hostname, nick) ":" + hostname + " 450 " + nick + "enter [BOT generate] to generate a joke" + "\r\n"
 #define RPL_UMODEIS(hostname, channelname) ":" + hostname + " MODE " + channelname + " +nt\r\n"
@@ -114,7 +114,7 @@ int AddClient(Server &server_info, std::vector<Client> &client_cred, int listen_
 int RemoveClient(Server &server_info, std::vector<Client> &client_cred, int index);
 
 int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info);
-int TryCommands(std::vector<Channel> &channel_list, std::vector<Client> clients, Client &client, std::string command);
+int TryCommands(std::vector<Channel> &channel_list, std::vector<Client> &clients, Client &client, std::string command);
 
 int nick(std::vector<Client> &client_cred, std::string nickname, size_t index);
 int user(Client &client, std::string data);
@@ -122,14 +122,14 @@ int pass(std::vector<Client> &client_cred, std::string nickname, size_t index, S
 
 // commands
 int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
-int Topic(std::vector<Channel> channels, Client &client, std::string command);
+int Topic(std::vector<Channel> &channels, Client &client, std::string command);
 int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client);
 
 
 int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(Client &client, Channel &channel, std::string errorMessage);
+int	BroadcastReply(Channel &channel, std::string errorMessage);
 int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
