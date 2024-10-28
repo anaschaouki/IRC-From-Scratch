@@ -2,14 +2,15 @@
 
 static size_t	id = 0;
 
+// Probably will be removed
 Channel::Channel( std::string const & channelName, std::string const & channelKey ) :	channelName_(channelName),
 																						channelKey_(channelKey),
-																						channelUserLimit_(-1),
+																						channelUserLimit_(ULONG_MAX),
 																						channelId_(id++) ,
 																						channelActiveModes_(4, false) {}
 
 Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
-														channelUserLimit_(-1),
+														channelUserLimit_(ULONG_MAX),
 														channelId_(id++) ,
 														channelActiveModes_(4, false) {}
 
@@ -52,7 +53,12 @@ const std::vector<Client*>&	Channel::GetChannelModerators() const
 	return this->channelModerators_;
 }
 
-void	Channel::SetChannelUserLimit(int userLimit)
+void	Channel::SetChannelKey(std::string channelKey)
+{
+	this->channelKey_ = channelKey;
+}
+
+void	Channel::SetChannelUserLimit(unsigned long userLimit)
 {
 	this->channelUserLimit_ = userLimit;
 }
@@ -69,11 +75,23 @@ void	Channel::SetChannelMember(Client *member)
 	return ;
 }
 
+void	Channel::UnsetChannelMember(size_t index)
+{
+	if (index < channelMembers_.size())
+		this->channelMembers_.erase(channelMembers_.begin() + index);
+}
+
 void	Channel::SetChannelModerator(Client *moderator)
 {
 	if (moderator)
 		this->channelModerators_.push_back(moderator);
 	return ;
+}
+
+void	Channel::UnsetChannelModerator(size_t index)
+{
+	if (index < channelModerators_.size())
+		this->channelModerators_.erase(channelModerators_.begin() + index);
 }
 
 bool	Channel::SetInviteOnlyMode(bool toggle)

@@ -25,10 +25,13 @@ class	Channel
 		const std::vector<Client*>& GetChannelModerators() const;
 		int	GetChannelUserLimit() const;
 
+		void	SetChannelKey(std::string channelKey);
 		void	SetChannelTopic(std::string channelTopic);
 		void	SetChannelMember(Client *member);
+		void	UnsetChannelMember(size_t index);
 		void	SetChannelModerator(Client *moderator);
-		void	SetChannelUserLimit(int userLimit);
+		void	UnsetChannelModerator(size_t index);
+		void	SetChannelUserLimit(unsigned long userLimit);
 
 		bool	SetInviteOnlyMode(bool toggle);
 		bool	SetTopicRestrictionMode(bool toggle);
@@ -41,11 +44,11 @@ class	Channel
 	private:
 
 		std::string const		channelName_;
-		std::string const		channelKey_;
+		std::string				channelKey_;
 		std::string				channelTopic_;
 		std::vector<Client*>	channelMembers_;
 		std::vector<Client*>	channelModerators_;
-		int						channelUserLimit_;
+		unsigned long			channelUserLimit_;
 		size_t const			channelId_;
 		std::vector<bool>		channelActiveModes_;
 };

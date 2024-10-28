@@ -142,6 +142,11 @@ bool	NickInChannel(Channel &channel, std::string &nick)
 		if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(nick))
 			return true;
 	}
+	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+	{
+		if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(nick))
+			return true;
+	}
 	return false;
 }
 
@@ -214,25 +219,105 @@ void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply
 	modesParams = validParams;
 }
 
-void	ApplyOperatorMode()
-{}
+void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+{
+	if (pm == '+')
+	{
+		for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
+		{
+			if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(modesParams.front()))
+			{
+				channel.SetChannelModerator(channel.GetChannelMembers()[i]);
+				channel.UnsetChannelMember(i);
+			}
+		}
+	}
+	else
+	{
+		for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+		{
+			if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(modesParams.front()))
+			{
+				channel.SetChannelMember(channel.GetChannelModerators()[i]);
+				channel.UnsetChannelModerator(i);
+			}
+		}
+	}
+	modesParams.pop();
+}
+
+void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+{
+	const char		*str = modesParams.front().c_str();
+	char			*end = NULL;
+	unsigned long 	i;
+
+	i = strtoul(str, &end, 10);
+
+	if (pm == '+')
+	{
+		channel.SetChannelUserLimit(i);
+		channel.SetChannelLimitMode(true);
+		modesParams.pop();
+	}
+	else
+	{
+		channel.SetChannelUserLimit(ULONG_MAX);
+		channel.SetChannelLimitMode(false);
+	}
+}
+
+void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+{
+	if (pm == '+')
+	{
+		channel.SetChannelKey(modesParams.front());
+		channel.SetKeyRequiredMode(true);
+		modesParams.pop();
+	}
+	else
+	{
+		channel.SetChannelKey("");
+		channel.SetKeyRequiredMode(false);
+	}
+}
+
+void	ApplyInviteOnlyMode(Channel &channel, char pm)
+{
+	if (pm == '+')
+		channel.SetInviteOnlyMode(true);
+	else
+		channel.SetInviteOnlyMode(false);
+}
+
+void	ApplyTopicRestrictionMode(Channel &channel, char pm)
+{
+	if (pm == '+')
+		channel.SetTopicRestrictionMode(true);
+	else
+		channel.SetTopicRestrictionMode(false);
+}
 
 bool	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
-	for (size_t i = 0; i < modesToApply.size(); i++)
+	while (!modesToApply.empty())
 	{
 		switch (modesToApply.front()[1])
 		{
 			case 'o':
-				ApplyOperatorMode();
+				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0]);
 				break;
 			case 'l':
+				ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0]);
 				break;
 			case 'k':
+				ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0]);
 				break;
 			case 'i':
+				ApplyInviteOnlyMode(channel, modesToApply.front()[0]);
 				break;
 			case 't':
+				ApplyTopicRestrictionMode(channel, modesToApply.front()[0]);
 				break;
 			default:
 				break;
