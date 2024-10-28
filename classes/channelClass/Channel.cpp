@@ -173,3 +173,17 @@ void	Channel::PartChannel(Client *client)
 		}
 	}
 }
+
+void 	Channel::RemoveClientFromChannel(std::string &user)
+{
+	for (size_t i = 0;i < this->channelMembers_.size(); i++)
+	{
+		if (this->channelMembers_[i]->getNickName() == user)
+			this->channelMembers_.erase(this->channelMembers_.begin() + i);
+	}
+	for (size_t i = 0;i < this->channelModerators_.size(); i++)
+	{
+		if (this->channelModerators_[i]->getNickName() == user)
+			this->channelModerators_.erase(this->channelModerators_.begin() + i);
+	}
+}

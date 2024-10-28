@@ -24,28 +24,28 @@ int checkIfAuthComplete(Client &client)
 
 int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info)
 {
-	char c;
+	char 		c;
 	std::string cmd_res;
 	RemoveUnwantedChars(cmd);
-	std::stringstream buffer(cmd);
-	size_t i = 0;
-	int status = -1;
+	std::stringstream	buffer(cmd);
+	size_t				i = 0;
+	int					status = -1;
 
 	while (getline(buffer, cmd_res, ' ')) // handles this case "  pass"
 	{
-		if (!cmd.empty())
+		if (!cmd_res.empty())
 			break;
 	}
 	if (cmd_res.empty())
 		return -1;
-	std::cout << cmd_res << "|" << std::endl;
+	// std::cout << cmd_res << "|" << std::endl;
 	while (i < cmd_res.size())
 	{
 		c = toupper(cmd_res[i]);
 		cmd_res[i] = c;
 		i++;
 	}
-	std::cout << "up cmd >"<< cmd_res << "<" << std::endl;
+	// std::cout << "up cmd >"<< cmd_res << "<" << std::endl;
 	if (cmd_res != "PASS" && client_cred[index].getPassValid() == 0)
 		return (SendError(client_cred[index], ERR_NOTREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	if (cmd_res == "NICK") // ongoing

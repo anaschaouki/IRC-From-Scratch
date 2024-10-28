@@ -93,7 +93,7 @@ int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
 	if (channelIndex == -1)
 		return -1;
 	//change function name to send Reply or make a new one will see tommorow
-	BroadcastReply(client, channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
+	BroadcastReply(channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
 	//broadcast the message to all other users on channel here
 	// give access to the channel since the invite has been successful 
 	return 0;
