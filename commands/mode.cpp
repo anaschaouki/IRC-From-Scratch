@@ -48,7 +48,7 @@ Expected :      < -t -i +i +t >
 MODE #channel "+yoy-----lg+til"
 Expected :      < +o -l +t +i +l >
 */
-void	ExtractIndividualOpts(std::string &optsStr, std::vector<std::string> &modes)
+void	ExtractIndividualOpts(std::string &optsStr, std::queue<std::string> &modes)
 {
 	std::string	modeOpt;
 	size_t		i;
@@ -69,7 +69,7 @@ void	ExtractIndividualOpts(std::string &optsStr, std::vector<std::string> &modes
 				{
 					modeOpt.push_back(optsStr[i]);
 					modeOpt.push_back(optsStr[j]);
-					modes.push_back(modeOpt);
+					modes.push(modeOpt);
 					modeOpt.clear();
 				}
 				else if (optsStr[j] != '+' && optsStr[j] != '-')
@@ -82,7 +82,7 @@ void	ExtractIndividualOpts(std::string &optsStr, std::vector<std::string> &modes
 	}
 }
 
-void	GetModeOpts(std::stringstream &stream, std::vector<std::string> &modes)
+void	GetModeOpts(std::stringstream &stream, std::queue<std::string> &modes)
 {
 	std::string	chunk;
 
@@ -90,7 +90,7 @@ void	GetModeOpts(std::stringstream &stream, std::vector<std::string> &modes)
 	ExtractIndividualOpts(chunk, modes);
 }
 
-void	GetModeParams(std::stringstream &stream, std::vector<std::string> &params)
+void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
 {
 	std::string	chunk;
 
@@ -98,11 +98,11 @@ void	GetModeParams(std::stringstream &stream, std::vector<std::string> &params)
 	{
 		SkipSpaces(stream, chunk, SPACE);
 		if (!chunk.empty())
-			params.push_back(chunk);
+			params.push(chunk);
 	}	while (stream.peek() != EOF);
 }
 
-void	GetModeArgs(std::string &cmdLine, std::string &target, std::vector<std::string> &modes, std::vector<std::string> &params)
+void	GetModeArgs(std::string &cmdLine, std::string &target, std::queue<std::string> &modes, std::queue<std::string> &params)
 {
 	std::stringstream	stream(cmdLine);
 	std::string			chunk;
@@ -128,37 +128,130 @@ bool	HasModePrivilege(Client *client, Channel &channel)
 	return false;
 }
 
+bool	NeedsParams(std::string opt)
+{
+	if (opt[1] == 'o' || opt[1] == 'k' || opt[1] == 'l')
+		return true;
+	return false;
+}
+
+bool	NickInChannel(Channel &channel, std::string &nick)
+{
+	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
+	{
+		if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(nick))
+			return true;
+	}
+	return false;
+}
+
+bool	ValidLimit(std::string &limit)
+{
+	for (size_t i = 0; i < limit.size(); i++)
+	{
+		if (!isdigit(limit[i]))
+			return false;
+	}
+
+	const char		*str = limit.c_str();
+	char			*end = NULL;
+	errno = 0;
+	unsigned long	i = strtoul(str, &end, 10);
+	if (errno == ERANGE)
+	{
+		std::cout << strerror(errno) << '\n' << "User limit parameter escapes permitted range of [unsigned long]\n";
+		return false;
+	}
+	return true;
+}
+
+bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> &paramList)
+{
+	if (!paramList.empty())
+	{
+		if (option[1] == 'o')
+		{
+			if (NickInChannel(channel, paramList.front()))
+				return true;
+			return false;
+		}
+		else if (option [1] == 'l')
+		{
+			if (ValidLimit(paramList.front()))
+				return true;
+			return false;
+		}
+		return true; // The 'k' option is handled implicitely
+	}
+	return false;
+}
+
 /*
--- Check if mode already applied (add a vector of active modes in a channel).
 -- Check if the necessary extra parameters are available and correct.
--- Match the mode opts with their appropriate params and apply them one by one.
+-- Match the mode opts with their appropriate params.
 */
-bool	CheckModeOpts(std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
+void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+{
+	std::queue<std::string>	validModes;
+	std::queue<std::string>	validParams;
+
+	while (!modesToApply.empty())
+	{
+		if (NeedsParams(modesToApply.front()))
+		{
+			if (CheckParams(channel, modesToApply.front(), modesParams))
+			{
+				validModes.push(modesToApply.front());
+				validParams.push(modesParams.front());
+				modesParams.pop();
+			}
+		}
+		else
+			validModes.push(modesToApply.front());
+		modesToApply.pop();
+	}
+	modesToApply = validModes;
+	modesParams = validParams;
+}
+
+void	ApplyOperatorMode()
+{}
+
+bool	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	for (size_t i = 0; i < modesToApply.size(); i++)
 	{
+		switch (modesToApply.front()[1])
+		{
+			case 'o':
+				ApplyOperatorMode();
+				break;
+			case 'l':
+				break;
+			case 'k':
+				break;
+			case 'i':
+				break;
+			case 't':
+				break;
+			default:
+				break;
+		}
+		modesToApply.pop();
 	}
 }
 
-bool	ApplyModes(Channel channel, std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
+bool	TryApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
-}
-
-bool	TryApplyModes(Channel &channel, std::vector<std::string> &modesToApply, std::vector<std::string> &modesParams)
-{
-	if (CheckModeOpts(modesToApply, modesParams))
-	{
-		ApplyModes(channel, modesToApply, modesParams);
-		return true;
-	}
-	return false;
+	CheckUpdateModeOpts(channel, modesToApply, modesParams);
+	ApplyModes(channel, modesToApply, modesParams);
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
 {
 	std::string					targetChannel;
-	std::vector<std::string>	modesToApply;
-	std::vector<std::string>	modesParams;
+	std::queue<std::string>		modesToApply;
+	std::queue<std::string>		modesParams;
 	size_t						channelIndex = std::string::npos;
 
 	GetModeArgs(cmdLine, targetChannel, modesToApply, modesParams);

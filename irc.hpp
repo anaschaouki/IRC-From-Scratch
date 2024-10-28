@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -8,8 +7,11 @@
 #include <sys/unistd.h>
 #include <unistd.h>
 #include <sys/select.h>
+#include <errno.h>
+#include <iostream>
 #include <string>
 #include <vector>
+#include <queue>
 #include <map>
 #include <sys/poll.h>
 #include <sstream>
@@ -142,7 +144,3 @@ void			GetFields(std::vector<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
-
-
-
-
