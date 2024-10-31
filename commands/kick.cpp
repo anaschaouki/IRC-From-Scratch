@@ -1,71 +1,68 @@
-
 #include "../irc.hpp"
 
-//check priv when 
-int	ExecuteCommand(std::string channel, std::vector<Channel> &channels, std::string user, std::string reason, Client &client)
+int	ExecuteCommand(Channel &channel, Client &client, Client *target, std::string &reason)
 {
 	std::string	kickReply;
 	ssize_t		replySize;
 
-	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), user, reason);
+	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), target->getNickName(), reason);
 	replySize = kickReply.size();
-	(void)user;
-	(void)client;
-	for (size_t i = 0; i < channels.size(); i++)
+	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
 	{
-		if (channel == channels[i].GetChannelName())
-		{
-			// erase the user here prob make a function
-			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
-			{
-				if (send(channels[i].GetChannelMembers()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize) // fix reply
-					std::cerr << "Error: cannot send kick reason" << std::endl;
-			}
-			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
-			{
-				if (send(channels[i].GetChannelModerators()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize)
-					std::cerr << "Error: cannot send kick reason" << std::endl;
-			}
-			channels[i].RemoveClientFromChannel(user);
-		}
+		if (send(channel.GetChannelMembers()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize) // fix reply
+			std::cerr << "Error: cannot send kick reason" << std::endl;
 	}
+	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
+	{
+		if (send(channel.GetChannelModerators()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize)
+			std::cerr << "Error: cannot send kick reason" << std::endl;
+	}
+	channel.PartChannel(target);
 	return 0;
 }
 
-int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &channel, std::string &user)
+int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
 {
-	int channel_exist = FALSE;
-	int client_in = FALSE;
+	Client	*targetClass = NULL;
+	Channel	*channelClass = NULL;
+	int		channelExist = FALSE;
+	int		clientIn = FALSE;
+	int		isMod = FALSE;
 
-	if (channel.empty() || user.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].GetChannelName())
+		if (channelName == channels[i].GetChannelName())
 		{
-			channel_exist = TRUE;
+			channelExist = TRUE;
+			channelClass = &channels[i];
 			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)  // checking the channel members
 			{
-				if (channels[i].GetChannelMembers()[d]->getNickName() == user) // ps remove newline
+				if (channels[i].GetChannelMembers()[d]->getNickName() == targetName)
 				{
-					client_in = TRUE;
-					break;
+					clientIn = TRUE;
+					targetClass = channels[i].GetChannelMembers()[d];
 				}
 			}
-			for (size_t d = 0; d < channels[i].GetChannelModerators().size() && client_in != TRUE; d++)  // checking the channels mods
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size() && clientIn != TRUE; d++)  // checking the channels mods
 			{
-				if (channels[i].GetChannelModerators()[d]->getNickName() == user) // ps remove newline
+				if (channels[i].GetChannelModerators()[d]->getNickName() == targetName)
 				{
-					client_in = TRUE;
-					break;
+					clientIn = TRUE;
+					targetClass = channels[i].GetChannelModerators()[d];
 				}
+				if (client.getNickName() == targetName)
+					isMod = TRUE;
 			}
 			break;
 		}
-		if (channel_exist == FALSE)
-			return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
-		else if (client_in == FALSE)
-			return (SendError(client, ERR_USERNOTINCHANNEL(client.GetHostname(), channel))); // add message in error handler
+		if (channelExist == FALSE)
+			return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
+		else if (clientIn == FALSE)
+			return (SendError(client, ERR_USERNOTINCHANNEL(client.GetHostname(), channelName))); // add message in error handler
+		else if (isMod == FALSE)
+			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channelName)));
+		else
+			ExecuteCommand(*channelClass, client, targetClass , reason);
 	}
 	return 0;
 }
@@ -151,28 +148,24 @@ int ParseCommand(std::string &command, std::string &channel, std::string &user, 
 	}
 	placeholder.clear();
 	GetParsedReason(buffer, reason);
-	std::cout << "channel =" << channel << "<" << std::endl;
-	std::cout << "user =" << user << "<" << std::endl;
-	std::cout << "reason =" << reason << "<" << std::endl;
 	return 0;
 }
 
 // fixed the bug of multiple spaces make sure to patch it in other commands as well
 // dont     
-int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client)
+int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client &client)
 {
 	std::string channel;
-	std::string user;
-	std::vector<std::string> users;
+	std::string users;
+	std::vector<std::string> usersVec;
 	std::string reason;
 
-	ParseCommand(command, channel, user, reason);
-	ParseUsers(user, users);
-	for (size_t i = 0; i < users.size();i++)
-	{
-		if (CheckForErrors(client, channels, channel, users[i]) == 0)
-			ExecuteCommand(channel, channels, users[i], reason, client);
-	}
+	ParseCommand(command, channel, users, reason);
+	ParseUsers(users, usersVec);
+	if (channel.empty() || usersVec.empty())
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	for (size_t i = 0; i < usersVec.size();i++)
+		CheckForErrors(client, channels, channel, usersVec[i], reason);
 	(void)clients;
 	(void)client;
 	(void)channels;
