@@ -26,7 +26,7 @@ int	ExecuteCommand(std::string channel, std::vector<Channel> &channels, std::str
 				if (send(channels[i].GetChannelModerators()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize)
 					std::cerr << "Error: cannot send kick reason" << std::endl;
 			}
-			channels[i].RemoveClientFromChannel(user);
+			// channels[i].RemoveClientFromChannel(user);
 		}
 	}
 	return 0;

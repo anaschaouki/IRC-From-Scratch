@@ -118,8 +118,8 @@ int	TryLaunchRequestedChannels
 			{
 				if (!UserAlreadyInChannel(client, channels[channelIndex]))
 				{
-					channels[i].SetChannelMember(client); // Should use the Channel's member function for joining.
-					std::cout << client->getNickName() << " joined " << channels[i].GetChannelName() << "[ Channel ID: " << channels[i].GetChannelId() << " ]\n"; // Debug mode
+					channels[channelIndex].SetChannelMember(client); // Should use the Channel's member function for joining.
+					std::cout << client->getNickName() << " joined " << channels[channelIndex].GetChannelName() << "[ Channel ID: " << channels[channelIndex].GetChannelId() << " ]\n"; // Debug mode
 				}
 				else
 					std::cout << "User Already In Channel: Appropriate reply will be set later\n"; // Debug mode

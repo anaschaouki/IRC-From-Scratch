@@ -94,7 +94,7 @@ void	GetModeOpts(std::stringstream &stream, std::queue<std::string> &modes)
 	// Debug mode
 	std::cout << "Mode Options: ";
 	std::queue<std::string> optq = modes;
-	for (size_t i = 0; i < optq.size(); i++)
+	while (!optq.empty())
 	{
 		std::cout << optq.front() << ' ';
 		optq.pop();
@@ -117,7 +117,7 @@ void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
 	// Debug mode
 	std::cout << "Mode Parameters: ";
 	std::queue<std::string> paramq = params;
-	for (size_t i = 0; i < paramq.size(); i++)
+	while (!paramq.empty())
 	{
 		std::cout << paramq.front() << ' ';
 		paramq.pop();
