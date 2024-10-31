@@ -24,6 +24,7 @@ class	Channel
 		const std::vector<Client*>& GetChannelMembers() const;
 		const std::vector<Client*>& GetChannelModerators() const;
 		int	GetChannelUserLimit() const;
+		const std::vector<bool>&	GetChannelActiveModes() const;
 
 		void	SetChannelKey(std::string channelKey);
 		void	SetChannelTopic(std::string channelTopic);
@@ -40,7 +41,6 @@ class	Channel
 
 		void	JoinChannel(Client *client, std::string const & providedKey);
 		void	PartChannel(Client *client);
-		void 	RemoveClientFromChannel(std::string &user);
 
 	private:
 

@@ -10,11 +10,13 @@ Supported Modes : i / t / k / o / l
 	* t : Set/remove the restrictions of the TOPIC command to channel operators
 					MODE <channel> (-/+)t
 	* k : Set/remove the channel key (password)
-					MODE <channel> (-/+)k <password>
+					MODE <channel> +k <password>
+					MODE <channel> -k
 	* o : Give/take channel operator privilege
 					MODE <channel> (-/+)o <user>
 	* l : Set/remove the user limit to channel
-					MODE <channel> (-/+)l <limit(int)>
+					MODE <channel> +l <limit(unsigned long)>
+					MODE <channel> -l
 
 Examples:
 	MODE #eu-opers +l 10
@@ -22,7 +24,6 @@ Examples:
 	MODE #eu-opers +l 10
 	MODE #foobar
 	:dan!~h@localhost MODE #foobar -bl+i *@192.168.0.1
-
 */
 
 void	GetModeTarget(std::stringstream &stream, std::string &target)
@@ -88,6 +89,17 @@ void	GetModeOpts(std::stringstream &stream, std::queue<std::string> &modes)
 
 	SkipSpaces(stream, chunk, SPACE);
 	ExtractIndividualOpts(chunk, modes);
+
+
+	// Debug mode
+	std::cout << "Mode Options: ";
+	std::queue<std::string> optq = modes;
+	for (size_t i = 0; i < optq.size(); i++)
+	{
+		std::cout << optq.front() << ' ';
+		optq.pop();
+	}
+	std::cout << std::endl;
 }
 
 void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
@@ -100,6 +112,17 @@ void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
 		if (!chunk.empty())
 			params.push(chunk);
 	}	while (stream.peek() != EOF);
+
+
+	// Debug mode
+	std::cout << "Mode Parameters: ";
+	std::queue<std::string> paramq = params;
+	for (size_t i = 0; i < paramq.size(); i++)
+	{
+		std::cout << paramq.front() << ' ';
+		paramq.pop();
+	}
+	std::cout << std::endl;
 }
 
 void	GetModeArgs(std::string &cmdLine, std::string &target, std::queue<std::string> &modes, std::queue<std::string> &params)
@@ -130,7 +153,7 @@ bool	HasModePrivilege(Client *client, Channel &channel)
 
 bool	NeedsParams(std::string opt)
 {
-	if (opt[1] == 'o' || opt[1] == 'k' || opt[1] == 'l')
+	if (opt[1] == 'o' || opt == "+k" || opt == "+l")
 		return true;
 	return false;
 }
@@ -147,6 +170,7 @@ bool	NickInChannel(Channel &channel, std::string &nick)
 		if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(nick))
 			return true;
 	}
+	std::cout << "Target user not present in channel\n"; // Debug mode
 	return false;
 }
 
@@ -161,10 +185,11 @@ bool	ValidLimit(std::string &limit)
 	const char		*str = limit.c_str();
 	char			*end = NULL;
 	errno = 0;
-	unsigned long	i = strtoul(str, &end, 10);
+	unsigned long	i;
+	i = strtoul(str, &end, 10);
 	if (errno == ERANGE)
 	{
-		std::cout << strerror(errno) << '\n' << "User limit parameter escapes permitted range of [unsigned long]\n";
+		std::cout << strerror(errno) << '\n' << "User limit parameter escapes permitted range of [unsigned long]\n"; // Debug mode
 		return false;
 	}
 	return true;
@@ -298,7 +323,7 @@ void	ApplyTopicRestrictionMode(Channel &channel, char pm)
 		channel.SetTopicRestrictionMode(false);
 }
 
-bool	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	while (!modesToApply.empty())
 	{
@@ -326,7 +351,7 @@ bool	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::qu
 	}
 }
 
-bool	TryApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	TryApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	CheckUpdateModeOpts(channel, modesToApply, modesParams);
 	ApplyModes(channel, modesToApply, modesParams);
@@ -348,7 +373,15 @@ int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
 			if (HasModePrivilege(client, channels[channelIndex]))
 			{
 				TryApplyModes(channels[channelIndex], modesToApply, modesParams);
+				return 0;
 			}
+			else
+				std::cout << "You do not have required permissions to perform this action.\n"; // Debug mode
 		}
+		else
+			std::cout << "Channel does not exist: [" << targetChannel << "]\n"; // Debug mode
 	}
+	else
+		std::cout << "Invalid Channel Name: [" << targetChannel << "]\n"; // Debug mode
+	return 1;
 }

@@ -53,6 +53,11 @@ const std::vector<Client*>&	Channel::GetChannelModerators() const
 	return this->channelModerators_;
 }
 
+const std::vector<bool>&	Channel::GetChannelActiveModes() const
+{
+	return this->channelActiveModes_;
+}
+
 void	Channel::SetChannelKey(std::string channelKey)
 {
 	this->channelKey_ = channelKey;
@@ -99,6 +104,7 @@ bool	Channel::SetInviteOnlyMode(bool toggle)
 	if (this->channelActiveModes_[INVITE] != toggle)
 	{
 		this->channelActiveModes_[INVITE] = toggle;
+		std::cout << "Invite only status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -109,6 +115,7 @@ bool	Channel::SetTopicRestrictionMode(bool toggle)
 	if (this->channelActiveModes_[TOPIC] != toggle)
 	{
 		this->channelActiveModes_[TOPIC] = toggle;
+		std::cout << "Topic restriction status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -119,6 +126,7 @@ bool	Channel::SetKeyRequiredMode(bool toggle)
 	if (this->channelActiveModes_[KEY] != toggle)
 	{
 		this->channelActiveModes_[KEY] = toggle;
+		std::cout << "Key required status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -129,6 +137,7 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 	if (this->channelActiveModes_[U_LIMIT] != toggle)
 	{
 		this->channelActiveModes_[U_LIMIT] = toggle;
+		std::cout << "Channel limit status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -171,19 +180,5 @@ void	Channel::PartChannel(Client *client)
 				return ;
 			}
 		}
-	}
-}
-
-void 	Channel::RemoveClientFromChannel(std::string &user)
-{
-	for (size_t i = 0;i < this->channelMembers_.size(); i++)
-	{
-		if (this->channelMembers_[i]->getNickName() == user)
-			this->channelMembers_.erase(this->channelMembers_.begin() + i);
-	}
-	for (size_t i = 0;i < this->channelModerators_.size(); i++)
-	{
-		if (this->channelModerators_[i]->getNickName() == user)
-			this->channelModerators_.erase(this->channelModerators_.begin() + i);
 	}
 }

@@ -38,6 +38,8 @@ int TryCommands(std::vector<Channel> &channels, std::vector<Client> &clients, Cl
 	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("JOIN" == cmd)
 		Join(&client, channels, command);
+	else if ("MODE" == cmd)
+		Mode(&client, channels, command);
 	else if ("PART" == cmd)
 		Part(&client, channels, command);
 	else if ("PRIVMSG" == cmd)
