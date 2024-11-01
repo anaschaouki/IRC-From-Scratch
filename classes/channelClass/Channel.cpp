@@ -127,6 +127,7 @@ bool	Channel::SetKeyRequiredMode(bool toggle)
 	{
 		this->channelActiveModes_[KEY] = toggle;
 		std::cout << "Key required status: " << toggle << '\n'; // Debug mode
+		std::cout << "Key: " << this->channelKey_ << '\n';
 		return true;
 	}
 	return false;
@@ -138,6 +139,7 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 	{
 		this->channelActiveModes_[U_LIMIT] = toggle;
 		std::cout << "Channel limit status: " << toggle << '\n'; // Debug mode
+		std::cout << "User Limit: " << this->channelUserLimit_ << '\n';
 		return true;
 	}
 	return false;

@@ -189,7 +189,8 @@ bool	ValidLimit(std::string &limit)
 	i = strtoul(str, &end, 10);
 	if (errno == ERANGE)
 	{
-		std::cout << strerror(errno) << '\n' << "User limit parameter escapes permitted range of [unsigned long]\n"; // Debug mode
+		std::cout << "i = " << i << LF;
+		std::cout << strerror(errno) << LF << "User limit parameter escapes permitted range of [unsigned long]\n"; // Debug mode
 		return false;
 	}
 	return true;
@@ -275,12 +276,12 @@ void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams
 {
 	const char		*str = modesParams.front().c_str();
 	char			*end = NULL;
-	unsigned long 	i;
+	unsigned long 	i = 0;
 
-	i = strtoul(str, &end, 10);
 
 	if (pm == '+')
 	{
+		i = strtoul(str, &end, 10);
 		channel.SetChannelUserLimit(i);
 		channel.SetChannelLimitMode(true);
 		modesParams.pop();
