@@ -1,4 +1,3 @@
-
 #include "../irc.hpp"
 
 int CheckClientsActivity(Server &server_info, std::vector<Client> &clients, std::vector<Channel> &channels)
@@ -23,7 +22,6 @@ int CheckClientsActivity(Server &server_info, std::vector<Client> &clients, std:
 				buffer[status] = 0;
 				if (buffer[0] == '\n')
 					continue;
-				// std::cout << "laformatik >" << buffer << "<" << std::endl;
 				if (TryAuthCommands(clients, i, buffer, server_info) == -1)
 					continue;
 				else if (TryCommands(channels, clients, clients[i], buffer) == -1)
@@ -62,14 +60,13 @@ int launch_server(char **av)
 
 	if (bind(server_info.getListenSocket(), (sockaddr *)server_info.getServerIp(), sizeof(*server_info.getServerIp())) == -1)
 	{
-		std::cout << "Socket Binding Failed !" << std::endl;
-		perror("error");
+		std::cerr << "Socket Binding Failed !" << std::endl;
 		exit(-1);
 	}
 	status = listen(server_info.getListenSocket(), 128);
 	if (status != 0)
 	{
-		std::cout << "listen Failed !" << std::endl;
+		std::cerr << "listen Failed !" << std::endl;
 		exit(-1);
 	}
 	client_cred.push_back(server_info.getListenSocket());

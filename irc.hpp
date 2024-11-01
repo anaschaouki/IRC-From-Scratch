@@ -126,7 +126,7 @@ int pass(std::vector<Client> &client_cred, std::string nickname, size_t index, S
 // commands
 int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
 int Topic(std::vector<Channel> &channels, Client &client, std::string command);
-int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client &client);
+int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 
 
 int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);

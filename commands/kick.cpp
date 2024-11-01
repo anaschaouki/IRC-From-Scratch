@@ -43,17 +43,15 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 					targetClass = channels[i].GetChannelMembers()[d];
 				}
 			}
-			for (size_t d = 0; d < channels[i].GetChannelModerators().size() && clientIn != TRUE; d++)  // checking the channels mods
+			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)  // checking the channels mods
 			{
 				if (channels[i].GetChannelModerators()[d]->getNickName() == targetName)
 				{
 					clientIn = TRUE;
+					isMod = TRUE;
 					targetClass = channels[i].GetChannelModerators()[d];
 				}
-				if (client.getNickName() == targetName)
-					isMod = TRUE;
 			}
-			break;
 		}
 		if (channelExist == FALSE)
 			return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
@@ -148,12 +146,15 @@ int ParseCommand(std::string &command, std::string &channel, std::string &user, 
 	}
 	placeholder.clear();
 	GetParsedReason(buffer, reason);
+	std::cout << channel << std::endl;
+	std::cout << user << std::endl;
+	std::cout << reason << std::endl;
 	return 0;
 }
 
 // fixed the bug of multiple spaces make sure to patch it in other commands as well
 // dont     
-int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client &client)
+int Kick(std::string command, std::vector<Channel> &channels, Client &client)
 {
 	std::string channel;
 	std::string users;
@@ -164,11 +165,10 @@ int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client
 	ParseUsers(users, usersVec);
 	if (channel.empty() || usersVec.empty())
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	for (size_t i = 0; i < channels.size();i++)
+		std::cout << channels[i].GetChannelName() << std::endl;
 	for (size_t i = 0; i < usersVec.size();i++)
 		CheckForErrors(client, channels, channel, usersVec[i], reason);
-	(void)clients;
-	(void)client;
-	(void)channels;
 	return 0;
 }
 // fix reply for authentication

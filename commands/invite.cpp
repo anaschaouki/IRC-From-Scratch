@@ -44,10 +44,13 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
 	else if (ifUserOnChannel == FALSE)
 		return(SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channel)));
-	else if (ifUserIsMod == FALSE)
-		return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].GetChannelName())));
-	if (ifUserAlreadyIn == TRUE)
+	else if (ifUserAlreadyIn == TRUE)
 		return (SendError(client, ERR_USERONCHANNEL(client.GetHostname(), channel, client.getNickName())));
+	else if (ifUserIsMod == FALSE)
+	{
+		if (channels[channelIndex].GetChannelActiveModes()[INVITE] == FALSE)	
+			return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].GetChannelName())));
+	}
 	return channelIndex;
 }
 
