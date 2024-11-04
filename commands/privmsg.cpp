@@ -131,12 +131,13 @@ int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &
 	std::string message;
 
 	GetData(command, targets, message);
-	if (targets.empty() && message.empty())
+	if (targets.empty())
 		return (SendError(client, ERR_NORECIPIENT(client.GetHostname(), client.getNickName(), "PRIVMSG")));
 	if (message.empty())
 		return (SendError(client, ERR_NOTEXTTOSEND(client.GetHostname(), client.getNickName())));
 	for (size_t i = 0; i < targets.size(); i++)
 	{
+		std::cout << "Target >" << targets[i] << "<" << std::endl;
 		if (targets[i][0] != '#')
 			CheckIfTargetExist(clients, client, targets[i], message);
 		else

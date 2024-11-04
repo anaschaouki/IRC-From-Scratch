@@ -132,7 +132,7 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(Channel &channel, std::string errorMessage);
+int	BroadcastReply(Channel &channel, std::string reply);
 int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
@@ -145,3 +145,5 @@ void			GetFields(std::vector<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
+int				SearchForClient(Channel &channel, std::string target, size_t &index);
+int				SearchForMod(Channel &channel, std::string target, size_t &index);

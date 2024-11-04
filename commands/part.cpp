@@ -36,7 +36,7 @@ void	TryRemoveClientFromRequestedChannels
 		{
 			channelIndex = CheckChannelExistance(toPart[i], channels);
 			if (channelIndex != std::string::npos)
-				channels[i].PartChannel(client);
+				channels[channelIndex].PartChannel(client);
 		}
 	}
 }

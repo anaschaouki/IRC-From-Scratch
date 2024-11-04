@@ -3,6 +3,7 @@
 
 Client::Client()
 {
+	fd_ = -1;
     nickName_ = "*";
     passValid_ = 0;
     userAuth_ = 0;

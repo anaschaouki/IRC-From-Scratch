@@ -1,56 +1,50 @@
 #include "../irc.hpp"
 
-int	ExecuteCommand(Channel &channel, Client &client, Client *target, std::string &reason)
+void	kickUser(Channel &channel, std::string &targetName)
+{
+	size_t index = 0;
+	if (SearchForClient(channel, targetName, index) == TRUE)
+	{
+		channel.UnsetChannelMember(index);
+	   	return;
+	}
+	else if (SearchForMod(channel, targetName, index) == TRUE)
+	{
+		channel.UnsetChannelModerator(index);
+	   	return;
+	}
+}
+
+int	ExecuteCommand(Channel &channel, Client &client, std::string &targetName, std::string &reason)
 {
 	std::string	kickReply;
-	ssize_t		replySize;
 
-	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), target->getNickName(), reason);
-	replySize = kickReply.size();
-	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
-	{
-		if (send(channel.GetChannelMembers()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize) // fix reply
-			std::cerr << "Error: cannot send kick reason" << std::endl;
-	}
-	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
-	{
-		if (send(channel.GetChannelModerators()[d]->getFd(), kickReply.c_str(), replySize, 0) != replySize)
-			std::cerr << "Error: cannot send kick reason" << std::endl;
-	}
-	channel.PartChannel(target);
+	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), targetName, reason);
+	BroadcastReply(channel, kickReply);
+	kickUser(channel, targetName);	
 	return 0;
 }
 
 int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
 {
-	Client	*targetClass = NULL;
-	Channel	*channelClass = NULL;
 	int		channelExist = FALSE;
 	int		clientIn = FALSE;
 	int		isMod = FALSE;
+	size_t	channelIndex = 0;
+	size_t	clientIndex = 0;
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (channelName == channels[i].GetChannelName())
 		{
 			channelExist = TRUE;
-			channelClass = &channels[i];
-			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)  // checking the channel members
+			channelIndex = i;
+			if (SearchForClient(channels[i], targetName, clientIndex) == TRUE)
+				clientIn = TRUE;
+			if (SearchForMod(channels[i], client.getNickName(), clientIndex) == TRUE)
 			{
-				if (channels[i].GetChannelMembers()[d]->getNickName() == targetName)
-				{
-					clientIn = TRUE;
-					targetClass = channels[i].GetChannelMembers()[d];
-				}
-			}
-			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)  // checking the channels mods
-			{
-				if (channels[i].GetChannelModerators()[d]->getNickName() == targetName)
-				{
-					clientIn = TRUE;
-					isMod = TRUE;
-					targetClass = channels[i].GetChannelModerators()[d];
-				}
+				clientIn = TRUE;
+				isMod = TRUE;
 			}
 		}
 		if (channelExist == FALSE)
@@ -60,7 +54,7 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 		else if (isMod == FALSE)
 			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channelName)));
 		else
-			ExecuteCommand(*channelClass, client, targetClass , reason);
+			ExecuteCommand(channels[channelIndex], client, targetName, reason);
 	}
 	return 0;
 }

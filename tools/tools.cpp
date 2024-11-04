@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/01 21:59:00 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/04 13:35:41 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,22 +56,56 @@ int SendReply(Client &client, std::string errorMessage)
 	return -1;
 }
 
-int	BroadcastReply(Channel &channel, std::string errorMessage)
+int	BroadcastReply(Channel &channel, std::string reply)
 {
-	std::string 	reply;
 	ssize_t			replyLen;
+	int				fd;
 
-	reply = errorMessage;
 	replyLen = strlen(reply.c_str());
-	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
+	fd = 0;
+	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
-		if (send(channel.GetChannelMembers()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
+		std::cout << "------------messageBroadcastedToMods-------------------" << std::endl;
+		std::cout << channel.GetChannelModerators()[d]->getNickName() << std::endl;
+		std::cout << "-------------------------------" << std::endl;
+		fd = channel.GetChannelModerators()[d]->getFd();
+		if (send(fd, reply.c_str(), replyLen, 0) != replyLen)
 			std::cerr << "Error: cannot broadcast message !" << std::endl;
 	}
-	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
 	{
-		if (send(channel.GetChannelModerators()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
+		std::cout << "------------messageBroadcastedToUsers-------------------" << std::endl;
+		std::cout << channel.GetChannelMembers()[i]->getNickName() << std::endl;
+		std::cout << "-------------------------------" << std::endl;
+		fd = channel.GetChannelMembers()[i]->getFd();
+		if (send(fd, reply.c_str(), replyLen, 0) != replyLen)
 			std::cerr << "Error: cannot broadcast message !" << std::endl;
 	}
 	return 0;
+}
+
+int	SearchForClient(Channel &channel, std::string  target, size_t &index)
+{
+	for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
+	{
+		if (channel.GetChannelMembers()[i]->getNickName() == target)
+		{
+			index = i;
+	   		return TRUE;
+		}		
+	}
+	return FALSE;
+}
+
+int	SearchForMod(Channel &channel, std::string target, size_t &index)
+{
+	for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
+	{
+		if (channel.GetChannelModerators()[i]->getNickName() == target)
+		{
+			index = i;
+	   		return TRUE;
+		}		
+	}
+	return FALSE;
 }

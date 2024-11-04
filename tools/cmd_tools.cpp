@@ -53,6 +53,6 @@ int TryCommands(std::vector<Channel> &channels, std::vector<Client> &clients, Cl
 	else if ("INVITE" == cmd)
 		Invite(client, channels, command);
 	else
-		SendError(client,  ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
+		SendError(client, ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
 	return 0;
 }
