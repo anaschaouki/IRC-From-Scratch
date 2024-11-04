@@ -78,6 +78,7 @@ void	Channel::SetChannelMember(Client *member)
 	{
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
 		this->channelPopulation_ += 1;
+		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 	return ;
 }
@@ -88,6 +89,7 @@ void	Channel::UnsetChannelMember(size_t index)
 	{
 		this->channelMembers_.erase(channelMembers_.begin() + index);
 		this->channelPopulation_ -= 1;
+		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 }
 
@@ -97,6 +99,7 @@ void	Channel::SetChannelModerator(Client *moderator)
 	{
 		this->channelModerators_.push_back(moderator);
 		this->channelPopulation_ += 1;
+		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 	return ;
 }
@@ -107,6 +110,7 @@ void	Channel::UnsetChannelModerator(size_t index)
 	{
 		this->channelModerators_.erase(channelModerators_.begin() + index);
 		this->channelPopulation_ -= 1;
+		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 }
 
