@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/04 13:35:41 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/04 23:20:18 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,28 +58,18 @@ int SendReply(Client &client, std::string errorMessage)
 
 int	BroadcastReply(Channel &channel, std::string reply)
 {
-	ssize_t			replyLen;
-	int				fd;
+	ssize_t			replySize;
 
-	replyLen = strlen(reply.c_str());
-	fd = 0;
+	replySize = reply.size();
+	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
+	{
+		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize) // fix reply
+			std::cerr << "Error: cannot send kick reason" << std::endl;
+	}
 	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
-		std::cout << "------------messageBroadcastedToMods-------------------" << std::endl;
-		std::cout << channel.GetChannelModerators()[d]->getNickName() << std::endl;
-		std::cout << "-------------------------------" << std::endl;
-		fd = channel.GetChannelModerators()[d]->getFd();
-		if (send(fd, reply.c_str(), replyLen, 0) != replyLen)
-			std::cerr << "Error: cannot broadcast message !" << std::endl;
-	}
-	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
-	{
-		std::cout << "------------messageBroadcastedToUsers-------------------" << std::endl;
-		std::cout << channel.GetChannelMembers()[i]->getNickName() << std::endl;
-		std::cout << "-------------------------------" << std::endl;
-		fd = channel.GetChannelMembers()[i]->getFd();
-		if (send(fd, reply.c_str(), replyLen, 0) != replyLen)
-			std::cerr << "Error: cannot broadcast message !" << std::endl;
+		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
+			std::cerr << "Error: cannot send kick reason" << std::endl;
 	}
 	return 0;
 }

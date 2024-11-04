@@ -18,7 +18,6 @@ void	kickUser(Channel &channel, std::string &targetName)
 int	ExecuteCommand(Channel &channel, Client &client, std::string &targetName, std::string &reason)
 {
 	std::string	kickReply;
-
 	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), targetName, reason);
 	BroadcastReply(channel, kickReply);
 	kickUser(channel, targetName);	
@@ -29,6 +28,7 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 {
 	int		channelExist = FALSE;
 	int		clientIn = FALSE;
+	int		targetIn = FALSE;
 	int		isMod = FALSE;
 	size_t	channelIndex = 0;
 	size_t	clientIndex = 0;
@@ -40,6 +40,10 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 			channelExist = TRUE;
 			channelIndex = i;
 			if (SearchForClient(channels[i], targetName, clientIndex) == TRUE)
+				targetIn = TRUE;
+			if (SearchForMod(channels[i], targetName, clientIndex) == TRUE)
+				targetIn = TRUE;
+			if (SearchForClient(channels[i], client.getNickName(), clientIndex) == TRUE)
 				clientIn = TRUE;
 			if (SearchForMod(channels[i], client.getNickName(), clientIndex) == TRUE)
 			{
@@ -50,6 +54,8 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 		if (channelExist == FALSE)
 			return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
 		else if (clientIn == FALSE)
+			return (SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channelName))); // add message in error handler
+		else if (targetIn == FALSE)
 			return (SendError(client, ERR_USERNOTINCHANNEL(client.GetHostname(), channelName))); // add message in error handler
 		else if (isMod == FALSE)
 			return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channelName)));
@@ -63,11 +69,39 @@ int	ParseUsers(std::string &user, std::vector<std::string> &users)
 {
 	std::stringstream	buffer(user);
 	std::string			temp;
-
+	
 	while (getline(buffer, temp, ','))
 	{
 		if (!temp.empty() && temp[0] != '\n')
 			users.push_back(temp);
+	}
+	return 0;
+}
+
+int GetInputAfterColon(std::stringstream &buffer, std::string &result)
+{
+	std::string placeholder;
+	if (!placeholder.empty() && placeholder[0] == ':')
+	{
+		if (placeholder.length() > 1)
+			placeholder.erase(0, 1);
+		else
+		{
+			placeholder.clear();
+			while (getline(buffer, placeholder, ' '))
+			{
+				if (!placeholder.empty() && placeholder[0] != '\n')
+					break;
+			}
+		}
+		if (!placeholder.empty())
+			result = placeholder;
+		placeholder.clear();
+		while (getline(buffer, placeholder, ' '))
+		{
+			result += " " + placeholder; //space is added because of getline returns empty when space is detected
+			placeholder.clear();
+		}
 	}
 	return 0;
 }
@@ -111,7 +145,8 @@ int GetParsedReason(std::stringstream &buffer, std::string &reason)
 	return 0;
 }
 
-int ParseCommand(std::string &command, std::string &channel, std::string &user, std::string &reason)
+
+void ParseCommand(std::string &command, std::string &channel, std::string &user, std::string &reason)
 {
 	std::stringstream buffer(command);
 	std::string placeholder;
@@ -123,6 +158,11 @@ int ParseCommand(std::string &command, std::string &channel, std::string &user, 
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{
+		if (!placeholder.empty() && placeholder[0] == ':')
+		{
+			channel = placeholder;
+			return;
+		}
 		if (!placeholder.empty() && placeholder[0] != '\n')
 		{
 			channel = placeholder;
@@ -132,6 +172,8 @@ int ParseCommand(std::string &command, std::string &channel, std::string &user, 
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{
+		if (!placeholder.empty() && placeholder[0] == ':')
+			GetInputAfterColon(buffer, placeholder);
 		if (!placeholder.empty() &&  placeholder[0] != '\n')
 		{
 			user = placeholder;
@@ -143,7 +185,6 @@ int ParseCommand(std::string &command, std::string &channel, std::string &user, 
 	std::cout << channel << std::endl;
 	std::cout << user << std::endl;
 	std::cout << reason << std::endl;
-	return 0;
 }
 
 // fixed the bug of multiple spaces make sure to patch it in other commands as well
@@ -156,7 +197,8 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client)
 	std::string reason;
 
 	ParseCommand(command, channel, users, reason);
-	ParseUsers(users, usersVec);
+	if (!users.empty())
+		ParseUsers(users, usersVec);
 	if (channel.empty() || usersVec.empty())
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
 	for (size_t i = 0; i < channels.size();i++)
