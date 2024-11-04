@@ -13,8 +13,7 @@ class	Channel
 {
 	public:
 
-		Channel( std::string const & channelName );
-		Channel( std::string const & channelName, std::string const & channelKey );
+		Channel(std::string const & channelName);
 		~Channel();
 
 		size_t				GetChannelId() const;
@@ -23,7 +22,8 @@ class	Channel
 		std::string const & GetChannelTopic() const;
 		const std::vector<Client*>& GetChannelMembers() const;
 		const std::vector<Client*>& GetChannelModerators() const;
-		int	GetChannelUserLimit() const;
+		unsigned long	GetChannelUserLimit() const;
+		unsigned long	GetChannelPopulation() const;
 		const std::vector<bool>&	GetChannelActiveModes() const;
 
 		void	SetChannelKey(std::string channelKey);
@@ -39,17 +39,19 @@ class	Channel
 		bool	SetKeyRequiredMode(bool toggle);
 		bool	SetChannelLimitMode(bool toggle);
 
+		void	JoinChannel(Client *client);
 		void	JoinChannel(Client *client, std::string const & providedKey);
 		void	PartChannel(Client *client);
 
 	private:
 
-		std::string const		channelName_;
+		std::string				channelName_;
 		std::string				channelKey_;
 		std::string				channelTopic_;
 		std::vector<Client*>	channelMembers_;
 		std::vector<Client*>	channelModerators_;
+		unsigned long			channelPopulation_;
 		unsigned long			channelUserLimit_;
-		size_t const			channelId_;
+		size_t					channelId_;
 		std::vector<bool>		channelActiveModes_;
 };

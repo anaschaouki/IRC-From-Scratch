@@ -103,6 +103,14 @@ int	UserAlreadyInChannel(Client *client, Channel &channel)
 	return 0;
 }
 
+void	AddUserToChannel(Client *client, Channel &channel, std::string givenPassword)
+{
+	if (channel.GetChannelActiveModes()[KEY])
+		channel.JoinChannel(client, givenPassword);
+	else
+		channel.JoinChannel(client);
+}
+
 int	TryLaunchRequestedChannels
 (Client *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
 {
@@ -118,7 +126,11 @@ int	TryLaunchRequestedChannels
 			{
 				if (!UserAlreadyInChannel(client, channels[channelIndex]))
 				{
-					channels[channelIndex].SetChannelMember(client); // Should use the Channel's member function for joining.
+					// channels[channelIndex].SetChannelMember(client); // Should use the Channel's member function for joining.
+					if (i < channelPasswords.size())
+						AddUserToChannel(client, channels[channelIndex], channelPasswords[i]);
+					else
+						AddUserToChannel(client, channels[channelIndex], "");
 					std::cout << client->getNickName() << " joined " << channels[channelIndex].GetChannelName() << "[ Channel ID: " << channels[channelIndex].GetChannelId() << " ]\n"; // Debug mode
 				}
 				else
@@ -168,6 +180,6 @@ int	Join(Client *client, std::vector<Channel>& channels, std::string &cmdLine)
 
 /*
 join #existing_channel --? if not user already in channel --> add user to channel --> else : discard request with reply.
-join #new_channel --> add user to channel
+join #new_channel --> create channel and add user to it as moderator.
 join 0 --> part all channels.
 */

@@ -2,14 +2,8 @@
 
 static size_t	id = 0;
 
-// Probably will be removed
-Channel::Channel( std::string const & channelName, std::string const & channelKey ) :	channelName_(channelName),
-																						channelKey_(channelKey),
-																						channelUserLimit_(ULONG_MAX),
-																						channelId_(id++) ,
-																						channelActiveModes_(4, false) {}
-
 Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
+														channelPopulation_(0),
 														channelUserLimit_(ULONG_MAX),
 														channelId_(id++) ,
 														channelActiveModes_(4, false) {}
@@ -23,9 +17,14 @@ size_t	Channel::GetChannelId() const
 	return this->channelId_;
 }
 
-int	Channel::GetChannelUserLimit() const
+unsigned long	Channel::GetChannelUserLimit() const
 {
 	return this->channelUserLimit_;
+}
+
+unsigned long	Channel::GetChannelPopulation() const
+{
+	return this->channelPopulation_;
 }
 
 std::string const &	Channel::GetChannelName() const
@@ -76,27 +75,39 @@ void	Channel::SetChannelTopic(std::string channelTopic)
 void	Channel::SetChannelMember(Client *member)
 {
 	if (member)
+	{
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
+		this->channelPopulation_ += 1;
+	}
 	return ;
 }
 
 void	Channel::UnsetChannelMember(size_t index)
 {
 	if (index < channelMembers_.size())
+	{
 		this->channelMembers_.erase(channelMembers_.begin() + index);
+		this->channelPopulation_ -= 1;
+	}
 }
 
 void	Channel::SetChannelModerator(Client *moderator)
 {
 	if (moderator)
+	{
 		this->channelModerators_.push_back(moderator);
+		this->channelPopulation_ += 1;
+	}
 	return ;
 }
 
 void	Channel::UnsetChannelModerator(size_t index)
 {
 	if (index < channelModerators_.size())
+	{
 		this->channelModerators_.erase(channelModerators_.begin() + index);
+		this->channelPopulation_ -= 1;
+	}
 }
 
 bool	Channel::SetInviteOnlyMode(bool toggle)
@@ -145,19 +156,35 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 	return false;
 }
 
-bool	CheckClientData(Client *client, std::string const & providedKey, std::string const & channelKey)
+void	Channel::JoinChannel(Client *client)
 {
-	if (client && client->getUserAuth() == 1)
-		if (providedKey == channelKey)
-			return true;
-	return false;
+	if (this->channelActiveModes_[U_LIMIT] == true)
+	{
+		if (this->channelPopulation_ < this->channelUserLimit_)
+			this->SetChannelMember(client);
+		else
+			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
+	}
+	else
+		this->SetChannelMember(client);
 }
 
-// Will be adjusted later to support moderation purposes, Not used for the moment.
 void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 {
-	if (CheckClientData(client, providedKey, this->channelKey_))
-		this->channelMembers_.push_back(client);
+	if (providedKey != this->channelKey_)
+	{
+		std::cout << "Cannot join channel : Wrong Password\n";
+		return ;
+	}
+	if (this->channelActiveModes_[U_LIMIT] == true)
+	{
+		if (this->channelPopulation_ < this->channelUserLimit_)
+			this->SetChannelMember(client);
+		else
+			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
+	}
+	else
+		this->SetChannelMember(client);
 }
 
 void	Channel::PartChannel(Client *client)
@@ -168,7 +195,7 @@ void	Channel::PartChannel(Client *client)
 		{
 			if (client == channelMembers_[i])
 			{
-				this->channelMembers_.erase(channelMembers_.begin() + i);
+				this->UnsetChannelMember(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
@@ -177,7 +204,7 @@ void	Channel::PartChannel(Client *client)
 		{
 			if (client == channelModerators_[i])
 			{
-				this->channelModerators_.erase(channelModerators_.begin() + i);
+				this->UnsetChannelModerator(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}

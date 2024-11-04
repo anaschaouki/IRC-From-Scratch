@@ -36,7 +36,11 @@ void	TryRemoveClientFromRequestedChannels
 		{
 			channelIndex = CheckChannelExistance(toPart[i], channels);
 			if (channelIndex != std::string::npos)
-				channels[i].PartChannel(client);
+			{
+				channels[channelIndex].PartChannel(client);
+				if (channels[channelIndex].GetChannelPopulation() == 0) // Delete channel when the last user quits.
+					channels.erase(channels.begin() + channelIndex); // Works for now.
+			}
 		}
 	}
 }
