@@ -86,3 +86,25 @@ void    	Client::setrecentCmd(std::string recentcmd)
 {
     this->recentCmd_ = recentcmd;
 }
+
+void	Client::setChannelsInvitedTo(std::string &channelName)
+{
+	channelsInvitedTo_.push_back(channelName);
+}
+
+std::vector<std::string> const& Client::getChannelsInvitedTo()
+{
+	return channelsInvitedTo_;
+}
+
+void	Client::eraseChannelInvitedTo(std::string channelName)
+{
+	for (size_t index = 0;index < channelsInvitedTo_.size(); index++)
+	{
+		if (channelsInvitedTo_[index] == channelName)
+		{
+			channelsInvitedTo_.erase(channelsInvitedTo_.begin() + index);
+			break;
+		}
+	}
+}

@@ -26,6 +26,8 @@
 
 #define TRUE 1
 #define FALSE 0
+#define MOD 1
+#define MEMBER 0 
 
 #define SPACE	'\x20'
 #define TAB		'\t'
@@ -145,5 +147,5 @@ void			GetFields(std::vector<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
-int				SearchForClient(Channel &channel, std::string target, size_t &index);
-int				SearchForMod(Channel &channel, std::string target, size_t &index);
+int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag);
+int GetInputAfterColon(std::stringstream &buffer, std::string &result);

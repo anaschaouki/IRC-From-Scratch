@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/04 23:20:18 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/05 15:14:38 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,28 +74,44 @@ int	BroadcastReply(Channel &channel, std::string reply)
 	return 0;
 }
 
-int	SearchForClient(Channel &channel, std::string  target, size_t &index)
+int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag)
 {
-	for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
+	if (flag == MEMBER)
 	{
-		if (channel.GetChannelMembers()[i]->getNickName() == target)
+		for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
 		{
-			index = i;
-	   		return TRUE;
-		}		
+			if (channel.GetChannelMembers()[i]->getNickName() == target)
+			{
+				index = i;
+	   			return TRUE;
+			}		
+		}
+	}
+	else if (flag == MOD)
+	{
+		for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
+		{
+			if (channel.GetChannelModerators()[i]->getNickName() == target)
+			{
+				index = i;
+		   		return TRUE;
+			}		
+		}
 	}
 	return FALSE;
 }
 
-int	SearchForMod(Channel &channel, std::string target, size_t &index)
+int GetInputAfterColon(std::stringstream &buffer, std::string &result)
 {
-	for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
+	std::string placeholder;
+	if (!result.empty() && result[0] == ':')
 	{
-		if (channel.GetChannelModerators()[i]->getNickName() == target)
+		result.erase(0, 1);
+		while (getline(buffer, placeholder, ' '))
 		{
-			index = i;
-	   		return TRUE;
-		}		
+			result += " " + placeholder; //space is added because of getline returns empty when space is detected
+			placeholder.clear();
+		}
 	}
-	return FALSE;
+	return 0;
 }
