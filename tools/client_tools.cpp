@@ -2,17 +2,16 @@
 #include "../irc.hpp"
 
 // bascially creating a new client
-int AddClient(Server &server_info, std::vector<Client> &client_cred, int listen_socket)
+int AddClient(Server &server, std::vector<Client> &clients)
 {
-    struct pollfd new_client;
+    struct pollfd newClient;
     struct sockaddr_in *addr_info;
     socklen_t addr_size = sizeof addr_info;
-
-    // MIRROOOOO
-    new_client.fd = accept(listen_socket, (struct sockaddr *)&addr_info, &addr_size);
-    new_client.events = POLLIN;
-    server_info.setFdList(new_client);
-    client_cred.push_back(new_client.fd);
+    newClient.fd = accept(server.getListenSocket(), (struct sockaddr *)&addr_info, &addr_size);
+    newClient.events = POLLIN;
+    server.setFdList(newClient);
+	Client client(newClient.fd);
+    clients.push_back(client);
     return 0;
 }
 

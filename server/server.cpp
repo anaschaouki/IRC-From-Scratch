@@ -45,7 +45,7 @@ int InitiateServerLoop(Server &server, std::vector<Client> &clients)
 			perror("poll");
 		else if (server.getFdList()[0].revents & POLLIN)
 		{
-			AddClient(server, clients, server.getListenSocket());
+			AddClient(server, clients);
 			puts("client added");
 		}
 		CheckClientsActivity(server, clients, channels);
@@ -55,6 +55,7 @@ int InitiateServerLoop(Server &server, std::vector<Client> &clients)
 int launch_server(char **av)
 {
 	Server server(av[2], av[1]);
+	Client	listenSock(server.getListenSocket());
 	std::vector<Client> clients;
 	int status = 0;
 
@@ -69,7 +70,7 @@ int launch_server(char **av)
 		std::cerr << "listen Failed !" << std::endl;
 		exit(-1);
 	}
-	clients.push_back(server.getListenSocket());
+	clients.push_back(listenSock);
 	status = InitiateServerLoop(server, clients);
 	return (status);
 }

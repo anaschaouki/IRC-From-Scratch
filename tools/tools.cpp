@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/05 15:14:38 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/07 17:56:37 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,3 +115,13 @@ int GetInputAfterColon(std::stringstream &buffer, std::string &result)
 	}
 	return 0;
 }
+
+int	CheckIfClientExist(std::vector<Client> &clients, std::string nickName)
+{
+	for (size_t i = 0; i < clients.size();i++)
+	{
+		if (clients[i].getUserAuth() == 1 && clients[i].getNickName() == nickName)
+			return TRUE;
+	}
+	return FALSE;
+}	

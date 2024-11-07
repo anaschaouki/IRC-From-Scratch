@@ -82,7 +82,7 @@
 #define ERR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
 #define ERR_NOSUCHCHANNEL(hostname, nick, channel) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
 #define ERR_NOSUCHNICK(hostname, nickname, channel) ":" + hostname + " 401 " + nickname + " " + channel + " :No such nick/channel\r\n"
-#define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + "  :is already on channel\r\n"
+#define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + " :is already on channel\r\n"
 
 #define ERR_INPUTTOOLONG(nick, hostname) ":" + hostname + " 417 " + nick + " :Input line was too long !\r\n"
 
@@ -115,7 +115,7 @@ int SendError(Client &client, std::string errorMessage);
 
 // server functions
 int launch_server(char **av);
-int AddClient(Server &server_info, std::vector<Client> &client_cred, int listen_socket);
+int AddClient(Server &server, std::vector<Client> &clients);
 int RemoveClient(Server &server_info, std::vector<Client> &client_cred, int index);
 
 int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info);
@@ -131,7 +131,7 @@ int Topic(std::vector<Channel> &channels, Client &client, std::string command);
 int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 
 
-int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);
+int  Invite(Client &client, std::vector<Client> &clients, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
 int	BroadcastReply(Channel &channel, std::string reply);
@@ -149,3 +149,4 @@ int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
 int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag);
 int GetInputAfterColon(std::stringstream &buffer, std::string &result);
+int	CheckIfClientExist(std::vector<Client> &clients, std::string nickName);

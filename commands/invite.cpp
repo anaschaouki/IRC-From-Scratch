@@ -1,6 +1,17 @@
 #include "../irc.hpp"
 
-int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::vector<Channel> channels)
+void	giveAccessToCient(Channel &channel, std::string nickname)
+{
+	size_t clientIndex = 0;
+
+	if (SearchForClient(channel, nickname, clientIndex, MEMBER) == TRUE)
+		channel.GetChannelMembers()[clientIndex]->setChannelsInvitedTo(channel.GetChannelName());
+	else if (SearchForClient(channel, nickname, clientIndex, MOD) == TRUE)
+		channel.GetChannelModerators()[clientIndex]->setChannelsInvitedTo(channel.GetChannelName());
+	
+}
+
+int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::vector<Client> &clients, std::vector<Channel> channels)
 {
 	std::vector<Client*> clientsInChannel;
 	std::vector<Client*> modsInChannel;
@@ -12,6 +23,8 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 
 	if (nickName.empty() || channel.empty())
 		return(SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	if (CheckIfClientExist(clients, nickName) == FALSE)
+		return (SendError(client, ERR_NOSUCHNICK(client.GetHostname(), client.getNickName(), nickName)));
 	for (size_t i = 0; i < channels.size();i++)
 	{
 		if (channel == channels[i].GetChannelName())
@@ -84,7 +97,7 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 }
 
 // if a user is a mod will he be both in clients list and mods list ? 
-int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
+int    Invite(Client &client, std::vector<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
 {
     std::string nickName;
     std::string channel;
@@ -92,12 +105,10 @@ int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
 
 	RemoveUnwantedChars(cmd);
     GetData(cmd, nickName, channel);
-	channelIndex = ErrorHandler(nickName, channel, client, channels);
+	channelIndex = ErrorHandler(nickName, channel, client, clients, channels);
 	if (channelIndex == -1)
 		return -1;
-	//change function name to send Reply or make a new one will see tommorow
 	BroadcastReply(channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
-	//broadcast the message to all other users on channel here
-	// give access to the channel since the invite has been successful 
+	giveAccessToCient(channels[channelIndex], nickName);
 	return 0;
 }

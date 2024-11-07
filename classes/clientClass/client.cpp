@@ -87,7 +87,7 @@ void    	Client::setrecentCmd(std::string recentcmd)
     this->recentCmd_ = recentcmd;
 }
 
-void	Client::setChannelsInvitedTo(std::string &channelName)
+void	Client::setChannelsInvitedTo(std::string channelName)
 {
 	channelsInvitedTo_.push_back(channelName);
 }

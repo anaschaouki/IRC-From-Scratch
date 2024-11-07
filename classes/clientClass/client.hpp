@@ -34,6 +34,6 @@ class Client
         void    	setUserName(std::string username);
         void    	setRealName(std::string realname);
         void    	setrecentCmd(std::string recentcmd);
-		void		setChannelsInvitedTo(std::string &channelName);
+		void		setChannelsInvitedTo(std::string channelName);
 		void		eraseChannelInvitedTo(std::string channelName);
 };
