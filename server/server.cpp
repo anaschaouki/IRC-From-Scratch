@@ -1,6 +1,6 @@
 #include "../irc.hpp"
 
-int CheckClientsActivity(Server &server, std::vector<Client> &clients, std::vector<Channel> &channels)
+int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vector<Channel> &channels)
 {
 	int	status;
 	char	buffer[1024];
@@ -32,7 +32,7 @@ int CheckClientsActivity(Server &server, std::vector<Client> &clients, std::vect
 	return 0;
 }
 
-int InitiateServerLoop(Server &server, std::vector<Client> &clients)
+int InitiateServerLoop(Server &server, std::deque<Client> &clients)
 {
 	int status;
 	std::vector<Channel> channels;
@@ -56,7 +56,7 @@ int launch_server(char **av)
 {
 	Server server(av[2], av[1]);
 	Client	listenSock(server.getListenSocket());
-	std::vector<Client> clients;
+	std::deque<Client> clients;
 	int status = 0;
 
 	if (bind(server.getListenSocket(), (sockaddr *)server.getServerIp(), sizeof(*server.getServerIp())) == -1)

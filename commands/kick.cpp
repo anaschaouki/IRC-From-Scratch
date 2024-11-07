@@ -4,27 +4,11 @@ void	kickUser(Channel &channel, std::map<std::string, int> &vars)
 {
 	 if (vars["targetFlag"] == MEMBER)
 	 {
-		 /*
-		 for (size_t i = 0; i < channel.GetChannelModerators()[vars["targetIndex"]]->getChannelsInvitedTo().size();i++)
-		 {
-		 	std::cout << "-----------------members------------------" << std::endl;
-		 	std::cout << channel.GetChannelMembers()[vars["targetIndex"]]->getChannelsInvitedTo()[i] << std::endl;
-		 	std::cout << "-------------------------------------" << std::endl;
-		 }
-		 */
 		channel.GetChannelMembers()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
 		channel.UnsetChannelMember(vars["targetIndex"]);
 	 }
 	 else if (vars["targetFlag"] == MOD)
 	 {
-		 /*
-		 for (size_t i = 0; i < channel.GetChannelMembers()[vars["targetIndex"]]->getChannelsInvitedTo().size();i++)
-		 {
-		 	std::cout << "-----------------mods------------------" << std::endl;
-		 	std::cout << channel.GetChannelModerators()[vars["targetIndex"]]->getChannelsInvitedTo()[i] << std::endl;
-		 	std::cout << "-------------------------------------" << std::endl;
-		 }
-		 */
 		channel.GetChannelModerators()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
 		channel.UnsetChannelModerator(vars["targetIndex"]);
 	 }

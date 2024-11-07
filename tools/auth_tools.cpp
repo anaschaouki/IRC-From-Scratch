@@ -22,7 +22,7 @@ int checkIfAuthComplete(Client &client)
 	return 0;
 }
 
-int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info)
+int TryAuthCommands(std::deque<Client> &client_cred, int index, std::string cmd, Server &server_info)
 {
 	char 		c;
 	std::string cmd_res;

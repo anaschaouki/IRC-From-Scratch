@@ -2,7 +2,7 @@
 #include "../irc.hpp"
 
 // bascially creating a new client
-int AddClient(Server &server, std::vector<Client> &clients)
+int AddClient(Server &server, std::deque<Client> &clients)
 {
     struct pollfd newClient;
     struct sockaddr_in *addr_info;
@@ -15,10 +15,10 @@ int AddClient(Server &server, std::vector<Client> &clients)
     return 0;
 }
 
-int RemoveClient(Server &server_info, std::vector<Client> &client_cred, int index)
+int RemoveClient(Server &server_info, std::deque<Client> &client_cred, int index)
 {
     
-    std::vector<Client>::iterator iter_c;
+    std::deque<Client>::iterator iter_c;
 
    
     iter_c = client_cred.begin() + index;

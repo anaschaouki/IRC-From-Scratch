@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/07 17:56:37 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/07 20:36:57 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,7 +116,7 @@ int GetInputAfterColon(std::stringstream &buffer, std::string &result)
 	return 0;
 }
 
-int	CheckIfClientExist(std::vector<Client> &clients, std::string nickName)
+int	CheckIfClientExist(std::deque<Client> &clients, std::string nickName)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
@@ -125,3 +125,13 @@ int	CheckIfClientExist(std::vector<Client> &clients, std::string nickName)
 	}
 	return FALSE;
 }	
+
+int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
+{
+	for (size_t i = 0; i < clients.size(); i++)
+	{
+		if (clients[i].getNickName() == nickName)
+			return i;
+	}
+	return -1;
+}

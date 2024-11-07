@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/06/14 21:57:49 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/10/23 16:52:06 by hlaadiou         ###   ########.fr       */
+/*   Updated: 2024/11/07 19:44:21 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 // >pass        < w
 // >     pass<  w
 //ila sift pong walo
-int pass(std::vector<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
+int pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
 {
 	std::string password;
 	std::string command;

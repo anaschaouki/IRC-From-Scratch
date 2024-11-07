@@ -1,17 +1,17 @@
 #include "../irc.hpp"
 
-void	giveAccessToCient(Channel &channel, std::string nickname)
+void	giveAccessToCient(std::deque<Client> &clients, Client &client, Channel &channel, std::string nickName)
 {
-	size_t clientIndex = 0;
-
-	if (SearchForClient(channel, nickname, clientIndex, MEMBER) == TRUE)
-		channel.GetChannelMembers()[clientIndex]->setChannelsInvitedTo(channel.GetChannelName());
-	else if (SearchForClient(channel, nickname, clientIndex, MOD) == TRUE)
-		channel.GetChannelModerators()[clientIndex]->setChannelsInvitedTo(channel.GetChannelName());
+	int clientIndex = ReturnClientIndex(clients, nickName);
 	
+	if (clientIndex != -1)
+	{
+		SendReply(clients[clientIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel.GetChannelName()));
+		clients[clientIndex].setChannelsInvitedTo(channel.GetChannelName());
+	}
 }
 
-int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::vector<Client> &clients, std::vector<Channel> channels)
+int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::deque<Client> &clients, std::vector<Channel> channels)
 {
 	std::vector<Client*> clientsInChannel;
 	std::vector<Client*> modsInChannel;
@@ -97,7 +97,7 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 }
 
 // if a user is a mod will he be both in clients list and mods list ? 
-int    Invite(Client &client, std::vector<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
+int    Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
 {
     std::string nickName;
     std::string channel;
@@ -108,7 +108,6 @@ int    Invite(Client &client, std::vector<Client> &clients, std::vector<Channel>
 	channelIndex = ErrorHandler(nickName, channel, client, clients, channels);
 	if (channelIndex == -1)
 		return -1;
-	BroadcastReply(channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
-	giveAccessToCient(channels[channelIndex], nickName);
+	giveAccessToCient(clients, client, channels[channelIndex], nickName);
 	return 0;
 }
