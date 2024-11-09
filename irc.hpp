@@ -101,6 +101,7 @@
 #define RPL_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + ":You are now an IRC operator\r\n"
 // #define RPL_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
 #define RPL_KICK(hostname, sender, toBeKicked, message) ":" + sender + "!~@" + hostname + " KICK " + toBeKicked + " :" + message + "\r\n"
+#define RPL_QUIT(hostname, client) ":" + client + "!~@" + hostname + " QUIT " + ": Gone to have lunch" + "\r\n"
 // #define PRIVMSG_FORMAT(senderNick, senderUsername, senderHostname, receiver, message) ":" + senderNick + "!~" + senderUsername + "@" + senderHostname + " PRIVMSG " + receiver + " :" + message + "\r\n"
 #define RPL_SENDMSG(hostname, sender, receiver, message) ":" + sender + "!~@" + hostname + " PRIVMSG " + receiver + " " + ":" + message + "\r\n"   // instead of PRIVMSG_FORMAT
 #define ERR_UNKNOWNCOMMAND(nick, hostname, command) ":" + hostname + " 421 " + nick + " " + command + " :Unknown command\r\n"

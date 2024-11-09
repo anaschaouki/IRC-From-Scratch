@@ -118,3 +118,14 @@ void	Client::SetChannelsJoined(std::string channelName)
 {
 	this->channelsJoined_.push_back(channelName);
 }
+void		Client::EraseChannelJoined(std::string channelName)
+{
+	for (size_t index = 0;index < channelsJoined_.size(); index++)
+	{
+		if (channelsJoined_[index] == channelName)
+		{
+			channelsJoined_.erase(channelsJoined_.begin() + index);
+			break;
+		}
+	}
+}

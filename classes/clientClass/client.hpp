@@ -39,4 +39,5 @@ class Client
 		void		setChannelsInvitedTo(std::string channelName);
 		void		eraseChannelInvitedTo(std::string channelName);
 		void		SetChannelsJoined(std::string channelName);
+		void		EraseChannelJoined(std::string channelName);
 };

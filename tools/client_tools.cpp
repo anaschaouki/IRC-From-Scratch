@@ -15,15 +15,43 @@ int AddClient(Server &server, std::deque<Client> &clients)
     return 0;
 }
 
+
+void	RemoveClientFromChannel(Client &client, std::string channelName, std::vector<Channel> &channels)
+{
+	size_t clientIndex = 0;
+
+	for (size_t i = 0; i < channels.size(); i++)
+	{
+		if (channels[i].GetChannelName() == channelName)
+		{
+			if (SearchForClient(channels[i], client.getNickName(), clientIndex, MEMBER) == TRUE)
+			{
+				channels[i].GetChannelMembers()[clientIndex]->eraseChannelInvitedTo(channelName);
+				channels[i].UnsetChannelMember(clientIndex);
+			}
+			else if (SearchForClient(channels[i], client.getNickName(), clientIndex, MOD) == TRUE)
+			{
+				channels[i].GetChannelModerators()[clientIndex]->eraseChannelInvitedTo(channelName);
+				channels[i].UnsetChannelModerator(clientIndex);
+			}
+			BroadcastReply(channels[i], RPL_QUIT(client.GetHostname(), client.getNickName()));
+			break;
+		}
+	}
+}
+
 int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index)
 {
     
-    std::deque<Client>::iterator iter_c;
+    std::deque<Client>::iterator iter;
 
    
-    iter_c = client.begin() + index;
-	(void)channels;   
-    client.erase(iter_c);
+    iter = client.begin() + index;
+	for (size_t i = 0; i < iter->GetChannelsJoined().size();i++)
+	{
+		RemoveClientFromChannel(*iter, iter->GetChannelsJoined()[i], channels);	
+	}
+    client.erase(iter);
     server.removeFd(index);
     return 0;
 }
