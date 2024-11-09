@@ -120,13 +120,13 @@ int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &co
 
 	while (getline(buffer, placeholder, ' '))
 	{
-		if (!placeholder.empty() && placeholder[0] != '\n')
+		if (!placeholder.empty())
 			break;
 	}
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{
-		if (!placeholder.empty() && placeholder[0] != '\n')
+		if (!placeholder.empty())
 		{
 			channel = placeholder;
 			break;

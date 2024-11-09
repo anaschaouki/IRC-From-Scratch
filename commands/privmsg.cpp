@@ -1,4 +1,3 @@
-
 #include "../irc.hpp"
 
 int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::string &target, std::string &message)
@@ -32,12 +31,10 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 	return FALSE;
 }
 
-int CheckIfTargetExist(std::vector<Client> &clients, Client &client, std::string target, std::string &message)
+int CheckIfTargetExist(std::deque<Client> &clients, Client &client, std::string target, std::string &message)
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].getNickName()[clients[i].getNickName().length() - 1] == '\r')
-			clients[i].getNickName().erase(clients[i].getNickName().length() - 1, clients[i].getNickName().length());
 		if (clients[i].getNickName() == target)
 		{
 			SendReply(clients[i], RPL_SENDMSG(client.GetHostname(), client.getNickName(), clients[i].getNickName(), message));
@@ -101,42 +98,50 @@ int GetTargets(std::string &command, std::vector<std::string> &targets)
 	return 0;
 }
 
-int GetData(std::string &command, std::vector<std::string> &targets, std::string &message)
+void GetData(std::string &command, std::vector<std::string> &targets, std::string &message)
 {
-	std::string cmd;
-	std::string target;
-
 	std::stringstream buffer(command);
-
-	while (getline(buffer, cmd, ' '))
+	std::string placeholder;
+	while (getline(buffer, placeholder, ' ') && placeholder.empty()){}
+	placeholder.clear();
+	while (getline(buffer, placeholder, ' '))
 	{
-		if (!cmd.empty() && (cmd[0] != '\0' && cmd[0] != ' ' && cmd[0] != '\n'))
+		if (!placeholder.empty() && placeholder[0] == ':')
+			return;
+		if (!placeholder.empty())
+		{
+			GetTargets(placeholder, targets);
 			break;
+		}
 	}
-	while (getline(buffer, target, ' '))
+	placeholder.clear();
+	while (getline(buffer, placeholder, ' '))
 	{
-		if (!target.empty() && (target[0] != '\0' && target[0] != ' ' && target[0] != '\n'))
+		if (!placeholder.empty() && placeholder[0] == ':')
+			GetInputAfterColon(buffer, placeholder);
+		if (!placeholder.empty())
+		{
+			message = placeholder;
 			break;
+		}
 	}
-	if (!target.empty())
-		GetTargets(target, targets);
-	GetParsedMessage(buffer, message);
+	placeholder.clear();
 	buffer.clear();
-	return 0;
 }
 
-int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command)
+int Privmsg(std::deque<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command)
 {
 	std::vector<std::string> targets;
 	std::string message;
 
 	GetData(command, targets, message);
-	if (targets.empty() && message.empty())
+	if (targets.empty())
 		return (SendError(client, ERR_NORECIPIENT(client.GetHostname(), client.getNickName(), "PRIVMSG")));
 	if (message.empty())
 		return (SendError(client, ERR_NOTEXTTOSEND(client.GetHostname(), client.getNickName())));
 	for (size_t i = 0; i < targets.size(); i++)
 	{
+		std::cout << "Target >" << targets[i] << "<" << std::endl;
 		if (targets[i][0] != '#')
 			CheckIfTargetExist(clients, client, targets[i], message);
 		else

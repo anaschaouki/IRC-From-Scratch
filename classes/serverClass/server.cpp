@@ -11,13 +11,13 @@ Server::Server(std::string password, char *port)
     listenSocket_ = CreateTcpSocket();
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
     serverIp_ = CreateServerAddress(atoi(port));
-    struct pollfd listen_fd;
-    listen_fd.fd = listenSocket_;
-    listen_fd.events = POLLIN;
+    struct pollfd listenFd;
+    listenFd.fd = listenSocket_;
+    listenFd.events = POLLIN;
     for (int i = 0; i < 1024; i++)
         buffer_[i] = 0;
     serverPass_ = password;
-    fdList_.push_back(listen_fd);
+    fdList_.push_back(listenFd);
 }
 
 Server::~Server()

@@ -1,6 +1,17 @@
 #include "../irc.hpp"
 
-int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::vector<Channel> channels)
+void	giveAccessToCient(std::deque<Client> &clients, Client &client, Channel &channel, std::string nickName)
+{
+	int clientIndex = ReturnClientIndex(clients, nickName);
+	
+	if (clientIndex != -1)
+	{
+		SendReply(clients[clientIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel.GetChannelName()));
+		clients[clientIndex].setChannelsInvitedTo(channel.GetChannelName());
+	}
+}
+
+int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::deque<Client> &clients, std::vector<Channel> channels)
 {
 	std::vector<Client*> clientsInChannel;
 	std::vector<Client*> modsInChannel;
@@ -12,6 +23,8 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 
 	if (nickName.empty() || channel.empty())
 		return(SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+	if (CheckIfClientExist(clients, nickName) == FALSE)
+		return (SendError(client, ERR_NOSUCHNICK(client.GetHostname(), client.getNickName(), nickName)));
 	for (size_t i = 0; i < channels.size();i++)
 	{
 		if (channel == channels[i].GetChannelName())
@@ -44,10 +57,13 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channel)));
 	else if (ifUserOnChannel == FALSE)
 		return(SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channel)));
-	else if (ifUserIsMod == FALSE)
-		return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].GetChannelName())));
-	if (ifUserAlreadyIn == TRUE)
+	else if (ifUserAlreadyIn == TRUE)
 		return (SendError(client, ERR_USERONCHANNEL(client.GetHostname(), channel, client.getNickName())));
+	else if (ifUserIsMod == FALSE)
+	{
+		if (channels[channelIndex].GetChannelActiveModes()[INVITE] == FALSE)	
+			return(SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channels[channelIndex].GetChannelName())));
+	}
 	return channelIndex;
 }
 
@@ -81,7 +97,7 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 }
 
 // if a user is a mod will he be both in clients list and mods list ? 
-int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
+int    Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
 {
     std::string nickName;
     std::string channel;
@@ -89,12 +105,9 @@ int    Invite(Client &client, std::vector<Channel> &channels, std::string &cmd)
 
 	RemoveUnwantedChars(cmd);
     GetData(cmd, nickName, channel);
-	channelIndex = ErrorHandler(nickName, channel, client, channels);
+	channelIndex = ErrorHandler(nickName, channel, client, clients, channels);
 	if (channelIndex == -1)
 		return -1;
-	//change function name to send Reply or make a new one will see tommorow
-	BroadcastReply(channels[channelIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel));
-	//broadcast the message to all other users on channel here
-	// give access to the channel since the invite has been successful 
+	giveAccessToCient(clients, client, channels[channelIndex], nickName);
 	return 0;
 }

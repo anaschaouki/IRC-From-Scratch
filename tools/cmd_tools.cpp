@@ -10,6 +10,8 @@ int	StrToUpper(std::string &str)
 
 int	RemoveUnwantedChars(std::string &cmd)
 {
+	if (cmd.empty())
+		return 0;
 	if (cmd[cmd.length() - 1] == '\n')
 		cmd.erase(cmd.length() - 1, cmd.length());
 	if (cmd[cmd.length() - 1] == '\r')
@@ -17,7 +19,7 @@ int	RemoveUnwantedChars(std::string &cmd)
 	return 0;
 }
 
-int TryCommands(std::vector<Channel> &channels, std::vector<Client> &clients, Client &client, std::string command)
+int TryCommands(std::vector<Channel> &channels, std::deque<Client> &clients, Client &client, std::string command)
 {
 	std::string cmd;
 	RemoveUnwantedChars(command);
@@ -47,10 +49,10 @@ int TryCommands(std::vector<Channel> &channels, std::vector<Client> &clients, Cl
 	else if ("TOPIC" == cmd)
 		Topic(channels, client, command);
 	else if ("KICK" == cmd)
-		Kick(command, channels, clients, client);
+		Kick(command, channels, client);
 	else if ("INVITE" == cmd)
-		Invite(client, channels, command);
+		Invite(client, clients, channels, command);
 	else
-		SendError(client,  ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
+		SendError(client, ERR_UNKNOWNCOMMAND(client.getNickName(), client.GetHostname(), client.getrecentCmd()));
 	return 0;
 }

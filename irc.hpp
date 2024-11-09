@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <climits>
 #include <algorithm>
+#include <deque>
 
 #include "./classes/clientClass/client.hpp"
 #include "./classes/channelClass/Channel.hpp"
@@ -27,6 +28,8 @@
 
 #define TRUE 1
 #define FALSE 0
+#define MOD 1
+#define MEMBER 0 
 
 #define SPACE	'\x20'
 #define TAB		'\t'
@@ -38,7 +41,7 @@
 
 #define RPL_WELCOME(nick, hostname) ":" + hostname + " 001 " + nick + " :Welcome " + nick + " to the OnlyFans network !\r\n"
 #define RPL_YOURHOST(nick, hostname) ":" + hostname + " 002 " + nick + " :Your host is " + hostname + " running version 1.0 !\r\n"
-#define RPL_CREATED(nick, hostname) ":" + hostname + " 003 " + nick + " :This server was created 2023-9-15 !\r\n"
+#define RPL_CREATED(nick, hostname) ":" + hostname + " 003 " + nick + " :This server was created 2024-7-15 !\r\n"
 #define RPL_MYINFO(nick, hostname) ":" + hostname + " 004 " + nick + " :Host: " + hostname + ", Version: 1.0, User mode: none, Channel modes: o, t, k, i !\r\n"
 
 #define ERR_PASSWDMISMATCH(nick, hostname) ":" + hostname + " 464 " + nick + " :Password incorrect !\r\n"
@@ -81,7 +84,7 @@
 #define ERR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
 #define ERR_NOSUCHCHANNEL(hostname, nick, channel) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
 #define ERR_NOSUCHNICK(hostname, nickname, channel) ":" + hostname + " 401 " + nickname + " " + channel + " :No such nick/channel\r\n"
-#define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + "  :is already on channel\r\n"
+#define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + " :is already on channel\r\n"
 
 #define ERR_INPUTTOOLONG(nick, hostname) ":" + hostname + " 417 " + nick + " :Input line was too long !\r\n"
 
@@ -114,26 +117,26 @@ int SendError(Client &client, std::string errorMessage);
 
 // server functions
 int launch_server(char **av);
-int AddClient(Server &server_info, std::vector<Client> &client_cred, int listen_socket);
-int RemoveClient(Server &server_info, std::vector<Client> &client_cred, int index);
+int AddClient(Server &server, std::deque<Client> &clients);
+int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index);
 
-int TryAuthCommands(std::vector<Client> &client_cred, int index, std::string cmd, Server &server_info);
-int TryCommands(std::vector<Channel> &channel_list, std::vector<Client> &clients, Client &client, std::string command);
+int TryAuthCommands(std::deque<Client> &client_cred, int index, std::string cmd, Server &server_info);
+int TryCommands(std::vector<Channel> &channel_list, std::deque<Client> &clients, Client &client, std::string command);
 
-int nick(std::vector<Client> &client_cred, std::string nickname, size_t index);
+int nick(std::deque<Client> &client_cred, std::string nickname, size_t index);
 int user(Client &client, std::string data);
-int pass(std::vector<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
+int pass(std::deque<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
 
 // commands
-int Privmsg(std::vector<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
+int Privmsg(std::deque<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
 int Topic(std::vector<Channel> &channels, Client &client, std::string command);
-int Kick(std::string command, std::vector<Channel> &channels, std::vector<Client> &clients, Client client);
+int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 
 
-int Invite(Client &client, std::vector<Channel> &channels, std::string &cmd);
+int  Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(Channel &channel, std::string errorMessage);
+int	BroadcastReply(Channel &channel, std::string reply);
 int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
@@ -146,3 +149,7 @@ void			GetFields(std::vector<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
+int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag);
+int GetInputAfterColon(std::stringstream &buffer, std::string &result);
+int	CheckIfClientExist(std::deque<Client> &clients, std::string nickName);
+int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName);

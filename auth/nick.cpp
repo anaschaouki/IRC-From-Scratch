@@ -6,13 +6,13 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/27 02:21:18 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/06/15 06:26:42 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/07 19:42:25 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../irc.hpp"
 
-int	CheckForDups(std::vector<Client> clients, int index, std::string nickname)
+int	CheckForDups(std::deque<Client> clients, int index, std::string nickname)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
@@ -33,7 +33,7 @@ int check_ifalphanum(char c)
 }
 
 // duplicated nicks check for them (fixed)
-int nick(std::vector<Client> &client_cred, std::string nickname, size_t index)
+int nick(std::deque<Client> &client_cred, std::string nickname, size_t index)
 {
 	std::stringstream buffer(nickname);
 	std::string str;

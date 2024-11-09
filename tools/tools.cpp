@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/10/23 16:50:30 by hlaadiou         ###   ########.fr       */
+/*   Updated: 2024/11/07 20:36:57 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,22 +56,82 @@ int SendReply(Client &client, std::string errorMessage)
 	return -1;
 }
 
-int	BroadcastReply(Channel &channel, std::string errorMessage)
+int	BroadcastReply(Channel &channel, std::string reply)
 {
-	std::string 	reply;
-	ssize_t			replyLen;
+	ssize_t			replySize;
 
-	reply = errorMessage;
-	replyLen = strlen(reply.c_str());
-	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
+	replySize = reply.size();
+	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
 	{
-		if (send(channel.GetChannelMembers()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
-			std::cerr << "Error: cannot broadcast message !" << std::endl;
+		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize) // fix reply
+			std::cerr << "Error: cannot send kick reason" << std::endl;
 	}
-	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
+	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
-		if (send(channel.GetChannelModerators()[i]->getFd(), reply.c_str(), replyLen, 0) != replyLen)
-			std::cerr << "Error: cannot broadcast message !" << std::endl;
+		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
+			std::cerr << "Error: cannot send kick reason" << std::endl;
 	}
 	return 0;
+}
+
+int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag)
+{
+	if (flag == MEMBER)
+	{
+		for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
+		{
+			if (channel.GetChannelMembers()[i]->getNickName() == target)
+			{
+				index = i;
+	   			return TRUE;
+			}		
+		}
+	}
+	else if (flag == MOD)
+	{
+		for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
+		{
+			if (channel.GetChannelModerators()[i]->getNickName() == target)
+			{
+				index = i;
+		   		return TRUE;
+			}		
+		}
+	}
+	return FALSE;
+}
+
+int GetInputAfterColon(std::stringstream &buffer, std::string &result)
+{
+	std::string placeholder;
+	if (!result.empty() && result[0] == ':')
+	{
+		result.erase(0, 1);
+		while (getline(buffer, placeholder, ' '))
+		{
+			result += " " + placeholder; //space is added because of getline returns empty when space is detected
+			placeholder.clear();
+		}
+	}
+	return 0;
+}
+
+int	CheckIfClientExist(std::deque<Client> &clients, std::string nickName)
+{
+	for (size_t i = 0; i < clients.size();i++)
+	{
+		if (clients[i].getUserAuth() == 1 && clients[i].getNickName() == nickName)
+			return TRUE;
+	}
+	return FALSE;
+}	
+
+int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
+{
+	for (size_t i = 0; i < clients.size(); i++)
+	{
+		if (clients[i].getNickName() == nickName)
+			return i;
+	}
+	return -1;
 }
