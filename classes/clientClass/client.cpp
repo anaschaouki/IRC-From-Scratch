@@ -92,7 +92,7 @@ void	Client::setChannelsInvitedTo(std::string channelName)
 	channelsInvitedTo_.push_back(channelName);
 }
 
-std::vector<std::string> const& Client::getChannelsInvitedTo()
+std::vector<std::string> const& Client::getChannelsInvitedTo() const
 {
 	return channelsInvitedTo_;
 }
@@ -107,4 +107,14 @@ void	Client::eraseChannelInvitedTo(std::string channelName)
 			break;
 		}
 	}
+}
+
+std::vector<std::string> const & Client::GetChannelsJoined() const
+{
+	return this->channelsJoined_;
+}
+
+void	Client::SetChannelsJoined(std::string channelName)
+{
+	this->channelsJoined_.push_back(channelName);
 }

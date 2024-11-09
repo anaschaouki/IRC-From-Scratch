@@ -13,7 +13,8 @@ class Client
         std::string realName_;
         std::string recentCmd_;
         std::string serversHostname_;
-		std::vector<std::string> channelsInvitedTo_;
+		std::vector<std::string> 	channelsInvitedTo_;
+		std::vector<std::string>	channelsJoined_;
     public:
         Client();
         Client(int socket);
@@ -26,7 +27,8 @@ class Client
         std::string	getRealName();
         std::string	getrecentCmd();
         std::string GetHostname();
-		std::vector<std::string> const&getChannelsInvitedTo();
+		std::vector<std::string> const&getChannelsInvitedTo() const;
+		std::vector<std::string> const &	GetChannelsJoined() const;
         void        setFd(int fd);
         void		setUserAuth(int userauth); //should have references !!
         void		setPassValid(int passvalid);
@@ -36,4 +38,5 @@ class Client
         void    	setrecentCmd(std::string recentcmd);
 		void		setChannelsInvitedTo(std::string channelName);
 		void		eraseChannelInvitedTo(std::string channelName);
+		void		SetChannelsJoined(std::string channelName);
 };
