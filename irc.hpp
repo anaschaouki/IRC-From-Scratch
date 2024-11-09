@@ -117,7 +117,7 @@ int SendError(Client &client, std::string errorMessage);
 // server functions
 int launch_server(char **av);
 int AddClient(Server &server, std::deque<Client> &clients);
-int RemoveClient(Server &server_info, std::deque<Client> &client_cred, int index);
+int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index);
 
 int TryAuthCommands(std::deque<Client> &client_cred, int index, std::string cmd, Server &server_info);
 int TryCommands(std::vector<Channel> &channel_list, std::deque<Client> &clients, Client &client, std::string command);

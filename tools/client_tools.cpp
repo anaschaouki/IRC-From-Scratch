@@ -15,15 +15,15 @@ int AddClient(Server &server, std::deque<Client> &clients)
     return 0;
 }
 
-int RemoveClient(Server &server_info, std::deque<Client> &client_cred, int index)
+int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index)
 {
     
     std::deque<Client>::iterator iter_c;
 
    
-    iter_c = client_cred.begin() + index;
-   
-    client_cred.erase(iter_c);
-    server_info.removeFd(index);
+    iter_c = client.begin() + index;
+	(void)channels;   
+    client.erase(iter_c);
+    server.removeFd(index);
     return 0;
 }

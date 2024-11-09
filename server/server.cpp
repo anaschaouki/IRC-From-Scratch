@@ -2,7 +2,7 @@
 
 int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vector<Channel> &channels)
 {
-	int	status;
+	int		status;
 	char	buffer[1024];
 
 	status = 0;
@@ -15,7 +15,7 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 			{
 				std::cout << "Socket number " << server.getFdList()[i].fd << " disconnected." << std::endl;
 				close(server.getFdList()[i].fd);
-				RemoveClient(server, clients, i);
+				RemoveClient(server, clients, channels,  i);
 			}
 			else
 			{
@@ -44,10 +44,7 @@ int InitiateServerLoop(Server &server, std::deque<Client> &clients)
 		if (status == -1 || status == 0)
 			perror("poll");
 		else if (server.getFdList()[0].revents & POLLIN)
-		{
 			AddClient(server, clients);
-			puts("client added");
-		}
 		CheckClientsActivity(server, clients, channels);
 	}
 }
