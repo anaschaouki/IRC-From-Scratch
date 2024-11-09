@@ -274,13 +274,14 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 
 void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
 {
-	const char		*str = modesParams.front().c_str();
-	char			*end = NULL;
 	unsigned long 	i = 0;
+	const char		*str = NULL;
+	char			*end = NULL;
 
 
 	if (pm == '+')
 	{
+		str = modesParams.front().c_str();
 		i = strtoul(str, &end, 10);
 		channel.SetChannelUserLimit(i);
 		channel.SetChannelLimitMode(true);

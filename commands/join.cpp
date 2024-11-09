@@ -126,12 +126,10 @@ int	TryLaunchRequestedChannels
 			{
 				if (!UserAlreadyInChannel(client, channels[channelIndex]))
 				{
-					// channels[channelIndex].SetChannelMember(client); // Should use the Channel's member function for joining.
 					if (i < channelPasswords.size())
 						AddUserToChannel(client, channels[channelIndex], channelPasswords[i]);
 					else
 						AddUserToChannel(client, channels[channelIndex], "");
-					std::cout << client->getNickName() << " joined " << channels[channelIndex].GetChannelName() << "[ Channel ID: " << channels[channelIndex].GetChannelId() << " ]\n"; // Debug mode
 				}
 				else
 					std::cout << "User Already In Channel: Appropriate reply will be set later\n"; // Debug mode
@@ -149,7 +147,11 @@ int	TryLaunchRequestedChannels
 	return 0;
 }
 
-// This approach could be improved.
+bool	IsEmptyChannel(Channel const &channel)
+{
+	return channel.GetChannelPopulation() == 0 && std::cout << "Channel erased: " << channel.GetChannelName() << LF;
+}
+
 void	JoinNull(Client *client, std::vector<Channel> &channels)
 {
 	std::string	cmdLine;
@@ -160,6 +162,9 @@ void	JoinNull(Client *client, std::vector<Channel> &channels)
 		std::cout << "PART command invoked as follows: [ " << cmdLine << " ]\n"; // Debug mode
 		Part(client, channels, cmdLine);
 	}
+	channels.erase(std::remove_if(channels.begin(), channels.end(), IsEmptyChannel), channels.end()); // ART, do not touch!
+	std::cout << "User quit all channels, bye!\n"; // Debug mode
+	std::cout << "Channel vector size: " << channels.size() << LF;
 }
 
 // Will be called in the command dispatcher
@@ -172,7 +177,7 @@ int	Join(Client *client, std::vector<Channel>& channels, std::string &cmdLine)
 	if (channelNames.empty())
 		return 1;
 	if (channelNames[0] == "0")
-		JoinNull(client, channels); // Part all channels.
+		JoinNull(client, channels);
 	else
 		TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
 	return 0;

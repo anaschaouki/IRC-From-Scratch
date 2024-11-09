@@ -167,10 +167,14 @@ void	Channel::JoinChannel(Client *client)
 		if (this->channelPopulation_ < this->channelUserLimit_)
 			this->SetChannelMember(client);
 		else
+		{
 			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
+			return ;
+		}
 	}
 	else
 		this->SetChannelMember(client);
+	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 
 void	Channel::JoinChannel(Client *client, std::string const & providedKey)
@@ -185,10 +189,14 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 		if (this->channelPopulation_ < this->channelUserLimit_)
 			this->SetChannelMember(client);
 		else
+		{
 			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
+			return ;
+		}
 	}
 	else
 		this->SetChannelMember(client);
+	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 
 void	Channel::PartChannel(Client *client)

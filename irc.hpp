@@ -19,6 +19,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <climits>
+#include <algorithm>
 
 #include "./classes/clientClass/client.hpp"
 #include "./classes/channelClass/Channel.hpp"
