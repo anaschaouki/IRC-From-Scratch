@@ -35,14 +35,14 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		if (topic.empty()) // >topic #hh :< case
 		{
 			channel.SetChannelTopic("");
-			return(BroadcastReply(channel, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), ":")));
+			return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), channel.GetChannelName(), ":")));
 		}
 	}
 	if (!topic.empty())
 	{
 		channel.SetChannelTopic(topic);
 		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
-		return(BroadcastReply(channel, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), topic)));
+		return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), channel.GetChannelName(), topic)));
 	}
 	return 0;
 }

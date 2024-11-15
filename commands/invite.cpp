@@ -7,6 +7,11 @@ void	giveAccessToCient(std::deque<Client> &clients, Client &client, Channel &cha
 	if (clientIndex != -1)
 	{
 		SendReply(clients[clientIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel.GetChannelName()));
+		for (size_t i = 0; i < clients[clientIndex].getChannelsInvitedTo().size(); i++)
+		{
+			if (clients[clientIndex].getChannelsInvitedTo()[i] == channel.GetChannelName())
+				return;
+		}
 		clients[clientIndex].setChannelsInvitedTo(channel.GetChannelName());
 	}
 }
