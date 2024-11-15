@@ -27,7 +27,7 @@ class Client
         std::string	getRealName();
         std::string	getrecentCmd();
         std::string GetHostname();
-		std::vector<std::string> const&getChannelsInvitedTo() const;
+		std::vector<std::string> const &	getChannelsInvitedTo() const;
 		std::vector<std::string> const &	GetChannelsJoined() const;
         void        setFd(int fd);
         void		setUserAuth(int userauth); //should have references !!

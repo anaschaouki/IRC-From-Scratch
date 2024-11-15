@@ -5,13 +5,13 @@ void	kickUser(Channel &channel, std::map<std::string, int> &vars)
 	 if (vars["targetFlag"] == MEMBER)
 	 {
 		channel.GetChannelMembers()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
-		channel.GetChannelMembers()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
+		// channel.GetChannelMembers()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
 		channel.UnsetChannelMember(vars["targetIndex"]);
 	 }
 	 else if (vars["targetFlag"] == MOD)
 	 {
 		channel.GetChannelModerators()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
-		channel.GetChannelModerators()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
+		// channel.GetChannelModerators()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
 		channel.UnsetChannelModerator(vars["targetIndex"]);
 	 }
 }

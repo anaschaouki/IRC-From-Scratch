@@ -103,9 +103,35 @@ int	UserAlreadyInChannel(Client *client, Channel &channel)
 	return 0;
 }
 
+bool	IsClientInvited(std::vector<std::string> channelsInvitedTo, std::string const &channelName)
+{
+	std::vector<std::string>::const_iterator	it;
+
+	for (size_t i = 0; i < channelsInvitedTo.size(); i++)
+	{
+		channelsInvitedTo[i] = CapitalizeString(channelsInvitedTo[i]);
+	}
+	
+	it = std::find(channelsInvitedTo.begin(), channelsInvitedTo.end(), CapitalizeString(channelName));
+
+	if (it != channelsInvitedTo.end())
+		return true;
+	return false;
+}
+
 void	AddUserToChannel(Client *client, Channel &channel, std::string givenPassword)
 {
-	if (channel.GetChannelActiveModes()[KEY])
+	if (channel.GetChannelActiveModes()[INVITE])
+	{
+		if (IsClientInvited(client->getChannelsInvitedTo(), channel.GetChannelName()))
+		{
+			if (channel.GetChannelActiveModes()[KEY])
+				channel.JoinChannel(client, givenPassword);
+			else
+				channel.JoinChannel(client);
+		}
+	}
+	else if (channel.GetChannelActiveModes()[KEY])
 		channel.JoinChannel(client, givenPassword);
 	else
 		channel.JoinChannel(client);

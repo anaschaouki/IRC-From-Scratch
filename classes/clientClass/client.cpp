@@ -101,7 +101,7 @@ void	Client::eraseChannelInvitedTo(std::string channelName)
 {
 	for (size_t index = 0;index < channelsInvitedTo_.size(); index++)
 	{
-		if (channelsInvitedTo_[index] == channelName)
+		if (CapitalizeString(channelsInvitedTo_[index]) == CapitalizeString(channelName))
 		{
 			channelsInvitedTo_.erase(channelsInvitedTo_.begin() + index);
 			break;
@@ -114,15 +114,33 @@ std::vector<std::string> const & Client::GetChannelsJoined() const
 	return this->channelsJoined_;
 }
 
+bool	ChannelAlreadyJoined(std::vector<std::string> channelsJoined, std::string const &channelName)
+{
+	std::vector<std::string>::const_iterator	it;
+
+	for (size_t i = 0; i < channelsJoined.size(); i++)
+	{
+		channelsJoined[i] = CapitalizeString(channelsJoined[i]);
+	}
+
+	it = std::find(channelsJoined.begin(), channelsJoined.end(), CapitalizeString(channelName));
+
+	if (it != channelsJoined.end())
+		return true;
+	return false;
+}
+
 void	Client::SetChannelsJoined(std::string channelName)
 {
-	this->channelsJoined_.push_back(channelName);
+	if (!ChannelAlreadyJoined(this->channelsJoined_, channelName))
+		this->channelsJoined_.push_back(channelName);
 }
-void		Client::EraseChannelJoined(std::string channelName)
+
+void	Client::EraseChannelJoined(std::string channelName)
 {
-	for (size_t index = 0;index < channelsJoined_.size(); index++)
+	for (size_t index = 0; index < channelsJoined_.size(); index++)
 	{
-		if (channelsJoined_[index] == channelName)
+		if (CapitalizeString(channelsJoined_[index]) == CapitalizeString(channelName))
 		{
 			channelsJoined_.erase(channelsJoined_.begin() + index);
 			break;

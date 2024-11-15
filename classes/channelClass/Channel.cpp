@@ -76,6 +76,8 @@ void	Channel::SetChannelMember(Client *member)
 {
 	if (member)
 	{
+		member->SetChannelsJoined(this->channelName_);
+		member->eraseChannelInvitedTo(this->channelName_);
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
 		this->channelPopulation_ += 1;
 		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
@@ -87,6 +89,8 @@ void	Channel::UnsetChannelMember(size_t index)
 {
 	if (index < channelMembers_.size())
 	{
+		channelMembers_[index]->EraseChannelJoined(this->channelName_);
+		channelMembers_[index]->eraseChannelInvitedTo(this->channelName_); // Duplicate, flagged for review
 		this->channelMembers_.erase(channelMembers_.begin() + index);
 		this->channelPopulation_ -= 1;
 		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
@@ -97,6 +101,7 @@ void	Channel::SetChannelModerator(Client *moderator)
 {
 	if (moderator)
 	{
+		moderator->SetChannelsJoined(this->channelName_);
 		this->channelModerators_.push_back(moderator);
 		this->channelPopulation_ += 1;
 		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
@@ -108,6 +113,7 @@ void	Channel::UnsetChannelModerator(size_t index)
 {
 	if (index < channelModerators_.size())
 	{
+		channelModerators_[index]->EraseChannelJoined(this->channelName_);
 		this->channelModerators_.erase(channelModerators_.begin() + index);
 		this->channelPopulation_ -= 1;
 		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
