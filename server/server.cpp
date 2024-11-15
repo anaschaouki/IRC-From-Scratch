@@ -34,8 +34,8 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 
 int InitiateServerLoop(Server &server, std::deque<Client> &clients)
 {
-	int status;
 	std::vector<Channel> channels;
+	int status;
 
 	status = 0;
 	while (true)
@@ -52,22 +52,19 @@ int InitiateServerLoop(Server &server, std::deque<Client> &clients)
 int launch_server(char **av)
 {
 	Server server(av[2], av[1]);
-	Client	listenSock(server.getListenSocket());
 	std::deque<Client> clients;
-	int status = 0;
 
 	if (bind(server.getListenSocket(), (sockaddr *)server.getServerIp(), sizeof(*server.getServerIp())) == -1)
 	{
 		std::cerr << "Socket Binding Failed !" << std::endl;
-		exit(-1);
+		exit(2);
 	}
-	status = listen(server.getListenSocket(), 128);
-	if (status != 0)
+	if (listen(server.getListenSocket(), 128) != 0)
 	{
 		std::cerr << "listen Failed !" << std::endl;
-		exit(-1);
+		exit(2);
 	}
-	clients.push_back(listenSock);
-	status = InitiateServerLoop(server, clients);
-	return (status);
+	clients.push_back(server.getListenSocket());
+	InitiateServerLoop(server, clients);
+	return (0);
 }

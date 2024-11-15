@@ -5,9 +5,9 @@
 int AddClient(Server &server, std::deque<Client> &clients)
 {
     struct pollfd newClient;
-    struct sockaddr_in *addr_info;
-    socklen_t addr_size = sizeof addr_info;
-    newClient.fd = accept(server.getListenSocket(), (struct sockaddr *)&addr_info, &addr_size);
+    struct sockaddr_in *addrInfo;
+    socklen_t addr_size = sizeof addrInfo;
+    newClient.fd = accept(server.getListenSocket(), (struct sockaddr *)&addrInfo, &addr_size);
     newClient.events = POLLIN;
     server.setFdList(newClient);
 	Client client(newClient.fd);
