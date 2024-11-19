@@ -1,12 +1,12 @@
 
 #include "../irc.hpp"
 
-int sendAutheticationSuccess(Client &client_cred)
+int sendAutheticationSuccess(Client &client)
 {
-	SendError(client_cred, RPL_WELCOME(client_cred.getNickName(), client_cred.GetHostname()));
-	SendError(client_cred, RPL_YOURHOST(client_cred.getNickName(), client_cred.GetHostname()));
-	SendError(client_cred, RPL_CREATED(client_cred.getNickName(), client_cred.GetHostname()));
-	SendError(client_cred, RPL_MYINFO(client_cred.getNickName(), client_cred.GetHostname()));
+	SendError(client, RPL_WELCOME(client.getNickName(), client.GetHostname()));
+	SendError(client, RPL_YOURHOST(client.getNickName(), client.GetHostname()));
+	SendError(client, RPL_CREATED(client.getNickName(), client.GetHostname()));
+	SendError(client, RPL_MYINFO(client.getNickName(), client.GetHostname()));
 	// might need to add RPL_ISUPPORT (005)
 	return 0;
 }
@@ -22,39 +22,32 @@ int checkIfAuthComplete(Client &client)
 	return 0;
 }
 
-int TryAuthCommands(std::deque<Client> &client_cred, int index, std::string cmd, Server &server_info)
+int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, int index, std::string cmd, Server &server)
 {
-	char 		c;
-	std::string cmd_res;
+	std::string command;
 	RemoveUnwantedChars(cmd);
 	std::stringstream	buffer(cmd);
-	size_t				i = 0;
 	int					status = -1;
 
-	while (getline(buffer, cmd_res, ' ')) // handles this case "  pass"
+	while (getline(buffer, command, ' ')) // handles this case "  pass"
 	{
-		if (!cmd_res.empty())
+		if (!command.empty())
 			break;
 	}
-	if (cmd_res.empty())
+	if (command.empty())
 		return -1;
-	while (i < cmd_res.size())
-	{
-		c = toupper(cmd_res[i]);
-		cmd_res[i] = c;
-		i++;
-	}
-	if (cmd_res != "PASS" && client_cred[index].getPassValid() == 0)
-		return (SendError(client_cred[index], ERR_NOTREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
-	if (cmd_res == "NICK") // ongoing
-		nick(client_cred, cmd, index);
-	else if (cmd_res == "USER") // still needs testing
-		user(client_cred[index], cmd);
-	else if (cmd_res == "PASS") // no bugs so far
-		pass(client_cred, cmd, index, server_info);
+	StrToUpper(command);
+	if (command != "PASS" && client[index].getPassValid() == 0)
+		return (SendError(client[index], ERR_NOTREGISTERED(client[index].getNickName(), client[index].GetHostname())));
+	if (command == "NICK") // ongoing
+		nick(client, channels, cmd, index);
+	else if (command == "USER") // still needs testing
+		user(client[index], cmd);
+	else if (command == "PASS") // no bugs so far
+		pass(client, cmd, index, server);
 	else
 		status = 0;
-	if (client_cred[index].getUserAuth() == 0)
-		checkIfAuthComplete(client_cred[index]);
+	if (client[index].getUserAuth() == 0)
+		checkIfAuthComplete(client[index]);
 	return status;
 }

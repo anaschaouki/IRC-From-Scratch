@@ -88,7 +88,7 @@ int ParseCommand(Client &client, std::string &command, std::string &username, st
 	client.setUserName(username);
 	client.setRealName(realname);
 	if (username.empty() || realname.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "USER")));
 	return 0;
 }
 // >user a a a    < bug

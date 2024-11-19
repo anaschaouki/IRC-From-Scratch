@@ -1,12 +1,6 @@
 
 #include "../irc.hpp"
 
-int	StrToUpper(std::string &str)
-{
-	for (size_t i = 0; i < str.size(); i++)
-		str[i] = toupper(str[i]);
-	return 0;
-}
 
 int	RemoveUnwantedChars(std::string &cmd)
 {

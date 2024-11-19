@@ -42,7 +42,7 @@ int pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server 
 	if (client_cred[index].getUserAuth() == 1)
 		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else if (password.empty())
-		return (SendError(client_cred[index], ERR_NEEDMOREPARAMS(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+		return (SendError(client_cred[index], ERR_NEEDMOREPARAMS(client_cred[index].getNickName(), client_cred[index].GetHostname(), "PASS")));
 	else if (password == server_info.getServerPass())
 		client_cred[index].setPassValid(1);
 	else if (password != server_info.getServerPass())

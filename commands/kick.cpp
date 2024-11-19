@@ -150,7 +150,7 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client)
 	if (!users.empty())
 		ParseUsers(users, usersVec);
 	if (channel.empty() || usersVec.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "KICK")));
 	for (size_t i = 0; i < channels.size();i++)
 		std::cout << channels[i].GetChannelName() << std::endl;
 	for (size_t i = 0; i < usersVec.size();i++)
