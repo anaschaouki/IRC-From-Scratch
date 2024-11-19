@@ -23,7 +23,7 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 			if (userIn != TRUE)
 				SendError(client, ERR_CANNOTSENDTOCHAN(client.GetHostname(), client.getNickName(), target));
 			else
-				BroadcastReply(channels[i], RPL_SENDMSG(client.GetHostname(), client.getNickName(), channels[i].GetChannelName(), message));
+				BroadcastReply(channels[i], RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), channels[i].GetChannelName(), message));
 			return TRUE;
 		}
 	}
@@ -35,9 +35,9 @@ int CheckIfTargetExist(std::deque<Client> &clients, Client &client, std::string 
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].getNickName() == target)
+		if (clients[i].getNickName() == target && clients[i].getUserAuth() == 1)
 		{
-			SendReply(clients[i], RPL_SENDMSG(client.GetHostname(), client.getNickName(), clients[i].getNickName(), message));
+			SendReply(clients[i], RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), target, message));
 			return TRUE;
 		}
 	}
@@ -107,7 +107,10 @@ void GetData(std::string &command, std::vector<std::string> &targets, std::strin
 	while (getline(buffer, placeholder, ' '))
 	{
 		if (!placeholder.empty() && placeholder[0] == ':')
+		{
+			targets.push_back(placeholder);
 			return;
+		}
 		if (!placeholder.empty())
 		{
 			GetTargets(placeholder, targets);

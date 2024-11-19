@@ -7,6 +7,7 @@ Client::Client()
     nickName_ = "*";
     passValid_ = 0;
     userAuth_ = 0;
+	ipAddr_ = NULL;
 }
 
 Client::Client(int socket)
@@ -18,6 +19,7 @@ Client::Client(int socket)
     userAuth_ = 0;
     gethostname(buffer, sizeof(buffer));
     serversHostname_ = buffer;
+	ipAddr_ = NULL;
 }
 
 Client::~Client()
@@ -92,6 +94,15 @@ void	Client::setChannelsInvitedTo(std::string channelName)
 	channelsInvitedTo_.push_back(channelName);
 }
 
+void		Client::SetIpAddr(sockaddr_in *addrInfo)
+{
+	ipAddr_ = inet_ntoa(addrInfo->sin_addr);
+}
+
+std::string		Client::GetIpAddr()
+{
+	return ipAddr_;
+}
 std::vector<std::string> const& Client::getChannelsInvitedTo() const
 {
 	return channelsInvitedTo_;

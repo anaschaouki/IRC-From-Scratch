@@ -27,7 +27,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 	int	channelIndex;
 
 	if (nickName.empty() || channel.empty())
-		return(SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+		return(SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "INVITE")));
 	if (CheckIfClientExist(clients, nickName) == FALSE)
 		return (SendError(client, ERR_NOSUCHNICK(client.GetHostname(), client.getNickName(), nickName)));
 	for (size_t i = 0; i < channels.size();i++)
@@ -101,7 +101,6 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 	return 0;
 }
 
-// if a user is a mod will he be both in clients list and mods list ? 
 int    Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
 {
     std::string nickName;

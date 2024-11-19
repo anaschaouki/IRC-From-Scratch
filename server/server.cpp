@@ -22,7 +22,7 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 				buffer[status] = 0;
 				if (buffer[0] == '\n')
 					continue;
-				if (TryAuthCommands(clients, i, buffer, server) == -1)
+				if (TryAuthCommands(clients, channels, i, buffer, server) == -1)
 					continue;
 				else if (TryCommands(channels, clients, clients[i], buffer) == -1)
 					continue;

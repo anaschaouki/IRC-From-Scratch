@@ -6,7 +6,7 @@
 /*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/27 02:21:18 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/07 19:42:25 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/17 21:05:50 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ int	CheckForDups(std::deque<Client> clients, int index, std::string nickname)
 	{
 		if (clients[i].getNickName() == nickname)
 		{
+			if (&clients[i] == &clients[index])
+				return 1;
 			SendError(clients[index], ERR_NICKNAMEINUSE(clients[index].getNickName(), clients[index].GetHostname()));
 			return 1;
 		}
@@ -25,45 +27,63 @@ int	CheckForDups(std::deque<Client> clients, int index, std::string nickname)
 	return 0;
 }
 
-int check_ifalphanum(char c)
+int checkParsedCharacter(char c)
 {
-	if (isdigit(c) || isalpha(c) || c == '\n' || c == '\r' || c == '_')
+	if (isdigit(c) || isalpha(c) || c == '[' || c == ']' || c == '_'
+		|| c == '|' || c == '{' || c == '}' || c == '\\' || c == '^' || c == '-')
 		return 0;
 	return -1;
 }
 
-// duplicated nicks check for them (fixed)
-int nick(std::deque<Client> &client_cred, std::string nickname, size_t index)
+int	checkFirstCharacter(char c)
 {
-	std::stringstream buffer(nickname);
-	std::string str;
-	std::vector<std::string> result;
-	size_t i;
+	if (isalpha(c) || c == '[' || c == ']' || c == '_'
+		|| c == '|' || c == '{' || c == '}' || c == '\\' || c == '^')
+		return 0;
+	return -1;
 
-	i = 0;
-	std::cout << "og =" << nickname << std::endl;
-	while (std::getline(buffer, str, ' '))
+}
+
+// duplicated nicks check for them (fixed)
+int nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string command, size_t index)
+{
+	std::stringstream buffer(command);
+	std::string placeholder;
+
+	getline(buffer, placeholder, ' ');
+	placeholder.clear();
+	while (std::getline(buffer, placeholder, ' '))
 	{
-		if (str[0] != '\0' && str[0] != ' ' && str[0] != '\n')
-			result.push_back(str);
+		if (!placeholder.empty() && placeholder[0] == ':')
+		{
+			GetInputAfterColon(buffer, placeholder);
+			break;
+		}
+		if (!placeholder.empty())
+			break;
 	}
-	if (result.size() == 1 || (result.size() == 2 && result[1][0] == ':'))
-		return (SendError(client_cred[index], ERR_NONICKNAMEGIVEN(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+	if (placeholder.empty())
+		return (SendError(client[index], ERR_NONICKNAMEGIVEN(client[index].getNickName(), client[index].GetHostname())));
 	else
 	{
-		if (!result[1].empty() && result[1][result[1].length() - 1] == '\n')
-			result[1].erase(result[1].length() - 1, result[1].length());
-		while (i < result[1].size())
+		std::cout << "nick>" << placeholder << "<" << std::endl;
+		if (checkFirstCharacter(placeholder[0]) != 0)
+			return (SendError(client[index], ERR_ERRONEUSNICKNAME(placeholder, client[index].GetHostname())));
+		for (size_t i = 1; i < placeholder.size(); i++)
 		{
-			if (check_ifalphanum(result[1][i]) == -1)
-				return (SendError(client_cred[index],  ERR_ERRONEUSNICKNAME(client_cred[index].getNickName(), client_cred[index].GetHostname())));
-			i++;
+			if (checkParsedCharacter(placeholder[i]) == -1)
+				return (SendError(client[index],  ERR_ERRONEUSNICKNAME(placeholder, client[index].GetHostname())));
 		}
 	}
-	if (CheckForDups(client_cred, index, result[1]) == 0)
+	if (CheckForDups(client, index, placeholder) == 0)
 	{
-		client_cred[index].setNickName(result[1]);
-		std::cout << "Your are known now as " << result[1] << std::endl;
+		if (client[index].getNickName() != "*" && client[index].getUserAuth() == 1)
+		{
+			SendReply(client[index], RPL_NICK(client[index].getNickName(), client[index].getUserName(), client[index].GetIpAddr(), placeholder));
+			BroadcastReplyForAll(client[index], channels, RPL_NICK(client[index].getNickName(), client[index].getUserName(), client[index].GetIpAddr(), placeholder));
+		}
+		client[index].setNickName(placeholder);
+		std::cout << "Your are known now as>" << placeholder << "<" << std::endl;
 	}
 	return 0;
 }

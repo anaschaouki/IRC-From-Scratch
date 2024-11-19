@@ -20,10 +20,10 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 	if (topic.empty())
 	{
 		if (channel.GetChannelTopic().empty())
-			return (SendError(client, ERR_NOTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName())));
+			return (SendError(client, RPL_NOTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName())));
 		else
 		{
-			return (SendReply(client, RPL_VIEWTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic())));
+			return (SendReply(client, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic())));
 			//send the RPL_TOPICWHOTIME (333) here 
 		}
 	}
@@ -35,14 +35,14 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		if (topic.empty()) // >topic #hh :< case
 		{
 			channel.SetChannelTopic("");
-			return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), channel.GetChannelName(), ":")));
+			return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), ":")));
 		}
 	}
 	if (!topic.empty())
 	{
 		channel.SetChannelTopic(topic);
 		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
-		return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), channel.GetChannelName(), topic)));
+		return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), topic)));
 	}
 	return 0;
 }
@@ -79,7 +79,7 @@ int CheckForChannelErrors(Client &client, std::string &channel, std::vector<Chan
 	int client_in_ch = FALSE;
 
 	if (channel.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname())));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "TOPIC")));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (channel == channels[i].GetChannelName())

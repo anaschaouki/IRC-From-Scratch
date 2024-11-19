@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/07 20:36:57 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/17 21:19:21 by anchaouk         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,19 @@ int	BroadcastReply(Channel &channel, std::string reply)
 	return 0;
 }
 
+int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
+{
+	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
+	{
+		for (size_t j = 0; j < channels.size(); j++)
+		{
+			if (client.GetChannelsJoined()[i] == channels[j].GetChannelName())
+					BroadcastReply(channels[j], reply);
+		}
+	}	
+	return 0;
+}
+
 int	SearchForClient(Channel &channel, std::string  target, size_t &index, int flag)
 {
 	if (flag == MEMBER)
@@ -134,4 +147,11 @@ int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
 			return i;
 	}
 	return -1;
+}
+
+int	StrToUpper(std::string &str)
+{
+	for (size_t i = 0; i < str.size(); i++)
+		str[i] = toupper(str[i]);
+	return 0;
 }

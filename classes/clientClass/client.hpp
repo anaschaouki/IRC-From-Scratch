@@ -8,6 +8,7 @@ class Client
         int fd_; //  should be named fd_ and the second one named userAuth_
         int userAuth_;
         int passValid_;
+		char *ipAddr_;
         std::string nickName_;
         std::string userName_;
         std::string realName_;
@@ -27,7 +28,8 @@ class Client
         std::string	getRealName();
         std::string	getrecentCmd();
         std::string GetHostname();
-		std::vector<std::string> const &	getChannelsInvitedTo() const;
+		std::string	GetIpAddr();
+		std::vector<std::string> const&getChannelsInvitedTo() const;
 		std::vector<std::string> const &	GetChannelsJoined() const;
         void        setFd(int fd);
         void		setUserAuth(int userauth); //should have references !!
@@ -39,5 +41,6 @@ class Client
 		void		setChannelsInvitedTo(std::string channelName);
 		void		eraseChannelInvitedTo(std::string channelName);
 		void		SetChannelsJoined(std::string channelName);
+		void		SetIpAddr(sockaddr_in *addrInfo);
 		void		EraseChannelJoined(std::string channelName);
 };
