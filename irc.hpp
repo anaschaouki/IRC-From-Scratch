@@ -25,6 +25,7 @@
 #include "./classes/clientClass/client.hpp"
 #include "./classes/channelClass/Channel.hpp"
 #include "./classes/serverClass/server.hpp"
+#include "./numericReplies.hpp"
 
 #define TRUE 1
 #define FALSE 0
@@ -72,9 +73,6 @@
 #define ERR_USERNOTINCHANNEL(hostname, channel) ":" + hostname + " 441 " + channel + " " + ":they aren't on that channel\r\n"
 #define ERR_CHANOPRIVSNEEDED(hostname, channel) ":" + hostname + " 482 " + channel + " " + ":You're not a channel operator\r\n"
 
-#define RPL_CREATIONTIME(hostname, channelName, nick, time) ":" + hostname + " 329 " + nick + " " + channelName + " " + time + "\r\n"
-#define RPL_CHANNELMODES(hostname, channelName, nick, channelmode) ":" + hostname + " 324 " + nick + " " + channelName + " " + channelmode + "\r\n"
-
 #define RPL_INVITING(hostname, inviting, invited, channel) ":" + hostname + " 341 " + inviting + " " + invited + " " + channel + " :Inviting " + invited + " to " + channel + "\r\n"
 #define RPL_INVITE(nick, username, clienthostname, invited, channel) ":" + nick + "!" + username + "@" + clienthostname + " INVITE " + invited + " :" + channel + "\r\n"
 #define ERR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
@@ -86,20 +84,29 @@
 
 #define RPL_VIEWTIME(hostname, nick, channel, time) ":" + hostname + " 333 " + nick + " " + channel + " " + nick + " " + time + "\r\n"
 #define ERR_NOTEXTTOSEND(hostname, nickname) ":" + hostname + " 412 " + nickname + " :No text to send" + "\r\n" 
-// #define RPL_BOT(hostname, nick, message) ":" + hostname + " 001 " + nick + " Dad joke: " + message + "\r\n"
-// #define ERR_BOT(hostname, nick) ":" + hostname + " 450 " + nick + "enter [BOT generate] to generate a joke" + "\r\n"
 #define RPL_UMODEIS(hostname, channelname) ":" + hostname + " MODE " + channelname + " +nt\r\n"
 
 #define ERR_UNKNOWNMODE(nick, hostname, channel, character) ":" + hostname + " 472 " + nick + " " + channel + " " + character + " :is unknown mode char to me\r\n"
 #define RPL_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + ":You are now an IRC operator\r\n"
-// #define RPL_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
 #define RPL_KICK(hostname, sender, toBeKicked, message) ":" + sender + "!~@" + hostname + " KICK " + toBeKicked + " :" + message + "\r\n"
 #define RPL_QUIT(hostname, client) ":" + client + "!~@" + hostname + " QUIT " + ": Gone to have lunch" + "\r\n"
-// #define PRIVMSG_FORMAT(senderNick, senderUsername, senderHostname, receiver, message) ":" + senderNick + "!~" + senderUsername + "@" + senderHostname + " PRIVMSG " + receiver + " :" + message + "\r\n"
 #define RPL_SENDMSG(hostname, sender, receiver, message) ":" + sender + "!~@" + hostname + " PRIVMSG " + receiver + " " + ":" + message + "\r\n"   // instead of PRIVMSG_FORMAT
 #define ERR_UNKNOWNCOMMAND(nick, hostname, command) ":" + hostname + " 421 " + nick + " " + command + " :Unknown command\r\n"
 #define ERR_NORECIPIENT(hostname, nickname,  command) ":" + hostname + " 411 " + nickname + ":No recipient given " + "(" + command + ")\r\n"
 #define ERR_CANNOTSENDTOCHAN(hostname, nickname, channel) ":" + hostname + " 404 " + nickname + " " + channel + " :Cannot send to channel\r\n" // may need revising 
+
+
+#define ERR_TOOMANYCHANNELS(hostname, nickname, channel) COL + hostname + " 405 " + nickname + SPACE + channel + SPACE + COL + "You have joined too many channels" + CRLF
+#define ERR_BADCHANNELKEY(hostname, nickname, channel) COL + hostname + " 475 " + nickname + SPACE + channel + SPACE + COL + "Cannot join channel (+k)" + CRLF
+#define ERR_CHANNELISFULL(hostname, nickname, channel) COL + hostname + " 471 " + nickname + SPACE + channel + SPACE + COL + "Cannot join channel (+l)" + CRLF
+#define ERR_INVITEONLYCHAN(hostname, nickname, channel) COL + hostname + " 473 " + nickname + SPACE + channel + SPACE + COL + "Cannot join channel (+i)" + CRLF
+#define ERR_BADCHANMASK(hostname, channel) COL + hostname + " 476 " + channel + SPACE + COL + "Bad Channel Mask" + CRLF
+#define ERR_UMODEUNKNOWNFLAG(hostname, nickname) COL + hostname + " 501 " + nickname + SPACE + COL + "Unknown MODE flag" + CRLF
+#define ERR_USERSDONTMATCH(hostname, nickname) COL + hostname + " 502 " + nickname + SPACE + COL + "Cant change mode for other users" + CRLF
+#define RPL_UMODEIS(hostname, nickname, modes) COL + hostname + " 221 " + nickname + SPACE + modes + CRLF
+#define RPL_CHANNELMODEIS(hostname, nickname, channel, modestring, modeparams) COL + hostname + " 324 " + nickname + SPACE + channel + SPACE + modestring + SPACE + modeparams + CRLF
+#define RPL_CREATIONTIME(hostname, nickname, channel, creationtime) COL + hostname + " 329 " + nickname + SPACE + channel + SPACE + creationtime + CRLF
+
 
 class Server;
 class Client;

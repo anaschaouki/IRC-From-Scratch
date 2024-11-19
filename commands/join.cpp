@@ -116,6 +116,7 @@ bool	IsClientInvited(std::vector<std::string> channelsInvitedTo, std::string con
 
 	if (it != channelsInvitedTo.end())
 		return true;
+	std::cout << "You are not invited, get the hell out of here!\n"; // Debug mode
 	return false;
 }
 
