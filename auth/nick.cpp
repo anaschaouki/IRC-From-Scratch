@@ -44,13 +44,16 @@ int	checkFirstCharacter(char c)
 
 }
 
-// duplicated nicks check for them (fixed)
-int nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string command, size_t index)
+
+int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t index, std::string &nickName)
 {
-	std::stringstream buffer(command);
 	std::string placeholder;
 
-	getline(buffer, placeholder, ' ');
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty())
+			break;
+	}
 	placeholder.clear();
 	while (std::getline(buffer, placeholder, ' '))
 	{
@@ -63,27 +66,37 @@ int nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string
 			break;
 	}
 	if (placeholder.empty())
-		return (SendError(client[index], ERR_NONICKNAMEGIVEN(client[index].getNickName(), client[index].GetHostname())));
-	else
+		return (SendError(clients[index], ERR_NONICKNAMEGIVEN(clients[index].getNickName(), clients[index].GetHostname())));
+	if (checkFirstCharacter(placeholder[0]) != 0)
+		return (SendError(clients[index], ERR_ERRONEUSNICKNAME(placeholder, clients[index].GetHostname())));
+	for (size_t i = 1; i < placeholder.size(); i++)
 	{
-		std::cout << "nick>" << placeholder << "<" << std::endl;
-		if (checkFirstCharacter(placeholder[0]) != 0)
-			return (SendError(client[index], ERR_ERRONEUSNICKNAME(placeholder, client[index].GetHostname())));
-		for (size_t i = 1; i < placeholder.size(); i++)
-		{
-			if (checkParsedCharacter(placeholder[i]) == -1)
-				return (SendError(client[index],  ERR_ERRONEUSNICKNAME(placeholder, client[index].GetHostname())));
-		}
+		if (checkParsedCharacter(placeholder[i]) == -1)
+			return (SendError(clients[index],  ERR_ERRONEUSNICKNAME(placeholder, clients[index].GetHostname())));
 	}
-	if (CheckForDups(client, index, placeholder) == 0)
+	std::cout << "nick>" << placeholder << "<" << std::endl;
+	nickName = placeholder;
+	return 0;
+}
+
+// duplicated nicks check for them (fixed)
+int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::string command, size_t index)
+{
+	std::stringstream buffer(command);
+	std::string nickName;
+
+	if (ParseCommand(buffer, clients, index, nickName) == 0)
 	{
-		if (client[index].getNickName() != "*" && client[index].getUserAuth() == 1)
+		if (CheckForDups(clients, index, nickName) == 0)
 		{
-			SendReply(client[index], RPL_NICK(client[index].getNickName(), client[index].getUserName(), client[index].GetIpAddr(), placeholder));
-			BroadcastReplyForAll(client[index], channels, RPL_NICK(client[index].getNickName(), client[index].getUserName(), client[index].GetIpAddr(), placeholder));
+			if (clients[index].getNickName() != "*" && clients[index].getUserAuth() == 1)
+			{
+				SendReply(clients[index], RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+				BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+			}
+			clients[index].setNickName(nickName);
+			std::cout << "Your are known now as>" << nickName << "<" << std::endl;
 		}
-		client[index].setNickName(placeholder);
-		std::cout << "Your are known now as>" << placeholder << "<" << std::endl;
 	}
 	return 0;
 }

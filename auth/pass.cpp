@@ -19,7 +19,7 @@
 // >pass        < w
 // >     pass<  w
 //ila sift pong walo
-int pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
+int Pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
 {
 	std::string password;
 	std::string command;
@@ -27,18 +27,18 @@ int pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server 
 
 	while (getline(buffer, command, ' '))
 	{
-		if (!command.empty() && (command[0] != '\0' && command[0] != ' ' && command[0] != '\n'))
+		if (!command.empty())
 			break;
 	}
 	while (getline(buffer, password, ' '))
 	{
-		if (!password.empty() && (password[0] != '\0' && password[0] != ' ' && password[0] != '\n'))
+		if (!password.empty())
+		{
+			if (password[0] == ':')
+				GetInputAfterColon(buffer, password);
 			break;
+		}
 	}
-	if (!password.empty() && password[password.length() - 1] == '\n')
-		password.erase(password.length() - 1, password.length());
-	if (!password.empty() && password[password.length() - 1] == '\r')
-		password.erase(password.length() - 1, password.length());
 	if (client_cred[index].getUserAuth() == 1)
 		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
 	else if (password.empty())

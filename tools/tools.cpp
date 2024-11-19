@@ -148,10 +148,3 @@ int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
 	}
 	return -1;
 }
-
-int	StrToUpper(std::string &str)
-{
-	for (size_t i = 0; i < str.size(); i++)
-		str[i] = toupper(str[i]);
-	return 0;
-}

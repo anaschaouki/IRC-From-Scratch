@@ -78,7 +78,8 @@
 #define ERR_NEEDMOREPARAMS(nick, hostname, command) ":" + hostname + " 461 " + nick + " " + command + " :Not enough parameters\r\n"
 #define ERR_ALREADYREGISTERED(nick, hostname) ":" + hostname + " 462 " + nick + " :Unauthorized command (already registered)\r\n"
 #define ERR_NOTREGISTERED(nick, hostname) ":" + hostname + " 451 " + nick + " :You have not registered\r\n"
-
+#define ERR_USERINVALID(hostName, nickName) ":" + hostName + " NOTICE " + nickName + " : Your username is invalid. Please make sure that your username contains only alphanumeric characters." + "\r\n"
+#define ERR_REALNAMEINVALID(hostName, nickName) ":" + hostName + " NOTICE " + nickName + " : Your realname is invalid. Please make sure that your realname contains only alphanumeric characters." + "\r\n"
 
 #define ERR_TOOMANYCHANNELS(hostname, nickname, channel) COL + hostname + " 405 " + nickname + SPACE + channel + SPACE + COL + "You have joined too many channels" + CRLF
 #define ERR_BADCHANNELKEY(hostname, nickname, channel) COL + hostname + " 475 " + nickname + SPACE + channel + SPACE + COL + "Cannot join channel (+k)" + CRLF

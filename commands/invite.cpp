@@ -86,6 +86,8 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 	{
 		if (!temp.empty())
 		{
+			if (temp[0] == ':')
+				GetInputAfterColon(buffer, temp);
 			nickName = temp;
 			break;
 		}
@@ -94,6 +96,8 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 	{
 		if (!temp.empty())
 		{
+			if (temp[0] == ':')
+				GetInputAfterColon(buffer, temp);
 			channel = temp;
 			break;
 		}
@@ -107,7 +111,6 @@ int    Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> 
     std::string channel;
 	int			channelIndex;
 
-	RemoveUnwantedChars(cmd);
     GetData(cmd, nickName, channel);
 	channelIndex = ErrorHandler(nickName, channel, client, clients, channels);
 	if (channelIndex == -1)

@@ -29,7 +29,7 @@ int TryCommands(std::vector<Channel> &channels, std::deque<Client> &clients, Cli
 	if (cmd.empty())
 		return 0;
 	RemoveUnwantedChars(cmd);
-	StrToUpper(cmd);
+	cmd = CapitalizeString(cmd);
 	// std::cout << ">" << cmd << "<" << std::endl;
 	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("JOIN" == cmd)

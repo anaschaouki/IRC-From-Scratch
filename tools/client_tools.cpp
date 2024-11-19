@@ -16,7 +16,6 @@ int AddClient(Server &server, std::deque<Client> &clients)
 	client.SetIpAddr(addrInfo);
     clients.push_back(client);
 	delete addrInfo;
-	std::cout << "new client ip addr >" << client.GetIpAddr() << "<" << std::endl;
     return 0;
 }
 

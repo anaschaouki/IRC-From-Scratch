@@ -12,103 +12,99 @@
 
 #include "../irc.hpp"
 
-int getParsedRealname(std::stringstream &buffer, std::string &realname)
+int CheckIfUserParsed(std::string name)
 {
-	std::string placeholder;
-
-	if (realname.empty())
-
-	while (getline(buffer, placeholder, ' '))
+	for (size_t i = 0; i < name.size(); i++)
 	{
-		if (!placeholder.empty() && placeholder[0] == ':')
-		{
-			if (placeholder.length() > 1)
-				placeholder.erase(0, 1);
-			else
-			{
-				placeholder.clear();
-				while (getline(buffer, placeholder, ' '))
-				{
-					if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
-						break;
-				}
-			}
-			if (!placeholder.empty())
-				realname = placeholder;
-			placeholder.clear();
-			while (getline(buffer, placeholder, ' '))
-			{
-				realname += " " + placeholder; //space is added because of getline returns empty when space is detected
-				placeholder.clear();
-			}
-			break;
-		}
-		else if (!placeholder.empty())
-		{
-			realname = placeholder;
-			break;
-		}
+		if (isdigit(name[i]) || isalpha(name[i]))
+			return 0;
 	}
-		
-	return 0;
+	return -1;
 }
 
-int ParseCommand(Client &client, std::string &command, std::string &username, std::string &realname)
+int CheckIfRealNameParsed(std::string name)
 {
-	std::stringstream buffer(command);
-	std::string placeholder;
+	for (size_t i = 0; i < name.size(); i++)
+	{
+		if (isalpha(name[i]) || name[i] == ' ')
+			return 0;
+	}
+	return -1;
+}
+
+
+int ParseCommand(Client &client, std::string &command, std::string &userName, std::string &realName)
+{
+	std::stringstream	buffer(command);
+	std::string			placeholder;
 
 	while (getline(buffer, placeholder, ' ')) // skip USER
 	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		if (!placeholder.empty())
 			break;
 	}
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' ')) // take username aka first argument in user command
 	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
+		if (!placeholder.empty())
 		{
-			username = placeholder;
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
+			userName = placeholder;
+			break;
+		}
+	}
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty())
+		{
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
+			break;
+		}
+	}
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty())
+		{
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
+			break;
+		}
+	}
+	while (getline(buffer, placeholder, ' ')) // take realname  aka first argument in user command
+	{
+		if (!placeholder.empty())
+		{
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
+			realName = placeholder;
 			break;
 		}
 	}
 	placeholder.clear();
-	while (getline(buffer, placeholder, ' '))
-	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n'))
-			break;
-	}
-	while (getline(buffer, placeholder, ' '))
-	{
-		if (!placeholder.empty() && (placeholder[0] != ' ' && placeholder[0] != '\n')) // both loops to skip uncollected args
-			break;
-	}
-	placeholder.clear();
-	getParsedRealname(buffer, realname);
-	client.setUserName(username);
-	client.setRealName(realname);
-	if (username.empty() || realname.empty())
+	if (userName.empty() || realName.empty())
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "USER")));
+	if (CheckIfUserParsed(userName) == -1)
+		return (SendError(client, ERR_USERINVALID(client.GetHostname(), client.getNickName())));
+	if (CheckIfRealNameParsed(realName) == -1)
+		return (SendError(client, ERR_REALNAMEINVALID(client.GetHostname(), client.getNickName())));
 	return 0;
 }
-// >user a a a    < bug
-int user(Client &client, std::string data)
+
+int User(Client &client, std::string command)
 {
-	std::string str;
-	std::string username;
-	std::string realname;
+	std::string userName;
+	std::string realName;
 
 	if (client.getUserAuth() == 1)
 		return (SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname())));
-	if (!data.empty() && data[data.length() - 1] == '\n')
-		data.erase(data.length() - 1, data.length());
-	ParseCommand(client, data, username, realname);
+	if (ParseCommand(client, command, userName, realName) == 0)
+	{
+		client.setUserName(userName);
+		client.setRealName(realName);
+	}
 	std::cout << "user = " << client.getUserName() << std::endl;
 	std::cout << "real= " << client.getRealName() << std::endl;
 	return 0;
 }
-// user a a aa  bug
-// warning new line at last still there
-// Command: USER            igonred    ignored
-// Parameters: <username> <hostname> <servername> <realname>
-// Example: USER guest tolmoon tolsun :Ronnie Reagan
