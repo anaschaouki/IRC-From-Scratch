@@ -1,27 +1,29 @@
 #include "../irc.hpp"
 
-void	kickUser(Channel &channel, std::map<std::string, int> &vars)
+void	kickUser(std::vector<Channel> &channels, size_t index, std::map<std::string, int> &vars)
 {
 	 if (vars["targetFlag"] == MEMBER)
 	 {
-		channel.GetChannelMembers()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
-		// channel.GetChannelMembers()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
-		channel.UnsetChannelMember(vars["targetIndex"]);
+		channels[index].GetChannelMembers()[vars["targetIndex"]]->eraseChannelInvitedTo(channels[index].GetChannelName());
+		channels[index].GetChannelMembers()[vars["targetIndex"]]->EraseChannelJoined(channels[index].GetChannelName());
+		channels[index].UnsetChannelMember(vars["targetIndex"]);
 	 }
 	 else if (vars["targetFlag"] == MOD)
 	 {
-		channel.GetChannelModerators()[vars["targetIndex"]]->eraseChannelInvitedTo(channel.GetChannelName());
-		// channel.GetChannelModerators()[vars["targetIndex"]]->EraseChannelJoined(channel.GetChannelName());
-		channel.UnsetChannelModerator(vars["targetIndex"]);
+		channels[index].GetChannelModerators()[vars["targetIndex"]]->eraseChannelInvitedTo(channels[index].GetChannelName());
+		channels[index].GetChannelModerators()[vars["targetIndex"]]->EraseChannelJoined(channels[index].GetChannelName());
+		channels[index].UnsetChannelModerator(vars["targetIndex"]);
 	 }
+	if (channels[index].GetChannelPopulation() == 0)
+		channels.erase(channels.begin() + index);
 }
 
-int	ExecuteCommand(Channel &channel, Client &client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
+int	ExecuteCommand(std::vector<Channel> &channels, size_t index, Client &client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
 {
 	std::string	kickReply;
-	kickReply = RPL_KICK(client.GetHostname(), client.getNickName(), targetName, reason);
-	BroadcastReply(channel, kickReply);
-	kickUser(channel, vars);	
+	kickReply = RPL_KICK(client.getNickName(), client.getUserName(), client.GetIpAddr(), targetName, reason);
+	BroadcastReply(channels[index], kickReply);
+	kickUser(channels, index, vars);	
 	return 0;
 }
 
@@ -62,7 +64,7 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channelName == channels[i].GetChannelName())
+		if (CapitalizeString(channelName) == CapitalizeString(channels[i].GetChannelName()))
 		{
 			channelExist = TRUE;
 			InitVars(channels[i], client, targetName, vars);
@@ -73,7 +75,7 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 			else if (vars["isMod"] == FALSE)
 				return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channelName)));
 			else
-				ExecuteCommand(channels[i], client, targetName, vars, reason);
+				ExecuteCommand(channels, i,  client, targetName, vars, reason);
 		}
 	}
 	if (channelExist == FALSE)
@@ -151,8 +153,6 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client)
 		ParseUsers(users, usersVec);
 	if (channel.empty() || usersVec.empty())
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "KICK")));
-	for (size_t i = 0; i < channels.size();i++)
-		std::cout << channels[i].GetChannelName() << std::endl;
 	for (size_t i = 0; i < usersVec.size();i++)
 		CheckForErrors(client, channels, channel, usersVec[i], reason);
 	return 0;

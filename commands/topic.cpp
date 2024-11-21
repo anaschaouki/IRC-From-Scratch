@@ -23,7 +23,8 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 			return (SendError(client, RPL_NOTOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName())));
 		else
 		{
-			return (SendReply(client, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic())));
+			SendReply(client, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic()));
+			return(SendReply(client, RPL_TOPICWHOTIME(client.GetHostname(), client.getNickName(), client.getUserName(), "time", channel.GetChannelName())));
 			//send the RPL_TOPICWHOTIME (333) here 
 		}
 	}
@@ -82,7 +83,7 @@ int CheckForChannelErrors(Client &client, std::string &channel, std::vector<Chan
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "TOPIC")));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channel == channels[i].GetChannelName())
+		if (CapitalizeString(channel) == CapitalizeString(channels[i].GetChannelName()))
 		{
 			channel_exist = TRUE;
 			index = i;
@@ -118,11 +119,7 @@ int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &co
 	std::string			placeholder;
 	std::string			channel;
 
-	while (getline(buffer, placeholder, ' '))
-	{
-		if (!placeholder.empty())
-			break;
-	}
+	while (getline(buffer, placeholder, ' ') && placeholder.empty()){}
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' '))
 	{

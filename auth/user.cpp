@@ -38,11 +38,7 @@ int ParseCommand(Client &client, std::string &command, std::string &userName, st
 	std::stringstream	buffer(command);
 	std::string			placeholder;
 
-	while (getline(buffer, placeholder, ' ')) // skip USER
-	{
-		if (!placeholder.empty())
-			break;
-	}
+	while (getline(buffer, placeholder, ' ') && placeholder.empty()){}
 	placeholder.clear();
 	while (getline(buffer, placeholder, ' ')) // take username aka first argument in user command
 	{

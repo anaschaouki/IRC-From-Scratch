@@ -9,7 +9,7 @@ void	giveAccessToCient(std::deque<Client> &clients, Client &client, Channel &cha
 		SendReply(clients[clientIndex], RPL_INVITING(client.GetHostname(), client.getNickName(), nickName, channel.GetChannelName()));
 		for (size_t i = 0; i < clients[clientIndex].getChannelsInvitedTo().size(); i++)
 		{
-			if (clients[clientIndex].getChannelsInvitedTo()[i] == channel.GetChannelName())
+			if (CapitalizeString(clients[clientIndex].getChannelsInvitedTo()[i]) == CapitalizeString(channel.GetChannelName()))
 				return;
 		}
 		clients[clientIndex].setChannelsInvitedTo(channel.GetChannelName());
@@ -42,7 +42,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 			{
 				if (client.getNickName() == clientsInChannel[d]->getNickName())
 					ifUserOnChannel = TRUE;
-				if (nickName == clientsInChannel[d]->getNickName())
+				if (CapitalizeString(nickName) == CapitalizeString(clientsInChannel[d]->getNickName()))
 					ifUserAlreadyIn = TRUE;
 			}
 			for(size_t d = 0; d < modsInChannel.size(); d++)
@@ -52,7 +52,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, st
 					ifUserOnChannel = TRUE;
 					ifUserIsMod = TRUE;
 				}
-				if (nickName == modsInChannel[d]->getNickName())
+				if (CapitalizeString(nickName) == CapitalizeString(modsInChannel[d]->getNickName()))
 					ifUserAlreadyIn = TRUE;
 			}
 			break;

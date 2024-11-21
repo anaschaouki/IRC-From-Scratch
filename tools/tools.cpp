@@ -93,7 +93,7 @@ int	SearchForClient(Channel &channel, std::string  target, size_t &index, int fl
 	{
 		for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
 		{
-			if (channel.GetChannelMembers()[i]->getNickName() == target)
+			if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(target))
 			{
 				index = i;
 	   			return TRUE;
@@ -104,7 +104,7 @@ int	SearchForClient(Channel &channel, std::string  target, size_t &index, int fl
 	{
 		for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
 		{
-			if (channel.GetChannelModerators()[i]->getNickName() == target)
+			if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(target))
 			{
 				index = i;
 		   		return TRUE;
@@ -133,7 +133,7 @@ int	CheckIfClientExist(std::deque<Client> &clients, std::string nickName)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
-		if (clients[i].getUserAuth() == 1 && clients[i].getNickName() == nickName)
+		if (clients[i].getUserAuth() == 1 && CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickName))
 			return TRUE;
 	}
 	return FALSE;
@@ -143,7 +143,7 @@ int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].getNickName() == nickName)
+		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickName))
 			return i;
 	}
 	return -1;

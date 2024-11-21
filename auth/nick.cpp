@@ -16,7 +16,7 @@ int	CheckForDups(std::deque<Client> clients, int index, std::string nickname)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
-		if (clients[i].getNickName() == nickname)
+		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickname))
 		{
 			if (&clients[i] == &clients[index])
 				return 1;
@@ -49,11 +49,7 @@ int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t 
 {
 	std::string placeholder;
 
-	while (getline(buffer, placeholder, ' '))
-	{
-		if (!placeholder.empty())
-			break;
-	}
+	while (getline(buffer, placeholder, ' ') && placeholder.empty()){}
 	placeholder.clear();
 	while (std::getline(buffer, placeholder, ' '))
 	{
@@ -84,7 +80,7 @@ int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::strin
 {
 	std::stringstream buffer(command);
 	std::string nickName;
-
+	
 	if (ParseCommand(buffer, clients, index, nickName) == 0)
 	{
 		if (CheckForDups(clients, index, nickName) == 0)

@@ -25,11 +25,7 @@ int Pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server 
 	std::string command;
 	std::stringstream buffer(cmd);
 
-	while (getline(buffer, command, ' '))
-	{
-		if (!command.empty())
-			break;
-	}
+	while (getline(buffer, command, ' ') && command.empty()){}
 	while (getline(buffer, password, ' '))
 	{
 		if (!password.empty())
