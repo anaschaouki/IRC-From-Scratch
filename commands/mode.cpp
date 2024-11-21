@@ -196,7 +196,7 @@ bool	ValidLimit(std::string &limit)
 	return true;
 }
 
-bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> &paramList)
+bool	CheckParams(Client *client, Channel &channel, std::string &option, std::queue<std::string> &paramList)
 {
 	if (!paramList.empty())
 	{
@@ -204,6 +204,8 @@ bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> 
 		{
 			if (NickInChannel(channel, paramList.front()))
 				return true;
+			// Error reply 401
+			SendError(*client, ERR_NOSUCHNICK(client->GetHostname(), paramList.front(), channel.GetChannelName()));
 			return false;
 		}
 		else if (option [1] == 'l')
@@ -221,7 +223,7 @@ bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> 
 -- Check if the necessary extra parameters are available and correct.
 -- Match the mode opts with their appropriate params.
 */
-void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	CheckUpdateModeOpts(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	std::queue<std::string>	validModes;
 	std::queue<std::string>	validParams;
@@ -230,7 +232,7 @@ void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply
 	{
 		if (NeedsParams(modesToApply.front()))
 		{
-			if (CheckParams(channel, modesToApply.front(), modesParams))
+			if (CheckParams(client, channel, modesToApply.front(), modesParams))
 			{
 				validModes.push(modesToApply.front());
 				validParams.push(modesParams.front());
@@ -255,6 +257,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			{
 				channel.SetChannelModerator(channel.GetChannelMembers()[i]);
 				channel.UnsetChannelMember(i);
+				break ;
 			}
 		}
 	}
@@ -266,6 +269,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			{
 				channel.SetChannelMember(channel.GetChannelModerators()[i]);
 				channel.UnsetChannelModerator(i);
+				break ;
 			}
 		}
 	}
@@ -325,7 +329,7 @@ void	ApplyTopicRestrictionMode(Channel &channel, char pm)
 		channel.SetTopicRestrictionMode(false);
 }
 
-void	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	while (!modesToApply.empty())
 	{
@@ -347,16 +351,17 @@ void	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::qu
 				ApplyTopicRestrictionMode(channel, modesToApply.front()[0]);
 				break;
 			default:
+				SendError(*client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
 				break;
 		}
 		modesToApply.pop();
 	}
 }
 
-void	TryApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	TryApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
-	CheckUpdateModeOpts(channel, modesToApply, modesParams);
-	ApplyModes(channel, modesToApply, modesParams);
+	CheckUpdateModeOpts(client, channel, modesToApply, modesParams);
+	ApplyModes(client, channel, modesToApply, modesParams);
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
@@ -374,7 +379,7 @@ int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
 		{
 			if (HasModePrivilege(client, channels[channelIndex]))
 			{
-				TryApplyModes(channels[channelIndex], modesToApply, modesParams);
+				TryApplyModes(client, channels[channelIndex], modesToApply, modesParams);
 				return 0;
 			}
 			else

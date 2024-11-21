@@ -86,5 +86,6 @@ size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &c
 int				SearchForClient(Channel &channel, std::string  target, size_t &index, int flag);
 int 			GetInputAfterColon(std::stringstream &buffer, std::string &result);
 int				CheckIfClientExist(std::deque<Client> &clients, std::string nickName);
-int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);int	StrToUpper(std::string &str);
-int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
+int				StrToUpper(std::string &str);
+int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
