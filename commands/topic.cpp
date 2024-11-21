@@ -17,6 +17,12 @@ int IsMod(Channel &channel, Client &client)
 int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 {
 	int isMod = IsMod(channel, client);
+	std::stringstream convertLong;
+	std::string			timeStamp;
+	convertLong << time(NULL);
+	timeStamp = convertLong.str();
+
+
 	if (topic.empty())
 	{
 		if (channel.GetChannelTopic().empty())
@@ -24,8 +30,7 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		else
 		{
 			SendReply(client, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic()));
-			return(SendReply(client, RPL_TOPICWHOTIME(client.GetHostname(), client.getNickName(), client.getUserName(), "time", channel.GetChannelName())));
-			//send the RPL_TOPICWHOTIME (333) here 
+			return(SendReply(client, RPL_TOPICWHOTIME(client.GetHostname(), client.getNickName(), client.getUserName(), client.GetIpAddr(), timeStamp, channel.GetChannelName())));
 		}
 	}
 	if (isMod == FALSE)

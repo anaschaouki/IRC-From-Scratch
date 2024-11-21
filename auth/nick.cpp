@@ -83,6 +83,8 @@ int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::strin
 	
 	if (ParseCommand(buffer, clients, index, nickName) == 0)
 	{
+		if (nickName.size() > 9)
+			return(SendError(clients[index], ERR_ERRONEUSNICKNAME(nickName, clients[index].GetHostname())));
 		if (CheckForDups(clients, index, nickName) == 0)
 		{
 			if (clients[index].getNickName() != "*" && clients[index].getUserAuth() == 1)

@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <deque>
 #include <arpa/inet.h>
+#include <time.h>
 
 #include "./classes/clientClass/client.hpp"
 #include "./classes/channelClass/Channel.hpp"

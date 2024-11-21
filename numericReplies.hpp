@@ -65,7 +65,7 @@
 // topic replies
 #define RPL_NOTOPIC(hostname, nickname, channel) ":" + hostname + " 331 " + nickname + " " + channel + " :No topic is set\r\n"
 #define RPL_TOPIC(hostName, nickName, channel, topic) ":" + hostName + " 332 " + nickName + " " + channel + " :" + topic + "\r\n"
-#define RPL_TOPICWHOTIME(hostName, nickName, userName, time, channelName) ":" + hostName + " 333 " + nickName + " " + channelName + " " + nickName + "!~" + userName + "@" + hostName + " " + time + "\r\n"
+#define RPL_TOPICWHOTIME(hostName, nickName, userName, ipAddr, timeStamp, channelName) ":" + hostName + " 333 " + nickName + " " + channelName + " " + nickName + "!~" + userName + "@" + ipAddr + " " + timeStamp + "\r\n"
 #define RPL_SETTOPIC(nickName, hostName, userName, channel, topic) ":" + nickName + "!~" + userName + "@" + hostname + " TOPIC " + channel + " :" + topic + "\r\n"
 
 //privmsg
