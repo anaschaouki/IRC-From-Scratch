@@ -99,6 +99,31 @@ void		Client::SetIpAddr(sockaddr_in *addrInfo)
 	ipAddr_ = inet_ntoa(addrInfo->sin_addr);
 }
 
+void		Client::SetCommandBuffer(std::string buffer)
+{
+	this->commandBuffer_ += buffer;
+}
+
+std::string Client::GetCommandBuffer()
+{
+	return this->commandBuffer_;
+}
+
+std::string	Client::GetCommandFromBuffer()
+{
+	size_t index;
+	std::string result;
+
+	index = this->commandBuffer_.find('\n');
+	std::cout << "index >" << index << "<" << std::endl;
+	if (index != std::string::npos)
+	{
+		result = this->commandBuffer_.substr(0, index + 1);
+		this->commandBuffer_.erase(0, index + 1);
+	}
+	return result;
+}
+
 std::string		Client::GetIpAddr()
 {
 	return ipAddr_;

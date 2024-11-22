@@ -32,7 +32,9 @@ int TryCommands(std::vector<Channel> &channels, std::deque<Client> &clients, Cli
 	cmd = CapitalizeString(cmd);
 	// std::cout << ">" << cmd << "<" << std::endl;
 	// we should come up with a clever way for command dispatching (this works for the moment)
-	if ("JOIN" == cmd)
+	if ("PONG" == cmd)
+		return 0;
+	else if ("JOIN" == cmd)
 		Join(&client, channels, command);
 	else if ("MODE" == cmd)
 		Mode(&client, channels, command);

@@ -14,6 +14,7 @@ class Client
         std::string realName_;
         std::string recentCmd_;
         std::string serversHostname_;
+		std::string commandBuffer_;
 		std::vector<std::string> 	channelsInvitedTo_;
 		std::vector<std::string>	channelsJoined_;
     public:
@@ -31,6 +32,8 @@ class Client
 		std::string	GetIpAddr();
 		std::vector<std::string> const&getChannelsInvitedTo() const;
 		std::vector<std::string> const &	GetChannelsJoined() const;
+		std::string	GetCommandFromBuffer();
+		std::string GetCommandBuffer();
         void        setFd(int fd);
         void		setUserAuth(int userauth); //should have references !!
         void		setPassValid(int passvalid);
@@ -39,6 +42,7 @@ class Client
         void    	setRealName(std::string realname);
         void    	setrecentCmd(std::string recentcmd);
 		void		setChannelsInvitedTo(std::string channelName);
+		void		SetCommandBuffer(std::string buffer);
 		void		eraseChannelInvitedTo(std::string channelName);
 		void		SetChannelsJoined(std::string channelName);
 		void		SetIpAddr(sockaddr_in *addrInfo);
