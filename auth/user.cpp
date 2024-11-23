@@ -16,20 +16,20 @@ int CheckIfUserParsed(std::string name)
 {
 	for (size_t i = 0; i < name.size(); i++)
 	{
-		if (isdigit(name[i]) || isalpha(name[i]))
-			return 0;
+		if (!isdigit(name[i]) && !isalpha(name[i]))
+			return FALSE;
 	}
-	return -1;
+	return TRUE;
 }
 
 int CheckIfRealNameParsed(std::string name)
 {
 	for (size_t i = 0; i < name.size(); i++)
 	{
-		if (isalpha(name[i]) || name[i] == ' ')
-			return 0;
+		if (!isalpha(name[i]) &&  name[i] != ' ')
+			return FALSE;
 	}
-	return -1;
+	return TRUE;
 }
 
 
@@ -81,9 +81,9 @@ int ParseCommand(Client &client, std::string &command, std::string &userName, st
 	placeholder.clear();
 	if (userName.empty() || realName.empty())
 		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "USER")));
-	if (CheckIfUserParsed(userName) == -1)
+	if (CheckIfUserParsed(userName) == FALSE)
 		return (SendError(client, ERR_USERINVALID(client.GetHostname(), client.getNickName())));
-	if (CheckIfRealNameParsed(realName) == -1)
+	if (CheckIfRealNameParsed(realName) == FALSE)
 		return (SendError(client, ERR_REALNAMEINVALID(client.GetHostname(), client.getNickName())));
 	return 0;
 }

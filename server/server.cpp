@@ -36,6 +36,7 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 				else
 				{
 					command = clients[i].GetCommandFromBuffer();
+					std::cout  << "command >" << command << std::endl;
 					if (command[0] == '\n' && command.size() > 1)
 						continue;
 					if (TryAuthCommands(clients, channels, i, command, server) == -1)

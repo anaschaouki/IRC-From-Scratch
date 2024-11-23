@@ -1,7 +1,6 @@
 
 #include "../irc.hpp"
 
-
 int	RemoveUnwantedChars(std::string &cmd)
 {
 	if (cmd.empty())
@@ -33,6 +32,8 @@ int TryCommands(std::vector<Channel> &channels, std::deque<Client> &clients, Cli
 	// std::cout << ">" << cmd << "<" << std::endl;
 	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("PONG" == cmd)
+		return 0;
+	else if ("NickServ" == cmd)
 		return 0;
 	else if ("JOIN" == cmd)
 		Join(&client, channels, command);

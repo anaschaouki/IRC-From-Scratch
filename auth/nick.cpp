@@ -70,7 +70,6 @@ int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t 
 		if (checkParsedCharacter(placeholder[i]) == -1)
 			return (SendError(clients[index],  ERR_ERRONEUSNICKNAME(placeholder, clients[index].GetHostname())));
 	}
-	std::cout << "nick>" << placeholder << "<" << std::endl;
 	nickName = placeholder;
 	return 0;
 }
