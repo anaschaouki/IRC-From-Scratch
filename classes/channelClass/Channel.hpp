@@ -25,7 +25,12 @@ class	Channel
 		unsigned long	GetChannelUserLimit() const;
 		unsigned long	GetChannelPopulation() const;
 		const std::vector<bool>&	GetChannelActiveModes() const;
+		std::string const &	GetChannelCreatedAt() const;
+		std::string const &	GetChannelTopicChangedAt() const;
+		std::string const &	GetChannelTopicChangedBy() const;
 
+		void	SetChannelTopicChangedAt(std::time_t timestamp);
+		void	SetChannelTopicChangedBy(std::string nickname);
 		void	SetChannelKey(std::string channelKey);
 		void	SetChannelTopic(std::string channelTopic);
 		void	SetChannelMember(Client *member);
@@ -48,6 +53,9 @@ class	Channel
 		std::string				channelName_;
 		std::string				channelKey_;
 		std::string				channelTopic_;
+		std::string				channelCreatedAt_;
+		std::string				channelTopicChangedBy_;
+		std::string				channelTopicChangedAt_;
 		std::vector<Client*>	channelMembers_;
 		std::vector<Client*>	channelModerators_;
 		unsigned long			channelPopulation_;

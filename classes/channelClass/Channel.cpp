@@ -6,7 +6,12 @@ Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
 														channelPopulation_(0),
 														channelUserLimit_(ULONG_MAX),
 														channelId_(id++) ,
-														channelActiveModes_(4, false) {}
+														channelActiveModes_(4, false)
+{
+	std::time_t	creationTime = std::time(NULL);
+	std::stringstream stream(creationTime);
+	stream >> this->channelCreatedAt_;
+}
 
 Channel::~Channel() {
 	//Nothing for the moment
@@ -55,6 +60,32 @@ const std::vector<Client*>&	Channel::GetChannelModerators() const
 const std::vector<bool>&	Channel::GetChannelActiveModes() const
 {
 	return this->channelActiveModes_;
+}
+
+std::string const &	Channel::GetChannelCreatedAt() const
+{
+	return this->channelCreatedAt_;
+}
+
+std::string const &	Channel::GetChannelTopicChangedAt() const
+{
+	return this->channelTopicChangedAt_;
+}
+
+std::string const &	Channel::GetChannelTopicChangedBy() const
+{
+	return this->channelTopicChangedBy_;
+}
+
+void	Channel::SetChannelTopicChangedAt(std::time_t timestamp)
+{
+	std::stringstream	stream(timestamp);
+	stream >> this->channelTopicChangedAt_;
+}
+
+void	Channel::SetChannelTopicChangedBy(std::string nickname)
+{
+	this->channelTopicChangedBy_ = nickname;
 }
 
 void	Channel::SetChannelKey(std::string channelKey)
@@ -166,6 +197,46 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 	return false;
 }
 
+/*
+Sends the following replies upon successful join
+*/
+void	SendJoinReplies(Client *client, Channel *channel)
+{
+	std::string	joinMessage;
+	std::string	namesReply;
+	std::string	endOfNames;
+
+	// 1- JOIN_MSG
+	joinMessage = COL + client->getNickName() + SPACE + "JOIN" + SPACE + '#' + channel->GetChannelName() + CRLF;
+	SendReply(*client, joinMessage);
+	// 2- RPL_TOPIC
+	if (!channel->GetChannelTopic().empty())
+		SendReply(*client, RPL_TOPIC(client->GetHostname(), client->getNickName(), channel->GetChannelName(), channel->GetChannelTopic()));
+	// 3- RPL_NAMREPLY (hardcoded, cannot put it in macro) -- Most of the following code deals with formatting the reply --
+	namesReply = COL + client->GetHostname() + " 353 " + client->getNickName() + " = " + channel->GetChannelName() + SPACE + COL;
+	for (size_t i = 0; i < channel->GetChannelModerators().size(); i++)
+	{
+		namesReply += ('@' + channel->GetChannelModerators()[i]->getNickName());
+		if (i < channel->GetChannelModerators().size() - 1)
+			namesReply += SPACE;
+	}
+	if (!channel->GetChannelModerators().empty())
+		namesReply += SPACE;
+	for (size_t i = 0; i < channel->GetChannelMembers().size(); i++)
+	{
+		namesReply += channel->GetChannelMembers()[i]->getNickName();
+		if (i < channel->GetChannelMembers().size() - 1)
+			namesReply += SPACE;
+	}
+	namesReply += CRLF;
+	SendReply(*client, namesReply);
+	// 4- RPL_ENDOFNAMES
+	endOfNames = COL + client->GetHostname() + " 366 " + client->getNickName() + SPACE + channel->GetChannelName() + SPACE + COL + "End of /NAMES list" + CRLF;
+	SendReply(*client, endOfNames);
+	return ;
+}
+
+// Joins a client to a channel when a key is not needed.
 void	Channel::JoinChannel(Client *client)
 {
 	if (this->channelActiveModes_[U_LIMIT] == true)
@@ -180,14 +251,17 @@ void	Channel::JoinChannel(Client *client)
 	}
 	else
 		this->SetChannelMember(client);
+	SendJoinReplies(client, this);
 	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 
+// Joins a client to a channel when a key is needed.
 void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 {
 	if (providedKey != this->channelKey_)
 	{
-		std::cout << "Cannot join channel : Wrong Password\n";
+		// Error reply 475
+		SendError(*client, ERR_BADCHANNELKEY(client->GetHostname(), client->getNickName(), this->channelName_));
 		return ;
 	}
 	if (this->channelActiveModes_[U_LIMIT] == true)
@@ -196,12 +270,14 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 			this->SetChannelMember(client);
 		else
 		{
-			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
+			// Error reply 471
+			SendError(*client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
 			return ;
 		}
 	}
 	else
 		this->SetChannelMember(client);
+	SendJoinReplies(client, this);
 	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 

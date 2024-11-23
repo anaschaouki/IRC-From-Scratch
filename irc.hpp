@@ -89,3 +89,6 @@ int 			GetInputAfterColon(std::stringstream &buffer, std::string &result);
 int				CheckIfClientExist(std::deque<Client> &clients, std::string nickName);
 int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
 int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
+int				StrToUpper(std::string &str);
+int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);

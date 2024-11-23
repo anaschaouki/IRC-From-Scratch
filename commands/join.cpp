@@ -103,7 +103,7 @@ int	UserAlreadyInChannel(Client *client, Channel &channel)
 	return 0;
 }
 
-bool	IsClientInvited(std::vector<std::string> channelsInvitedTo, std::string const &channelName)
+bool	IsClientInvited(Client *client, std::vector<std::string> channelsInvitedTo, std::string const &channelName)
 {
 	std::vector<std::string>::const_iterator	it;
 
@@ -116,7 +116,8 @@ bool	IsClientInvited(std::vector<std::string> channelsInvitedTo, std::string con
 
 	if (it != channelsInvitedTo.end())
 		return true;
-	std::cout << "You are not invited, get the hell out of here!\n"; // Debug mode
+	// Error reply 473
+	SendError(*client, ERR_INVITEONLYCHAN(client->GetHostname(), client->getNickName(), channelName));
 	return false;
 }
 
@@ -124,7 +125,7 @@ void	AddUserToChannel(Client *client, Channel &channel, std::string givenPasswor
 {
 	if (channel.GetChannelActiveModes()[INVITE])
 	{
-		if (IsClientInvited(client->getChannelsInvitedTo(), channel.GetChannelName()))
+		if (IsClientInvited(client, client->getChannelsInvitedTo(), channel.GetChannelName()))
 		{
 			if (channel.GetChannelActiveModes()[KEY])
 				channel.JoinChannel(client, givenPassword);
@@ -166,6 +167,8 @@ int	TryLaunchRequestedChannels
 		}
 		else
 		{
+			// Error reply 476
+			SendError(*client, ERR_BADCHANMASK(client->GetHostname(), channelNames[i]));
 			std::cout << "Cannot create or join the requested channel: [ " << channelNames[i] << " ] Invalid channel name\n"; // Debug mode
 			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
 										// We will keep it for password matching purposes.
@@ -202,7 +205,11 @@ int	Join(Client *client, std::vector<Channel>& channels, std::string &cmdLine)
 	
 	GetJoinArgs(cmdLine, channelNames, channelPasswords);
 	if (channelNames.empty())
+	{
+		// Error reply 461
+		SendError(*client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "JOIN"));
 		return 1;
+	}
 	if (channelNames[0] == "0")
 		JoinNull(client, channels);
 	else

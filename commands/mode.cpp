@@ -158,18 +158,22 @@ bool	NeedsParams(std::string opt)
 	return false;
 }
 
-bool	NickInChannel(Channel &channel, std::string &nick)
+bool	NickInChannel(Client *client, Channel &channel, std::string &nick)
 {
 	for (size_t i = 0; i < channel.GetChannelMembers().size(); i++)
 	{
-		if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(nick))
+		if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(nick) \
+		&& channel.GetChannelMembers()[i]->getUserAuth() == 1)
 			return true;
 	}
 	for (size_t i = 0; i < channel.GetChannelModerators().size(); i++)
 	{
-		if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(nick))
+		if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(nick) \
+		&& channel.GetChannelModerators()[i]->getUserAuth() == 1)
 			return true;
 	}
+	// Error reply 401
+	SendError(*client, ERR_NOSUCHNICK(client->GetHostname(), nick, channel.GetChannelName()));
 	std::cout << "Target user not present in channel\n"; // Debug mode
 	return false;
 }
@@ -196,13 +200,13 @@ bool	ValidLimit(std::string &limit)
 	return true;
 }
 
-bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> &paramList)
+bool	CheckParams(Client *client, Channel &channel, std::string &option, std::queue<std::string> &paramList)
 {
 	if (!paramList.empty())
 	{
 		if (option[1] == 'o')
 		{
-			if (NickInChannel(channel, paramList.front()))
+			if (NickInChannel(client, channel, paramList.front()))
 				return true;
 			return false;
 		}
@@ -221,7 +225,7 @@ bool	CheckParams(Channel &channel, std::string &option, std::queue<std::string> 
 -- Check if the necessary extra parameters are available and correct.
 -- Match the mode opts with their appropriate params.
 */
-void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	CheckUpdateModeOpts(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	std::queue<std::string>	validModes;
 	std::queue<std::string>	validParams;
@@ -230,7 +234,7 @@ void	CheckUpdateModeOpts(Channel &channel, std::queue<std::string> &modesToApply
 	{
 		if (NeedsParams(modesToApply.front()))
 		{
-			if (CheckParams(channel, modesToApply.front(), modesParams))
+			if (CheckParams(client, channel, modesToApply.front(), modesParams))
 			{
 				validModes.push(modesToApply.front());
 				validParams.push(modesParams.front());
@@ -255,6 +259,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			{
 				channel.SetChannelModerator(channel.GetChannelMembers()[i]);
 				channel.UnsetChannelMember(i);
+				break ;
 			}
 		}
 	}
@@ -266,6 +271,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			{
 				channel.SetChannelMember(channel.GetChannelModerators()[i]);
 				channel.UnsetChannelModerator(i);
+				break ;
 			}
 		}
 	}
@@ -325,7 +331,7 @@ void	ApplyTopicRestrictionMode(Channel &channel, char pm)
 		channel.SetTopicRestrictionMode(false);
 }
 
-void	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
 	while (!modesToApply.empty())
 	{
@@ -347,16 +353,45 @@ void	ApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::qu
 				ApplyTopicRestrictionMode(channel, modesToApply.front()[0]);
 				break;
 			default:
+				SendError(*client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
 				break;
 		}
 		modesToApply.pop();
 	}
 }
 
-void	TryApplyModes(Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
+void	TryApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
-	CheckUpdateModeOpts(channel, modesToApply, modesParams);
-	ApplyModes(channel, modesToApply, modesParams);
+	CheckUpdateModeOpts(client, channel, modesToApply, modesParams);
+	ApplyModes(client, channel, modesToApply, modesParams);
+}
+
+void	SendActiveModesReply(Client *client, Channel &channel)
+{
+	std::string	modes("+");
+	std::string params;
+
+	if (channel.GetChannelActiveModes()[KEY])
+	{
+		modes += 'k';
+		params += channel.GetChannelKey();
+	}
+	if (channel.GetChannelActiveModes()[U_LIMIT])
+	{
+		modes += 'l';
+		if (!params.empty())
+		 params += SPACE;
+		params += channel.GetChannelUserLimit();
+	}
+	if (channel.GetChannelActiveModes()[INVITE])
+		modes += 'i';
+	params += 'n';
+	if (channel.GetChannelActiveModes()[TOPIC])
+		modes += 't';
+	// Reply 324
+	SendReply(*client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
+	// Reply 329
+	SendReply(*client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
@@ -372,18 +407,36 @@ int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
 		channelIndex = CheckChannelExistance(targetChannel, channels);
 		if (channelIndex != std::string::npos)
 		{
+			// This if statement handles the case of MODE with no arguments.
+			if (modesToApply.empty())
+			{
+				SendActiveModesReply(client, channels[channelIndex]);
+				return 0;
+			}
 			if (HasModePrivilege(client, channels[channelIndex]))
 			{
-				TryApplyModes(channels[channelIndex], modesToApply, modesParams);
+				TryApplyModes(client, channels[channelIndex], modesToApply, modesParams);
 				return 0;
 			}
 			else
+			{
+				// Error reply 482
+				SendError(*client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), targetChannel));
 				std::cout << "You do not have required permissions to perform this action.\n"; // Debug mode
+			}
 		}
 		else
+		{
+			// Error reply 403
+			SendError(*client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
 			std::cout << "Channel does not exist: [" << targetChannel << "]\n"; // Debug mode
+		}
 	}
 	else
+	{
+		// Error reply 403
+		SendError(*client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
 		std::cout << "Invalid Channel Name: [" << targetChannel << "]\n"; // Debug mode
+	}
 	return 1;
 }

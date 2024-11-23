@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/17 21:19:21 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/11/19 19:43:19 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ int SendReply(Client &client, std::string errorMessage)
 
 	buffLen = errorMessage.size();
 	if (send(client.getFd(), errorMessage.c_str(), buffLen, 0) != buffLen)
-		std::cerr << "Error: failed to send error to clien" << std::endl;
+		std::cerr << "Error: failed to send error to client" << std::endl;
 	return -1;
 }
 
