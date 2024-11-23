@@ -17,11 +17,6 @@ int IsMod(Channel &channel, Client &client)
 int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 {
 	int isMod = IsMod(channel, client);
-	std::stringstream convertLong;
-	std::string			timeStamp;
-	convertLong << time(NULL);
-	timeStamp = convertLong.str();
-
 
 	if (topic.empty())
 	{
@@ -30,7 +25,7 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		else
 		{
 			SendReply(client, RPL_TOPIC(client.GetHostname(), client.getNickName(), channel.GetChannelName(), channel.GetChannelTopic()));
-			return(SendReply(client, RPL_TOPICWHOTIME(client.GetHostname(), client.getNickName(), client.getUserName(), client.GetIpAddr(), timeStamp, channel.GetChannelName())));
+			return(SendReply(client, RPL_TOPICWHOTIME(client.GetHostname(), channel.GetChannelTopicChangedBy(), client.getUserName(), client.GetIpAddr(), channel.GetChannelTopicChangedAt(), channel.GetChannelName())));
 		}
 	}
 	if (isMod == FALSE)
@@ -47,6 +42,8 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 	if (!topic.empty())
 	{
 		channel.SetChannelTopic(topic);
+		channel.SetChannelTopicChangedBy(client.getNickName());
+		channel.SetChannelTopicChangedAt(time(NULL));
 		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
 		return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), topic)));
 	}

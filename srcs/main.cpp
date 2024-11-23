@@ -12,9 +12,23 @@
 
 #include "../irc.hpp"
 
+int	ParseInput(std::string port, std::string password)
+{
+	for (size_t i = 0; i < port.size(); i++)
+	{
+		if (!isdigit(port[i]))
+			return FALSE;
+	}
+	if (password.find(' ') != std::string::npos)
+	{
+		return FALSE;
+	}
+	return TRUE;
+}
+
 int main(int ac, char **av)
 {
-	if (ac != 3)
+	if (ac != 3 || ParseInput(av[1], av[2]) == FALSE)
 	{
 		std::cerr << "usage: ./ircserv <port> <password>" << std::endl;
 		return -1;
