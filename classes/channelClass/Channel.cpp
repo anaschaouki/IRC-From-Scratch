@@ -6,7 +6,12 @@ Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
 														channelPopulation_(0),
 														channelUserLimit_(ULONG_MAX),
 														channelId_(id++) ,
-														channelActiveModes_(4, false) {}
+														channelActiveModes_(4, false)
+{
+	std::time_t	creationTime = std::time(NULL);
+	std::stringstream stream(creationTime);
+	stream >> this->channelCreatedAt_;
+}
 
 Channel::~Channel() {
 	//Nothing for the moment
@@ -55,6 +60,32 @@ const std::vector<Client*>&	Channel::GetChannelModerators() const
 const std::vector<bool>&	Channel::GetChannelActiveModes() const
 {
 	return this->channelActiveModes_;
+}
+
+std::string const &	Channel::GetChannelCreatedAt() const
+{
+	return this->channelCreatedAt_;
+}
+
+std::string const &	Channel::GetChannelTopicChangedAt() const
+{
+	return this->channelTopicChangedAt_;
+}
+
+std::string const &	Channel::GetChannelTopicChangedBy() const
+{
+	return this->channelTopicChangedBy_;
+}
+
+void	Channel::SetChannelTopicChangedAt(std::time_t timestamp)
+{
+	std::stringstream	stream(timestamp);
+	stream >> this->channelTopicChangedAt_;
+}
+
+void	Channel::SetChannelTopicChangedBy(std::string nickname)
+{
+	this->channelTopicChangedBy_ = nickname;
 }
 
 void	Channel::SetChannelKey(std::string channelKey)

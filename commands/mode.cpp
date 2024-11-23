@@ -368,9 +368,8 @@ void	TryApplyModes(Client *client, Channel &channel, std::queue<std::string> &mo
 
 void	SendActiveModesReply(Client *client, Channel &channel)
 {
-	std::string	modes;
+	std::string	modes("+");
 	std::string params;
-	std::string	fullModeString;
 
 	if (channel.GetChannelActiveModes()[KEY])
 	{
@@ -381,19 +380,18 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	{
 		modes += 'l';
 		if (!params.empty())
-		 modes += SPACE;
+		 params += SPACE;
 		params += channel.GetChannelUserLimit();
 	}
 	if (channel.GetChannelActiveModes()[INVITE])
 		modes += 'i';
+	params += 'n';
 	if (channel.GetChannelActiveModes()[TOPIC])
 		modes += 't';
-	fullModeString = modes;
-	if (!params.empty())
-		fullModeString += SPACE;
-	fullModeString += params;
-	if (!fullModeString.empty())
-		fullModeString = '+' + fullModeString;
+	// Reply 324
+	SendReply(*client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
+	// Reply 329
+	SendReply(*client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)

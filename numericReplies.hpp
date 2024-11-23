@@ -83,6 +83,5 @@
 #define ERR_BADCHANMASK(hostname, channel) COL + hostname + " 476 " + channel + SPACE + COL + "Bad Channel Mask" + CRLF
 #define ERR_UMODEUNKNOWNFLAG(hostname, nickname) COL + hostname + " 501 " + nickname + SPACE + COL + "Unknown MODE flag" + CRLF
 #define ERR_USERSDONTMATCH(hostname, nickname) COL + hostname + " 502 " + nickname + SPACE + COL + "Cant change mode for other users" + CRLF
-#define RPL_UMODEIS(hostname, nickname, modes) COL + hostname + " 221 " + nickname + SPACE + modes + CRLF
 #define RPL_CHANNELMODEIS(hostname, nickname, channel, modestring, modeparams) COL + hostname + " 324 " + nickname + SPACE + channel + SPACE + modestring + SPACE + modeparams + CRLF
 #define RPL_CREATIONTIME(hostname, nickname, channel, creationtime) COL + hostname + " 329 " + nickname + SPACE + channel + SPACE + creationtime + CRLF
