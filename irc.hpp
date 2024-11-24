@@ -71,7 +71,7 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 int  Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(Channel &channel, std::string reply);
+int	BroadcastReply(Channel &channel, Client &client,  std::string reply);
 int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);

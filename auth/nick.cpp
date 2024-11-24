@@ -44,7 +44,6 @@ int	checkFirstCharacter(char c)
 
 }
 
-
 int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t index, std::string &nickName)
 {
 	std::string placeholder;
@@ -88,8 +87,10 @@ int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::strin
 		{
 			if (clients[index].getNickName() != "*" && clients[index].getUserAuth() == 1)
 			{
-				SendReply(clients[index], RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
-				BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+				if (clients[index].GetChannelsJoined().size() == 0)
+					SendReply(clients[index], RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+				else
+					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
 			}
 			clients[index].setNickName(nickName);
 			std::cout << "Your are known now as>" << nickName << "<" << std::endl;

@@ -22,7 +22,7 @@ int	ExecuteCommand(std::vector<Channel> &channels, size_t index, Client &client,
 {
 	std::string	kickReply;
 	kickReply = RPL_KICK(client.getNickName(), client.getUserName(), client.GetIpAddr(), targetName, reason);
-	BroadcastReply(channels[index], kickReply);
+	BroadcastReply(channels[index],client, kickReply);
 	kickUser(channels, index, vars);	
 	return 0;
 }

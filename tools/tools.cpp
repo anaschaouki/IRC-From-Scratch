@@ -56,32 +56,81 @@ int SendReply(Client &client, std::string errorMessage)
 	return -1;
 }
 
-int	BroadcastReply(Channel &channel, std::string reply)
+int	BroadcastReply(Channel &channel, Client &client,  std::string reply)
 {
 	ssize_t			replySize;
 
 	replySize = reply.size();
 	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
 	{
-		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize) // fix reply
-			std::cerr << "Error: cannot send kick reason" << std::endl;
+		if (channel.GetChannelMembers()[d] == &client)
+			continue;
+		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
+			std::cerr << "Error: BroadcastReply" << std::endl;
 	}
 	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
+		if (channel.GetChannelModerators()[d] == &client)
+			continue;
 		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
-			std::cerr << "Error: cannot send kick reason" << std::endl;
+			std::cerr << "Error: BroadcastReply" << std::endl;
 	}
 	return 0;
 }
 
+// int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
+// {
+// 	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
+// 	{
+// 		for (size_t j = 0; j < channels.size(); j++)
+// 		{
+// 			if (client.GetChannelsJoined()[i] == channels[j].GetChannelName())
+// 					BroadcastReply(channels[j], client, reply);
+// 		}
+// 	}	
+// 	return 0;
+// }
+
+int	CheckIfReplySent(std::vector<std::string> &nickNames, std::string const &nickName)
+{
+	for (size_t i = 0; i < nickNames.size(); i++)
+	{
+		if (nickNames[i] == nickName)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
 {
+	ssize_t						replySize;
+	std::vector<std::string>	nickNames;
+
+	replySize = reply.size();
+	nickNames.push_back(client.getNickName());
 	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
 	{
 		for (size_t j = 0; j < channels.size(); j++)
 		{
 			if (client.GetChannelsJoined()[i] == channels[j].GetChannelName())
-					BroadcastReply(channels[j], reply);
+			{
+				for (size_t d = 0; d < channels[j].GetChannelMembers().size(); d++)
+				{
+					if (CheckIfReplySent(nickNames, channels[j].GetChannelMembers()[d]->getNickName()) == TRUE)
+						continue;
+					if (send(channels[j].GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
+						std::cerr << "Error: BroadcastReplyToall" << std::endl;
+					nickNames.push_back(channels[j].GetChannelMembers()[d]->getNickName());
+				}
+				for (size_t d = 0; d < channels[j].GetChannelModerators().size(); d++)
+				{
+					if (CheckIfReplySent(nickNames, channels[j].GetChannelModerators()[d]->getNickName()) == TRUE)
+						continue;
+					if (send(channels[j].GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
+							std::cerr << "Error: BroadcastReplyToall" << std::endl;
+					nickNames.push_back(channels[j].GetChannelModerators()[d]->getNickName());
+				}
+			}
 		}
 	}	
 	return 0;

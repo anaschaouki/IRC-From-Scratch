@@ -36,7 +36,7 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		if (topic.empty()) // >topic #hh :< case
 		{
 			channel.SetChannelTopic("");
-			return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), ":")));
+			return(BroadcastReply(channel, client, RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), ":")));
 		}
 	}
 	if (!topic.empty())
@@ -45,33 +45,7 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 		channel.SetChannelTopicChangedBy(client.getNickName());
 		channel.SetChannelTopicChangedAt(time(NULL));
 		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
-		return(BroadcastReply(channel,  RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), topic)));
-	}
-	return 0;
-}
-
-int GetParsedTopic(std::stringstream &buffer, std::string &topic)
-{
-	std::string placeholder;
-
-	while (getline(buffer, placeholder, ' '))
-	{
-		if (!placeholder.empty() && placeholder[0] == ':')
-		{
-			topic = placeholder;
-			placeholder.clear();
-			while (getline(buffer, placeholder, ' '))
-			{
-				topic += " " + placeholder; //space is added because of getline returns empty when space is detected
-				placeholder.clear();
-			}
-			break;
-		}
-		else if (!placeholder.empty())
-		{
-			topic  = placeholder;
-			break;
-		}
+		return(BroadcastReply(channel, client, RPL_TOPICBROADCAST(client.GetHostname(), client.getNickName(), client.getUserName(), channel.GetChannelName(), topic)));
 	}
 	return 0;
 }
@@ -127,6 +101,8 @@ int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &co
 	{
 		if (!placeholder.empty())
 		{
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
 			channel = placeholder;
 			break;
 		}
@@ -134,8 +110,16 @@ int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &co
 	placeholder.clear();
 	if (CheckForChannelErrors(client, channel, channels, index) == -1)
 		return -1;
-	if (GetParsedTopic(buffer, topic) == -1)
-		return -1;
+	while (getline(buffer, placeholder, ' '))
+	{
+		if (!placeholder.empty())
+		{
+			if (placeholder[0] == ':')
+				GetInputAfterColon(buffer, placeholder);
+			topic  = placeholder;
+			break;
+		}
+	}
 	return 0;
 }
 

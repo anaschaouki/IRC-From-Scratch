@@ -38,7 +38,7 @@ void	RemoveClientFromChannel(Client &client, std::string channelName, std::vecto
 				channels[i].GetChannelModerators()[clientIndex]->eraseChannelInvitedTo(channelName);
 				channels[i].UnsetChannelModerator(clientIndex);
 			}
-			BroadcastReply(channels[i], RPL_QUIT(client.getNickName(), client.getUserName(), client.GetIpAddr()));
+			BroadcastReply(channels[i], client, RPL_QUIT(client.getNickName(), client.getUserName(), client.GetIpAddr()));
 			break;
 		}
 	}
