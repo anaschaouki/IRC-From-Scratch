@@ -115,7 +115,6 @@ std::string	Client::GetCommandFromBuffer()
 	std::string result;
 
 	index = this->commandBuffer_.find('\n');
-	// std::cout << "index >" << index << "<" << std::endl;
 	if (index != std::string::npos)
 	{
 		result = this->commandBuffer_.substr(0, index + 1);
@@ -182,4 +181,9 @@ void	Client::EraseChannelJoined(std::string channelName)
 			break;
 		}
 	}
+}
+
+void		Client::ClearCommandBuffer()
+{
+	this->commandBuffer_.clear();
 }

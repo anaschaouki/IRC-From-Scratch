@@ -30,7 +30,12 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 			else
 			{
 				buffer[status] = 0;
-				clients[i].SetCommandBuffer(buffer); 
+				clients[i].SetCommandBuffer(buffer);
+				if (clients[i].GetCommandBuffer().size() > 510)
+				{
+					clients[i].ClearCommandBuffer();
+					return (SendError(clients[i], ERR_INPUTTOOLONG(clients[i].getNickName(), clients[i].GetHostname())));
+				}
 				if (CheckForEndOfMessage(clients[i].GetCommandBuffer()) == FALSE)
 					continue;
 				else

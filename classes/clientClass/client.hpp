@@ -47,4 +47,5 @@ class Client
 		void		SetChannelsJoined(std::string channelName);
 		void		SetIpAddr(sockaddr_in *addrInfo);
 		void		EraseChannelJoined(std::string channelName);
+		void		ClearCommandBuffer();
 };
