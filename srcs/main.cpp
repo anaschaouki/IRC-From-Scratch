@@ -14,15 +14,15 @@
 
 int	ParseInput(std::string port, std::string password)
 {
+	if (port.empty() || password.empty())
+		return FALSE;
 	for (size_t i = 0; i < port.size(); i++)
 	{
 		if (!isdigit(port[i]))
 			return FALSE;
 	}
 	if (password.find(' ') != std::string::npos)
-	{
 		return FALSE;
-	}
 	return TRUE;
 }
 
