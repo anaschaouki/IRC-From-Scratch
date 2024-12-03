@@ -22,7 +22,7 @@ int checkIfAuthComplete(Client &client)
 	return 0;
 }
 
-int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, int index, std::string cmd, Server &server)
+int TryAuthCommands(std::deque<Client> &client, std::deque<Channel> channels, int index, std::string cmd, Server &server)
 {
 	RemoveUnwantedChars(cmd);
 	std::stringstream	buffer(cmd);

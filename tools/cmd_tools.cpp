@@ -12,7 +12,7 @@ int	RemoveUnwantedChars(std::string &cmd)
 	return 0;
 }
 
-int TryCommands(std::vector<Channel> &channels, std::deque<Client> &clients, Client &client, std::string command)
+int TryCommands(std::deque<Channel> &channels, std::deque<Client> &clients, Client &client, std::string command)
 {
 	std::string cmd;
 	RemoveUnwantedChars(command);

@@ -50,7 +50,7 @@ int ExecuteCommand(Channel &channel, Client &client, std::string topic)
 	return 0;
 }
 
-int CheckForChannelErrors(Client &client, std::string &channel, std::vector<Channel> &channels, size_t &index)
+int CheckForChannelErrors(Client &client, std::string &channel, std::deque<Channel> &channels, size_t &index)
 {
 	int channel_exist = FALSE;
 	int client_in_ch = FALSE;
@@ -89,7 +89,7 @@ int CheckForChannelErrors(Client &client, std::string &channel, std::vector<Chan
 	return 0;
 }
 
-int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &command, size_t &index, std::string &topic)
+int ParseCommand(Client &client, std::deque<Channel> &channels, std::string &command, size_t &index, std::string &topic)
 {
 	std::stringstream	buffer(command);
 	std::string			placeholder;
@@ -123,7 +123,7 @@ int ParseCommand(Client &client, std::vector<Channel> &channels, std::string &co
 	return 0;
 }
 
-int Topic(std::vector<Channel> &channels, Client &client, std::string command)
+int Topic(std::deque<Channel> &channels, Client &client, std::string command)
 {
 	size_t index;
 	std::string topic;

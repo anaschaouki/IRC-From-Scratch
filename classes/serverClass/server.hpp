@@ -14,12 +14,12 @@ class Server
     	Server();
     	Server(std::string password, char *port);
     	~Server();
-    	std::vector<struct pollfd>	fdList_; // for poll
+    	std::deque<struct pollfd>	fdList_; // for poll
     	int							getListenSocket();
 		std::string					getServerPass();
 		sockaddr_in					*getServerIp();
 		char						*getBuffer();
-		std::vector<struct pollfd>	&getFdList();
+		std::deque<struct pollfd>	&getFdList();
 		std::string					GetHostname();
 		void						setListenSocket(int listen_socket);
 		void						setServerPass(std::string server_pass);

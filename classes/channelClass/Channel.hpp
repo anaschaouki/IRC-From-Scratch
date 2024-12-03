@@ -20,11 +20,11 @@ class	Channel
 		std::string const & GetChannelName() const;
 		std::string const & GetChannelKey() const;
 		std::string const & GetChannelTopic() const;
-		const std::vector<Client*>& GetChannelMembers() const;
-		const std::vector<Client*>& GetChannelModerators() const;
+		const std::deque<Client*>& GetChannelMembers() const;
+		const std::deque<Client*>& GetChannelModerators() const;
 		std::string const	GetChannelUserLimit() const;
 		unsigned long		GetChannelPopulation() const;
-		const std::vector<bool>&	GetChannelActiveModes() const;
+		const std::deque<bool>&	GetChannelActiveModes() const;
 		std::string const &	GetChannelCreatedAt() const;
 		std::string const &	GetChannelTopicChangedAt() const;
 		std::string const &	GetChannelTopicChangedBy() const;
@@ -57,10 +57,10 @@ class	Channel
 		std::string				channelCreatedAt_;
 		std::string				channelTopicChangedBy_;
 		std::string				channelTopicChangedAt_;
-		std::vector<Client*>	channelMembers_;
-		std::vector<Client*>	channelModerators_;
+		std::deque<Client*>	channelMembers_;
+		std::deque<Client*>	channelModerators_;
 		unsigned long			channelPopulation_;
 		unsigned long			channelUserLimit_;
 		size_t					channelId_;
-		std::vector<bool>		channelActiveModes_;
+		std::deque<bool>		channelActiveModes_;
 };

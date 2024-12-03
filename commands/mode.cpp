@@ -278,7 +278,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 	modesParams.pop();
 }
 
-void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::vector<std::string> &modeMessage)
+bool	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
 {
 	unsigned long 	i = 0;
 	const char		*str = NULL;
@@ -301,12 +301,13 @@ void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams
 		channel.SetChannelUserLimit(ULONG_MAX);
 		channel.SetChannelLimitMode(false);
 	}
-// Contributing to the global MODE message (user limit)
+	// Contributing to the global MODE message (user limit)
 	modeMessage[0] += pm;
 	modeMessage[0] += 'l';
+	return true;
 }
 
-void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::vector<std::string> &modeMessage)
+bool	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
 {
 	if (pm == '+')
 	{
@@ -325,9 +326,10 @@ void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesPar
 	// Contributing to the global MODE message (key restriction)
 	modeMessage[0] += pm;
 	modeMessage[0] += 'k';
+	return true;
 }
 
-void	ApplyInviteOnlyMode(Channel &channel, char pm, std::vector<std::string> &modeMessage)
+bool	ApplyInviteOnlyMode(Channel &channel, char pm, std::deque<std::string> &modeMessage)
 {
 	bool	statusChange = false;
 	
@@ -341,10 +343,10 @@ void	ApplyInviteOnlyMode(Channel &channel, char pm, std::vector<std::string> &mo
 		modeMessage[0] += pm;
 		modeMessage[0] += 'i';
 	}
-	return ;
+	return statusChange;
 }
 
-void	ApplyTopicRestrictionMode(Channel &channel, char pm, std::vector<std::string> &modeMessage)
+bool	ApplyTopicRestrictionMode(Channel &channel, char pm, std::deque<std::string> &modeMessage)
 {
 	bool	statusChange = false;
 	if (pm == '+')
@@ -357,12 +359,12 @@ void	ApplyTopicRestrictionMode(Channel &channel, char pm, std::vector<std::strin
 		modeMessage[0] += pm;
 		modeMessage[0] += 't';
 	}
-	return ;
+	return statusChange;
 }
 
 void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
-	std::vector<std::string> modeMessage;
+	std::deque<std::string> modeMessage;
 	std::string	reply;
 	bool	isSet = false;
 
@@ -377,20 +379,16 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0]);
 				break;
 			case 'l':
-				ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0], modeMessage);
-				isSet = true;
+				isSet = ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0], modeMessage);
 				break;
 			case 'k':
-				ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0], modeMessage);
-				isSet = true;
+				isSet = ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0], modeMessage);
 				break;
 			case 'i':
-				ApplyInviteOnlyMode(channel, modesToApply.front()[0], modeMessage);
-				isSet = true;
+				isSet = ApplyInviteOnlyMode(channel, modesToApply.front()[0], modeMessage);
 				break;
 			case 't':
-				ApplyTopicRestrictionMode(channel, modesToApply.front()[0], modeMessage);
-				isSet = true;
+				isSet = ApplyTopicRestrictionMode(channel, modesToApply.front()[0], modeMessage);
 				break;
 			default:
 				SendError(*client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
@@ -447,7 +445,7 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	std::cout << "Channel created at: " << channel.GetChannelCreatedAt() << LF;
 }
 
-int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
+int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine)
 {
 	std::string					targetChannel;
 	std::queue<std::string>		modesToApply;

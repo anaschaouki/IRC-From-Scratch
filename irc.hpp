@@ -53,42 +53,42 @@ int SendError(Client &client, std::string errorMessage);
 // server functions
 int launch_server(char **av);
 int AddClient(Server &server, std::deque<Client> &clients);
-int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index);
+int RemoveClient(Server &server, std::deque<Client> &client, std::deque<Channel> &channels, int index);
 
-int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, int index, std::string cmd, Server &server);
-int TryCommands(std::vector<Channel> &channel_list, std::deque<Client> &clients, Client &client, std::string command);
+int TryAuthCommands(std::deque<Client> &client, std::deque<Channel> channels, int index, std::string cmd, Server &server);
+int TryCommands(std::deque<Channel> &channel_list, std::deque<Client> &clients, Client &client, std::string command);
 
-int Nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string nickname, size_t index);
+int Nick(std::deque<Client> &client, std::deque<Channel> &channels, std::string nickname, size_t index);
 int User(Client &client, std::string data);
 int Pass(std::deque<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
 
 // commands
-int Privmsg(std::deque<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
-int Topic(std::vector<Channel> &channels, Client &client, std::string command);
-int Kick(std::string command, std::vector<Channel> &channels, Client &client);
+int Privmsg(std::deque<Client> &clients, Client &client, std::deque<Channel> &channels, std::string command);
+int Topic(std::deque<Channel> &channels, Client &client, std::string command);
+int Kick(std::string command, std::deque<Channel> &channels, Client &client);
 
 
-int  Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd);
+int  Invite(Client &client, std::deque<Client> &clients, std::deque<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
 int	BroadcastReply(Channel &channel, Client &client,  std::string reply);
 int SendReply(Client &client, std::string errorMessage);
 
-int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
-int	Part(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
-int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
+int	Join(Client *client, std::deque<Channel> &channels, std::string &cmdLine);
+int	Part(Client *client, std::deque<Channel> &channels, std::string &cmdLine);
+int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine);
 
 // Helper functions
 void			SkipSpaces(std::stringstream &stream, std::string &chunk, char sep);
-void			GetFields(std::vector<std::string> &args, std::string &chunk);
+void			GetFields(std::deque<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
-size_t			CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels);
+size_t			CheckChannelExistance(std::string &channelName, std::deque<Channel> &channels);
 int				SearchForClient(Channel &channel, std::string  target, size_t &index, int flag);
 int 			GetInputAfterColon(std::stringstream &buffer, std::string &result);
 int				CheckIfClientExist(std::deque<Client> &clients, std::string nickName);
 int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
-int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				BroadcastReplyForAll(Client &client, std::deque<Channel> &channels, std::string reply);
 int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
-int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				BroadcastReplyForAll(Client &client, std::deque<Channel> &channels, std::string reply);
 int				BroadcastReplyMembers(Channel &channel, std::string reply);

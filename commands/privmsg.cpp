@@ -1,6 +1,6 @@
 #include "../irc.hpp"
 
-int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::string &target, std::string &message)
+int	CheckIfChannelExist(std::deque<Channel> &channels, Client &client,  std::string &target, std::string &message)
 {
 	//check the mods vector as well
 	// privileges too 
@@ -82,7 +82,7 @@ int GetParsedMessage(std::stringstream &buffer, std::string &message)
 	return 0;
 }
 
-int GetTargets(std::string &command, std::vector<std::string> &targets)
+int GetTargets(std::string &command, std::deque<std::string> &targets)
 {
 	std::stringstream buffer(command);
 	std::string temp;
@@ -98,7 +98,7 @@ int GetTargets(std::string &command, std::vector<std::string> &targets)
 	return 0;
 }
 
-void GetData(std::string &command, std::vector<std::string> &targets, std::string &message)
+void GetData(std::string &command, std::deque<std::string> &targets, std::string &message)
 {
 	std::stringstream buffer(command);
 	std::string placeholder;
@@ -132,9 +132,9 @@ void GetData(std::string &command, std::vector<std::string> &targets, std::strin
 	buffer.clear();
 }
 
-int Privmsg(std::deque<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command)
+int Privmsg(std::deque<Client> &clients, Client &client, std::deque<Channel> &channels, std::string command)
 {
-	std::vector<std::string> targets;
+	std::deque<std::string> targets;
 	std::string message;
 
 	GetData(command, targets, message);

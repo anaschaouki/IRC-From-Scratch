@@ -6,7 +6,7 @@ void	GetMessage(std::string &partMessage, std::string &chunk)
 	partMessage = chunk;
 }
 
-void	GetPartArgs(std::string &cmdline, std::vector<std::string> &toPart, std::string &partMessage)
+void	GetPartArgs(std::string &cmdline, std::deque<std::string> &toPart, std::string &partMessage)
 {
 	std::stringstream	stream(cmdline);
 	std::string			chunk;
@@ -25,7 +25,7 @@ void	GetPartArgs(std::string &cmdline, std::vector<std::string> &toPart, std::st
 }
 
 void	TryRemoveClientFromRequestedChannels
-(Client *client, std::vector<Channel> &channels, std::vector<std::string> &toPart, std::string &partMessage)
+(Client *client, std::deque<Channel> &channels, std::deque<std::string> &toPart, std::string &partMessage)
 {
 	(void)partMessage;
 	size_t	channelIndex = std::string::npos;
@@ -41,9 +41,9 @@ void	TryRemoveClientFromRequestedChannels
 	}
 }
 
-int	Part(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
+int	Part(Client *client, std::deque<Channel> &channels, std::string &cmdLine)
 {
-	std::vector<std::string>	toPart;
+	std::deque<std::string>	toPart;
 	std::string					partMessage;
 
 	GetPartArgs(cmdLine, toPart, partMessage);

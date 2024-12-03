@@ -15,8 +15,8 @@ class Client
         std::string recentCmd_;
         std::string serversHostname_;
 		std::string commandBuffer_;
-		std::vector<std::string> 	channelsInvitedTo_;
-		std::vector<std::string>	channelsJoined_;
+		std::deque<std::string> 	channelsInvitedTo_;
+		std::deque<std::string>	channelsJoined_;
     public:
         Client();
         Client(int socket);
@@ -30,8 +30,8 @@ class Client
         std::string	getrecentCmd();
         std::string GetHostname();
 		std::string	GetIpAddr();
-		std::vector<std::string> const&getChannelsInvitedTo() const;
-		std::vector<std::string> const &	GetChannelsJoined() const;
+		std::deque<std::string> const&getChannelsInvitedTo() const;
+		std::deque<std::string> const &	GetChannelsJoined() const;
 		std::string	GetCommandFromBuffer();
 		std::string GetCommandBuffer();
         void        setFd(int fd);

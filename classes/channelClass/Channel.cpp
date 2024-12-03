@@ -54,17 +54,17 @@ std::string const &	Channel::GetChannelTopic() const
 	return this->channelTopic_;
 }
 
-const std::vector<Client*>&	Channel::GetChannelMembers() const
+const std::deque<Client*>&	Channel::GetChannelMembers() const
 {
 	return this->channelMembers_;
 }
 
-const std::vector<Client*>&	Channel::GetChannelModerators() const
+const std::deque<Client*>&	Channel::GetChannelModerators() const
 {
 	return this->channelModerators_;
 }
 
-const std::vector<bool>&	Channel::GetChannelActiveModes() const
+const std::deque<bool>&	Channel::GetChannelActiveModes() const
 {
 	return this->channelActiveModes_;
 }

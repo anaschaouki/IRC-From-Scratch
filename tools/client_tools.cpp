@@ -26,7 +26,7 @@ int AddClient(Server &server, std::deque<Client> &clients)
 }
 
 
-void	RemoveClientFromChannel(Client &client, std::string channelName, std::vector<Channel> &channels)
+void	RemoveClientFromChannel(Client &client, std::string channelName, std::deque<Channel> &channels)
 {
 	size_t clientIndex = 0;
 
@@ -50,7 +50,7 @@ void	RemoveClientFromChannel(Client &client, std::string channelName, std::vecto
 	}
 }
 
-int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index)
+int RemoveClient(Server &server, std::deque<Client> &client, std::deque<Channel> &channels, int index)
 {    
     std::deque<Client>::iterator iter;
 

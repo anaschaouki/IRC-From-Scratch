@@ -43,7 +43,7 @@ char *Server::getBuffer()
 {
     return (buffer_);
 }
-std::vector<struct pollfd> &Server::getFdList()
+std::deque<struct pollfd> &Server::getFdList()
 {
     return (fdList_);
 }
@@ -69,7 +69,7 @@ void						Server::setFdList(struct pollfd &new_client)
 
 void                        Server::removeFd(int index)
 {
-    std::vector<struct pollfd>::iterator iter;
+    std::deque<struct pollfd>::iterator iter;
 
     iter = fdList_.begin() + (index);
     fdList_.erase(iter);

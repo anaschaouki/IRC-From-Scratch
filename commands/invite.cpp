@@ -16,10 +16,10 @@ void	giveAccessToCient(std::deque<Client> &clients, Client &client, Channel &cha
 	}
 }
 
-int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::deque<Client> &clients, std::vector<Channel> channels)
+int	ErrorHandler(std::string &nickName, std::string &channel, Client &client, std::deque<Client> &clients, std::deque<Channel> channels)
 {
-	std::vector<Client*> clientsInChannel;
-	std::vector<Client*> modsInChannel;
+	std::deque<Client*> clientsInChannel;
+	std::deque<Client*> modsInChannel;
 	int	ifChannelExist = FALSE;
 	int	ifUserOnChannel = FALSE;
 	int	ifUserAlreadyIn = FALSE;
@@ -105,7 +105,7 @@ int GetData(std::string &cmd, std::string &nickName, std::string &channel)
 	return 0;
 }
 
-int    Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd)
+int    Invite(Client &client, std::deque<Client> &clients, std::deque<Channel> &channels, std::string &cmd)
 {
     std::string nickName;
     std::string channel;

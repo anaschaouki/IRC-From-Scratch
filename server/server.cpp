@@ -7,7 +7,7 @@ int CheckForEndOfMessage(std::string buffer)
 	return FALSE;
 }
 
-int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vector<Channel> &channels)
+int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::deque<Channel> &channels)
 {
 	int			status;
 	char		buffer[1025];
@@ -63,7 +63,7 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 
 int InitiateServerLoop(Server &server, std::deque<Client> &clients)
 {
-	std::vector<Channel> channels;
+	std::deque<Channel> channels;
 	int status;
 
 	status = 0;

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   commands.cpp                                       :+:      :+:    :+:   */
+/*   nick.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: anchaouk <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/05/27 02:21:18 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/17 21:05:50 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/12/03 22:06:02 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,7 @@ int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t 
 }
 
 // duplicated nicks check for them (fixed)
-int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::string command, size_t index)
+int Nick(std::deque<Client> &clients, std::deque<Channel> &channels, std::string command, size_t index)
 {
 	std::stringstream buffer(command);
 	std::string nickName;

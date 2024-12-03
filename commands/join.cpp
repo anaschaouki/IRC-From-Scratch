@@ -17,7 +17,7 @@ void	SkipSpaces(std::stringstream &stream, std::string &chunk, char sep)
 	}
 }
 
-void	GetFields(std::vector<std::string> &args, std::string &chunk)
+void	GetFields(std::deque<std::string> &args, std::string &chunk)
 {
 	std::stringstream	stream(chunk);
 	std::string			arg;
@@ -30,7 +30,7 @@ void	GetFields(std::vector<std::string> &args, std::string &chunk)
 	chunk.clear();
 }
 
-void	GetJoinArgs(std::string &cmdline, std::vector<std::string> &channels, std::vector<std::string> &passwords)
+void	GetJoinArgs(std::string &cmdline, std::deque<std::string> &channels, std::deque<std::string> &passwords)
 {
 	std::stringstream	stream(cmdline);
 	std::string			chunk;
@@ -69,7 +69,7 @@ int	CheckValidChannelName(std::string &channelName)
 	return 0;
 }
 
-size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &channels)
+size_t	CheckChannelExistance(std::string &channelName, std::deque<Channel> &channels)
 {
 	for (size_t i = 0; i < channels.size(); i++)
 	{
@@ -79,7 +79,7 @@ size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &cha
 	return std::string::npos;
 }
 
-void	CreateChannelInstance(Client *client, std::vector<Channel> &channels, std::string channelName)
+void	CreateChannelInstance(Client *client, std::deque<Channel> &channels, std::string channelName)
 {
 	channels.push_back(Channel(channelName));
 	channels.back().JoinChannelAsModerator(client);
@@ -101,9 +101,9 @@ int	UserAlreadyInChannel(Client *client, Channel &channel)
 	return 0;
 }
 
-bool	IsClientInvited(Client *client, std::vector<std::string> channelsInvitedTo, std::string const &channelName)
+bool	IsClientInvited(Client *client, std::deque<std::string> channelsInvitedTo, std::string const &channelName)
 {
-	std::vector<std::string>::const_iterator	it;
+	std::deque<std::string>::const_iterator	it;
 
 	for (size_t i = 0; i < channelsInvitedTo.size(); i++)
 	{
@@ -138,7 +138,7 @@ void	AddUserToChannel(Client *client, Channel &channel, std::string givenPasswor
 }
 
 int	TryLaunchRequestedChannels
-(Client *client, std::vector<Channel> &channels, std::vector<std::string> &channelNames, std::vector<std::string> &channelPasswords)
+(Client *client, std::deque<Channel> &channels, std::deque<std::string> &channelNames, std::deque<std::string> &channelPasswords)
 {
 	(void)channelPasswords;
 	size_t	channelIndex = std::string::npos;
@@ -180,7 +180,7 @@ bool	IsEmptyChannel(Channel const &channel)
 	return channel.GetChannelPopulation() == 0 && std::cout << "Channel erased: " << channel.GetChannelName() << LF;
 }
 
-void	JoinNull(Client *client, std::vector<Channel> &channels)
+void	JoinNull(Client *client, std::deque<Channel> &channels)
 {
 	std::string	cmdLine;
 
@@ -196,10 +196,10 @@ void	JoinNull(Client *client, std::vector<Channel> &channels)
 }
 
 // Will be called in the command dispatcher
-int	Join(Client *client, std::vector<Channel>& channels, std::string &cmdLine)
+int	Join(Client *client, std::deque<Channel>& channels, std::string &cmdLine)
 {
-	std::vector<std::string>	channelNames;
-	std::vector<std::string>	channelPasswords;
+	std::deque<std::string>	channelNames;
+	std::deque<std::string>	channelPasswords;
 	
 	GetJoinArgs(cmdLine, channelNames, channelPasswords);
 	if (channelNames.empty())

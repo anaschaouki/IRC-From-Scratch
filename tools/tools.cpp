@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/12/03 20:56:42 by hlaadiou         ###   ########.fr       */
+/*   Updated: 2024/12/03 22:06:02 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,7 +110,7 @@ int	BroadcastReplyMembers(Channel &channel, std::string reply)
 	return 0;
 }
 
-// int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
+// int	BroadcastReplyForAll(Client &client, std::deque<Channel> &channels, std::string reply)
 // {
 // 	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
 // 	{
@@ -123,7 +123,7 @@ int	BroadcastReplyMembers(Channel &channel, std::string reply)
 // 	return 0;
 // }
 
-int	CheckIfReplySent(std::vector<std::string> &nickNames, std::string const &nickName)
+int	CheckIfReplySent(std::deque<std::string> &nickNames, std::string const &nickName)
 {
 	for (size_t i = 0; i < nickNames.size(); i++)
 	{
@@ -133,10 +133,10 @@ int	CheckIfReplySent(std::vector<std::string> &nickNames, std::string const &nic
 	return FALSE;
 }
 
-int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
+int	BroadcastReplyForAll(Client &client, std::deque<Channel> &channels, std::string reply)
 {
 	ssize_t						replySize;
-	std::vector<std::string>	nickNames;
+	std::deque<std::string>	nickNames;
 
 	replySize = reply.size();
 	nickNames.push_back(client.getNickName());

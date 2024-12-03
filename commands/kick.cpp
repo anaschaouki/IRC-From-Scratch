@@ -1,6 +1,6 @@
 #include "../irc.hpp"
 
-void	kickUser(std::vector<Channel> &channels, size_t index, std::map<std::string, int> &vars)
+void	kickUser(std::deque<Channel> &channels, size_t index, std::map<std::string, int> &vars)
 {
 	 if (vars["targetFlag"] == MEMBER)
 	 {
@@ -18,7 +18,7 @@ void	kickUser(std::vector<Channel> &channels, size_t index, std::map<std::string
 		channels.erase(channels.begin() + index);
 }
 
-int	ExecuteCommand(std::vector<Channel> &channels, size_t index, Client &client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
+int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client &client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
 {
 	std::string	kickReply;
 	kickReply = RPL_KICK(client.getNickName(), client.getUserName(), client.GetIpAddr(), targetName, reason);
@@ -55,7 +55,7 @@ void	InitVars(Channel &channel, Client &client, std::string targetName, std::map
 	}
 }
 
-int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
+int CheckForErrors(Client &client, std::deque<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
 {
 	int							channelExist = FALSE;
 	std::map<std::string, int>	vars;
@@ -83,7 +83,7 @@ int CheckForErrors(Client &client, std::vector<Channel> &channels, std::string &
 	return 0;
 }
 
-int	ParseUsers(std::string &user, std::vector<std::string> &users)
+int	ParseUsers(std::string &user, std::deque<std::string> &users)
 {
 	std::stringstream	buffer(user);
 	std::string			temp;
@@ -141,11 +141,11 @@ void ParseCommand(std::string &command, std::string &channel, std::string &user,
 		reason = "for no reason at all";
 }
 
-int Kick(std::string command, std::vector<Channel> &channels, Client &client)
+int Kick(std::string command, std::deque<Channel> &channels, Client &client)
 {
 	std::string channel;
 	std::string users;
-	std::vector<std::string> usersVec;
+	std::deque<std::string> usersVec;
 	std::string reason;
 
 	ParseCommand(command, channel, users, reason);

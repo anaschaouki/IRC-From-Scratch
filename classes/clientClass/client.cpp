@@ -127,7 +127,7 @@ std::string		Client::GetIpAddr()
 {
 	return ipAddr_;
 }
-std::vector<std::string> const& Client::getChannelsInvitedTo() const
+std::deque<std::string> const& Client::getChannelsInvitedTo() const
 {
 	return channelsInvitedTo_;
 }
@@ -144,14 +144,14 @@ void	Client::eraseChannelInvitedTo(std::string channelName)
 	}
 }
 
-std::vector<std::string> const & Client::GetChannelsJoined() const
+std::deque<std::string> const & Client::GetChannelsJoined() const
 {
 	return this->channelsJoined_;
 }
 
-bool	ChannelAlreadyJoined(std::vector<std::string> channelsJoined, std::string const &channelName)
+bool	ChannelAlreadyJoined(std::deque<std::string> channelsJoined, std::string const &channelName)
 {
-	std::vector<std::string>::const_iterator	it;
+	std::deque<std::string>::const_iterator	it;
 
 	for (size_t i = 0; i < channelsJoined.size(); i++)
 	{
