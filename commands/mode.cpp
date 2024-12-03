@@ -407,7 +407,7 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 			reply += modeMessage[1];
 		}
 		reply += CRLF;
-		BroadcastReply(channel,reply);
+		BroadcastReplyMembers(channel,reply);
 	}
 	return ;
 }

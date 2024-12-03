@@ -91,3 +91,4 @@ int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
 int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
 int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
 int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				BroadcastReplyMembers(Channel &channel, std::string reply);

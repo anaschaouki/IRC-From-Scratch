@@ -217,12 +217,12 @@ void	SendJoinReplies(Client *client, Channel *channel)
 
 	// 1- JOIN_MSG
 	joinMessage = COL + client->getNickName() + SPACE + "JOIN" + SPACE + channel->GetChannelName() + CRLF;
-	BroadcastReply(*channel, joinMessage);
+	BroadcastReplyMembers(*channel, joinMessage);
 	// 2- RPL_TOPIC + RPL_TOPICWHOTIME
 	if (!channel->GetChannelTopic().empty())
 	{
 		SendReply(*client, RPL_TOPIC(client->GetHostname(), client->getNickName(), channel->GetChannelName(), channel->GetChannelTopic()));
-		SendReply(*client, RPL_TOPICWHOTIME(client->GetHostname(), client->getNickName(), channel->GetChannelTopicChangedBy(), channel->GetChannelTopicChangedAt(), channel->GetChannelName()));
+		// SendReply(*client, RPL_TOPICWHOTIME(client->GetHostname(), client->getNickName(), channel->GetChannelTopicChangedBy(), channel->GetChannelTopicChangedAt(), channel->GetChannelName()));
 	}
 	// 3- RPL_NAMREPLY (hardcoded, cannot put it in macro) -- Most of the following code deals with formatting the reply --
 	namesReply = COL + client->GetHostname() + " 353 " + client->getNickName() + " = " + channel->GetChannelName() + SPACE + COL;
@@ -312,7 +312,7 @@ void	Channel::PartChannel(Client *client)
 		{
 			if (client == channelMembers_[i])
 			{
-				BroadcastReply(*this, partMessage);
+				BroadcastReplyMembers(*this, partMessage);
 				this->UnsetChannelMember(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
@@ -322,7 +322,7 @@ void	Channel::PartChannel(Client *client)
 		{
 			if (client == channelModerators_[i])
 			{
-				BroadcastReply(*this, partMessage);
+				BroadcastReplyMembers(*this, partMessage);
 				this->UnsetChannelModerator(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;

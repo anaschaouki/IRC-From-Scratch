@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/19 19:43:19 by hlaadiou         ###   ########.fr       */
+/*   Updated: 2024/12/03 20:56:42 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,6 +86,24 @@ int	BroadcastReply(Channel &channel, Client &client,  std::string reply)
 	{
 		if (channel.GetChannelModerators()[d] == &client)
 			continue;
+		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+			std::cerr << "Error: BroadcastReply" << std::endl;
+	}
+	return 0;
+}
+
+int	BroadcastReplyMembers(Channel &channel, std::string reply)
+{
+	ssize_t			replySize;
+
+	replySize = reply.size();
+	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
+	{
+		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+			std::cerr << "Error: BroadcastReply" << std::endl;
+	}
+	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
+	{
 		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
 			std::cerr << "Error: BroadcastReply" << std::endl;
 	}
