@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <deque>
 #include <arpa/inet.h>
+#include <time.h>
 
 #include "./classes/clientClass/client.hpp"
 #include "./classes/channelClass/Channel.hpp"
@@ -57,9 +58,9 @@ int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel
 int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, int index, std::string cmd, Server &server);
 int TryCommands(std::vector<Channel> &channel_list, std::deque<Client> &clients, Client &client, std::string command);
 
-int nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string nickname, size_t index);
-int user(Client &client, std::string data);
-int pass(std::deque<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
+int Nick(std::deque<Client> &client, std::vector<Channel> &channels, std::string nickname, size_t index);
+int User(Client &client, std::string data);
+int Pass(std::deque<Client> &client_cred, std::string nickname, size_t index, Server &server_info);
 
 // commands
 int Privmsg(std::deque<Client> &clients, Client &client, std::vector<Channel> &channels, std::string command);
@@ -70,7 +71,7 @@ int Kick(std::string command, std::vector<Channel> &channels, Client &client);
 int  Invite(Client &client, std::deque<Client> &clients, std::vector<Channel> &channels, std::string &cmd);
 
 int	RemoveUnwantedChars(std::string &cmd);
-int	BroadcastReply(Channel &channel, std::string reply);
+int	BroadcastReply(Channel &channel, Client &client,  std::string reply);
 int SendReply(Client &client, std::string errorMessage);
 
 int	Join(Client *client, std::vector<Channel> &channels, std::string &cmdLine);
@@ -87,5 +88,6 @@ int				SearchForClient(Channel &channel, std::string  target, size_t &index, int
 int 			GetInputAfterColon(std::stringstream &buffer, std::string &result);
 int				CheckIfClientExist(std::deque<Client> &clients, std::string nickName);
 int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
-int				StrToUpper(std::string &str);
+int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);
+int				ReturnClientIndex(std::deque<Client> &clients, std::string nickName);
 int				BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply);

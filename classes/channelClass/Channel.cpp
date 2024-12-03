@@ -86,7 +86,8 @@ std::string const &	Channel::GetChannelTopicChangedBy() const
 
 void	Channel::SetChannelTopicChangedAt(std::time_t timestamp)
 {
-	std::stringstream	stream(timestamp);
+	std::stringstream	stream;
+	stream << timestamp;
 	stream >> this->channelTopicChangedAt_;
 }
 

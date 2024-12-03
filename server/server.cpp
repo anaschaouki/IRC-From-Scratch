@@ -1,9 +1,17 @@
 #include "../irc.hpp"
 
+int CheckForEndOfMessage(std::string buffer)
+{
+	if (buffer.find('\n') != std::string::npos)
+		return TRUE;
+	return FALSE;
+}
+
 int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vector<Channel> &channels)
 {
-	int		status;
-	char	buffer[1024];
+	int			status;
+	char		buffer[1025];
+	std::string command;
 
 	status = 0;
 	for (size_t i = 1; i < server.getFdList().size(); i++)
@@ -14,18 +22,39 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 			if (status == 0)
 			{
 				std::cout << "Socket number " << server.getFdList()[i].fd << " disconnected." << std::endl;
-				close(server.getFdList()[i].fd);
 				RemoveClient(server, clients, channels,  i);
 			}
+			else if (status < 0)
+				std::cerr << "Error: recv failed" << std::endl;
 			else
 			{
 				buffer[status] = 0;
-				if (buffer[0] == '\n')
+				clients[i].SetCommandBuffer(buffer);
+				if (clients[i].GetCommandBuffer().size() > 510)
+				{
+					clients[i].ClearCommandBuffer();
+					return (SendError(clients[i], ERR_INPUTTOOLONG(clients[i].getNickName(), clients[i].GetHostname())));
+				}
+				if (CheckForEndOfMessage(clients[i].GetCommandBuffer()) == FALSE)
 					continue;
-				if (TryAuthCommands(clients, channels, i, buffer, server) == -1)
-					continue;
-				else if (TryCommands(channels, clients, clients[i], buffer) == -1)
-					continue;
+				else
+				{
+						std::cout  << "sender >" << clients[i].getNickName() << "< buffer >" << clients[i].GetCommandBuffer() << std::endl;
+						do
+						{
+							command.clear();
+							command = clients[i].GetCommandFromBuffer();
+							std::cout  << "sender >" << clients[i].getNickName() << "< command >" << command << std::endl;
+							if (!command.empty() && command[0] == '\n' && command.size() > 1)
+								continue;
+							else if (TryAuthCommands(clients, channels, i, command, server) == -1)
+								continue;
+							else if (TryCommands(channels, clients, clients[i], command) == -1)
+								continue;
+						}
+						while (!command.empty());
+					std::cout  << "sender >" << clients[i].getNickName() << "< command >" << command << std::endl;
+				}
 			}
 		}
 	}

@@ -16,7 +16,12 @@ int AddClient(Server &server, std::deque<Client> &clients)
 	client.SetIpAddr(addrInfo);
     clients.push_back(client);
 	delete addrInfo;
-	std::cout << "new client ip addr >" << client.GetIpAddr() << "<" << std::endl;
+		// for (size_t i = 0; i < clients.size(); i++)
+		// {
+		// 	std::cout << "-----------------------------------------------------------" << std::endl;
+		// 	std::cout << "client still in deque >" << clients[i].getNickName() << "<" << std::endl;
+		// 	std::cout << "-----------------------------------------------------------" << std::endl;
+		// }
     return 0;
 }
 
@@ -39,23 +44,20 @@ void	RemoveClientFromChannel(Client &client, std::string channelName, std::vecto
 				channels[i].GetChannelModerators()[clientIndex]->eraseChannelInvitedTo(channelName);
 				channels[i].UnsetChannelModerator(clientIndex);
 			}
-			BroadcastReply(channels[i], RPL_QUIT(client.GetHostname(), client.getNickName()));
+			BroadcastReply(channels[i], client, RPL_QUIT(client.getNickName(), client.getUserName(), client.GetIpAddr()));
 			break;
 		}
 	}
 }
 
 int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index)
-{
-    
+{    
     std::deque<Client>::iterator iter;
 
-   
     iter = client.begin() + index;
 	for (size_t i = 0; i < iter->GetChannelsJoined().size();i++)
-	{
 		RemoveClientFromChannel(*iter, iter->GetChannelsJoined()[i], channels);	
-	}
+	close(client[index].getFd());
     client.erase(iter);
     server.removeFd(index);
     return 0;

@@ -8,7 +8,7 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channels[i].GetChannelName() == target)
+		if (CapitalizeString(channels[i].GetChannelName()) == CapitalizeString(target))
 		{
 			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
@@ -23,7 +23,7 @@ int	CheckIfChannelExist(std::vector<Channel> &channels, Client &client,  std::st
 			if (userIn != TRUE)
 				SendError(client, ERR_CANNOTSENDTOCHAN(client.GetHostname(), client.getNickName(), target));
 			else
-				BroadcastReply(channels[i], RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), channels[i].GetChannelName(), message));
+				BroadcastReply(channels[i], client, RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), channels[i].GetChannelName(), message));
 			return TRUE;
 		}
 	}
@@ -35,7 +35,7 @@ int CheckIfTargetExist(std::deque<Client> &clients, Client &client, std::string 
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].getNickName() == target && clients[i].getUserAuth() == 1)
+		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(target) && clients[i].getUserAuth() == 1)
 		{
 			SendReply(clients[i], RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), target, message));
 			return TRUE;

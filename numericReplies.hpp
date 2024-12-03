@@ -16,16 +16,18 @@
 #define ERR_USERNOTINCHANNEL(hostname, channel) ":" + hostname + " 441 " + channel + " " + ":they aren't on that channel\r\n"
 
 #define RPL_INVITING(hostname, inviting, invited, channel) ":" + hostname + " 341 " + inviting + " " + invited + " " + channel + " :Inviting " + invited + " to " + channel + "\r\n"
-#define RPL_INVITE(nick, username, clienthostname, invited, channel) ":" + nick + "!" + username + "@" + clienthostname + " INVITE " + invited + " :" + channel + "\r\n"
 #define ERR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
 #define ERR_USERONCHANNEL(hostname, channel, nick) ":" + hostname + " 443 " + nick + " " + channel + " :is already on channel\r\n"
 
-#define ERR_INPUTTOOLONG(nick, hostname) ":" + hostname + " 417 " + nick + " :Input line was too long !\r\n"
 
+//fix
 #define RPL_VIEWTIME(hostname, nick, channel, time) ":" + hostname + " 333 " + nick + " " + channel + " " + nick + " " + time + "\r\n"
+#define ERR_INPUTTOOLONG(nick, hostname) ":" + hostname + " 417 " + nick + " :Input line was too long !\r\n" // if above 512 chars
+#define RPL_TOPICBROADCAST(hostName, nickName, userName, channel, topic) ":" + nickName + "!~" + userName + "@" + hostName + " TOPIC " + channel + " " + topic + "\r\n"
 
-#define RPL_KICK(hostname, sender, toBeKicked, message) ":" + sender + "!~@" + hostname + " KICK " + toBeKicked + " :" + message + "\r\n"
-#define RPL_QUIT(hostname, client) ":" + client + "!~@" + hostname + " QUIT " + ": Gone to have lunch" + "\r\n"
+#define RPL_INVITE(nickName, username, ipAddr, invited, channel) ":" + nickName + "!~" + username + "@" + ipAddr + " INVITE " + invited + " :" + channel + "\r\n"
+#define RPL_KICK(nickName, userName, ipAddr, toBeKicked, message) ":" + nickName + "!~" + userName + "@" + ipAddr + " KICK " + toBeKicked + " :" + message + "\r\n"
+#define RPL_QUIT(nickName, userName, ipAddr) ":" + nickName + "!~" + userName + "@" + ipAddr + " QUIT " + ": Gone to have lunch" + "\r\n"
 
 // Done replies
 
@@ -50,14 +52,13 @@
 #define ERR_NOSUCHCHANNEL(hostname, nick, channel) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
 
 // topic replies
-#define RPL_TOPICBROADCAST(hostName, nickName, userName, channel, topic) ":" + nickName + "!~" + userName + "@" + hostName + " TOPIC " + channel + " " + topic + "\r\n"
 #define RPL_NOTOPIC(hostname, nickname, channel) ":" + hostname + " 331 " + nickname + " " + channel + " :No topic is set\r\n"
 #define RPL_TOPIC(hostName, nickName, channel, topic) ":" + hostName + " 332 " + nickName + " " + channel + " :" + topic + "\r\n"
-#define RPL_TOPICWHOTIME(hostName, nickName, userName, time, channelName) ":" + hostName + " 333 " + nickName + " " + channelName + " " + nickName + "!~" + userName + "@" + hostName + " " + time + "\r\n"
+#define RPL_TOPICWHOTIME(hostName, nickName, userName, ipAddr, timeStamp, channelName) ":" + hostName + " 333 " + nickName + " " + channelName + " " + nickName + "!~" + userName + "@" + ipAddr + " " + timeStamp + "\r\n"
 #define RPL_SETTOPIC(nickName, hostName, userName, channel, topic) ":" + nickName + "!~" + userName + "@" + hostname + " TOPIC " + channel + " :" + topic + "\r\n"
 
 //privmsg
-#define RPL_SENDMSG(nickName, userName, clientHostName, target, message) ":" + nickName + "!~" + userName + "@" + clientHostName + " PRIVMSG " + target + " :"+ message +  "\r\n"
+#define RPL_SENDMSG(nickName, userName, clientHostName, target, message) ":" + nickName + "!~" + userName + "@" + clientHostName + " PRIVMSG " + target + " :"+ message + "\r\n"
 #define ERR_NORECIPIENT(hostname, nickname,  command) ":" + hostname + " 411 " + nickname + " :No recipient given " + "(" + command + ")\r\n"
 #define ERR_NOTEXTTOSEND(hostname, nickname) ":" + hostname + " 412 " + nickname + " :No text to send" + "\r\n" 
 
@@ -67,7 +68,8 @@
 #define ERR_NEEDMOREPARAMS(nick, hostname, command) ":" + hostname + " 461 " + nick + " " + command + " :Not enough parameters\r\n"
 #define ERR_ALREADYREGISTERED(nick, hostname) ":" + hostname + " 462 " + nick + " :Unauthorized command (already registered)\r\n"
 #define ERR_NOTREGISTERED(nick, hostname) ":" + hostname + " 451 " + nick + " :You have not registered\r\n"
-
+#define ERR_USERINVALID(hostName, nickName) ":" + hostName + " NOTICE " + nickName + " : Your username is invalid. Please make sure that your username contains only alphanumeric characters." + "\r\n"
+#define ERR_REALNAMEINVALID(hostName, nickName) ":" + hostName + " NOTICE " + nickName + " : Your realname is invalid. Please make sure that your realname contains only alphanumeric characters." + "\r\n"
 
 #define ERR_TOOMANYCHANNELS(hostname, nickname, channel) COL + hostname + " 405 " + nickname + SPACE + channel + SPACE + COL + "You have joined too many channels" + CRLF
 #define ERR_BADCHANNELKEY(hostname, nickname, channel) COL + hostname + " 475 " + nickname + SPACE + channel + SPACE + COL + "Cannot join channel (+k)" + CRLF

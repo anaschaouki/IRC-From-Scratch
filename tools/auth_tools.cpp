@@ -24,9 +24,9 @@ int checkIfAuthComplete(Client &client)
 
 int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, int index, std::string cmd, Server &server)
 {
-	std::string command;
 	RemoveUnwantedChars(cmd);
 	std::stringstream	buffer(cmd);
+	std::string 		command;
 	int					status = -1;
 
 	while (getline(buffer, command, ' ')) // handles this case "  pass"
@@ -36,15 +36,15 @@ int TryAuthCommands(std::deque<Client> &client, std::vector<Channel> channels, i
 	}
 	if (command.empty())
 		return -1;
-	StrToUpper(command);
+	command = CapitalizeString(command);
 	if (command != "PASS" && client[index].getPassValid() == 0)
 		return (SendError(client[index], ERR_NOTREGISTERED(client[index].getNickName(), client[index].GetHostname())));
 	if (command == "NICK") // ongoing
-		nick(client, channels, cmd, index);
+		Nick(client, channels, cmd, index);
 	else if (command == "USER") // still needs testing
-		user(client[index], cmd);
+		User(client[index], cmd);
 	else if (command == "PASS") // no bugs so far
-		pass(client, cmd, index, server);
+		Pass(client, cmd, index, server);
 	else
 		status = 0;
 	if (client[index].getUserAuth() == 0)

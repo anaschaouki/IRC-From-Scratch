@@ -39,10 +39,24 @@ sockaddr_in *CreateServerAddress(int port)
 int SendError(Client &client, std::string errorMessage)
 {
 	ssize_t buffLen;
+	int returnStatus;
 
 	buffLen = errorMessage.size();
-	if (send(client.getFd(), errorMessage.c_str(), buffLen, 0) != buffLen)
+	returnStatus = send(client.getFd(), errorMessage.c_str(), buffLen, 0);
+
+	if (returnStatus != buffLen)
 		std::cerr << "Error: failed to send error to client" << std::endl;
+	else if (returnStatus == SIGPIPE)
+	{
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+		std::cerr << "siiiiiiiiiggg" << std::endl;
+	}
 	return -1;
 }
 
@@ -51,37 +65,86 @@ int SendReply(Client &client, std::string errorMessage)
 	ssize_t buffLen;
 
 	buffLen = errorMessage.size();
-	if (send(client.getFd(), errorMessage.c_str(), buffLen, 0) != buffLen)
+	if (send(client.getFd(), errorMessage.c_str(), buffLen, SO_NOSIGPIPE) != buffLen)
 		std::cerr << "Error: failed to send error to client" << std::endl;
 	return -1;
 }
 
-int	BroadcastReply(Channel &channel, std::string reply)
+int	BroadcastReply(Channel &channel, Client &client,  std::string reply)
 {
 	ssize_t			replySize;
 
 	replySize = reply.size();
 	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
 	{
-		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, 0) != replySize) // fix reply
-			std::cerr << "Error: cannot send kick reason" << std::endl;
+		if (channel.GetChannelMembers()[d] == &client)
+			continue;
+		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+			std::cerr << "Error: BroadcastReply" << std::endl;
 	}
 	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
-		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, 0) != replySize)
-			std::cerr << "Error: cannot send kick reason" << std::endl;
+		if (channel.GetChannelModerators()[d] == &client)
+			continue;
+		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+			std::cerr << "Error: BroadcastReply" << std::endl;
 	}
 	return 0;
 }
 
+// int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
+// {
+// 	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
+// 	{
+// 		for (size_t j = 0; j < channels.size(); j++)
+// 		{
+// 			if (client.GetChannelsJoined()[i] == channels[j].GetChannelName())
+// 					BroadcastReply(channels[j], client, reply);
+// 		}
+// 	}	
+// 	return 0;
+// }
+
+int	CheckIfReplySent(std::vector<std::string> &nickNames, std::string const &nickName)
+{
+	for (size_t i = 0; i < nickNames.size(); i++)
+	{
+		if (nickNames[i] == nickName)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 int	BroadcastReplyForAll(Client &client, std::vector<Channel> &channels, std::string reply)
 {
+	ssize_t						replySize;
+	std::vector<std::string>	nickNames;
+
+	replySize = reply.size();
+	nickNames.push_back(client.getNickName());
 	for (size_t i = 0; i < client.GetChannelsJoined().size();i++)
 	{
 		for (size_t j = 0; j < channels.size(); j++)
 		{
 			if (client.GetChannelsJoined()[i] == channels[j].GetChannelName())
-					BroadcastReply(channels[j], reply);
+			{
+				for (size_t d = 0; d < channels[j].GetChannelMembers().size(); d++)
+				{
+					if (CheckIfReplySent(nickNames, channels[j].GetChannelMembers()[d]->getNickName()) == TRUE)
+						continue;
+					if (send(channels[j].GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+						std::cerr << "Error: BroadcastReplyToall" << std::endl;
+					nickNames.push_back(channels[j].GetChannelMembers()[d]->getNickName());
+				}
+				for (size_t d = 0; d < channels[j].GetChannelModerators().size(); d++)
+				{
+					if (CheckIfReplySent(nickNames, channels[j].GetChannelModerators()[d]->getNickName()) == TRUE)
+						continue;
+					if (send(channels[j].GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
+							std::cerr << "Error: BroadcastReplyToall" << std::endl;
+					nickNames.push_back(channels[j].GetChannelModerators()[d]->getNickName());
+				}
+			}
 		}
 	}	
 	return 0;
@@ -93,7 +156,7 @@ int	SearchForClient(Channel &channel, std::string  target, size_t &index, int fl
 	{
 		for (size_t i = 0; i < channel.GetChannelMembers().size();i++)
 		{
-			if (channel.GetChannelMembers()[i]->getNickName() == target)
+			if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(target))
 			{
 				index = i;
 	   			return TRUE;
@@ -104,7 +167,7 @@ int	SearchForClient(Channel &channel, std::string  target, size_t &index, int fl
 	{
 		for (size_t i = 0; i < channel.GetChannelModerators().size();i++)
 		{
-			if (channel.GetChannelModerators()[i]->getNickName() == target)
+			if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(target))
 			{
 				index = i;
 		   		return TRUE;
@@ -133,7 +196,7 @@ int	CheckIfClientExist(std::deque<Client> &clients, std::string nickName)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
-		if (clients[i].getUserAuth() == 1 && clients[i].getNickName() == nickName)
+		if (clients[i].getUserAuth() == 1 && CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickName))
 			return TRUE;
 	}
 	return FALSE;
@@ -143,15 +206,8 @@ int	ReturnClientIndex(std::deque<Client> &clients, std::string nickName)
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (clients[i].getNickName() == nickName)
+		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickName))
 			return i;
 	}
 	return -1;
-}
-
-int	StrToUpper(std::string &str)
-{
-	for (size_t i = 0; i < str.size(); i++)
-		str[i] = toupper(str[i]);
-	return 0;
 }
