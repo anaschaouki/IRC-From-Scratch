@@ -22,8 +22,8 @@ class	Channel
 		std::string const & GetChannelTopic() const;
 		const std::vector<Client*>& GetChannelMembers() const;
 		const std::vector<Client*>& GetChannelModerators() const;
-		unsigned long	GetChannelUserLimit() const;
-		unsigned long	GetChannelPopulation() const;
+		std::string const	GetChannelUserLimit() const;
+		unsigned long		GetChannelPopulation() const;
 		const std::vector<bool>&	GetChannelActiveModes() const;
 		std::string const &	GetChannelCreatedAt() const;
 		std::string const &	GetChannelTopicChangedAt() const;
@@ -46,6 +46,7 @@ class	Channel
 
 		void	JoinChannel(Client *client);
 		void	JoinChannel(Client *client, std::string const & providedKey);
+		void	JoinChannelAsModerator(Client *client);
 		void	PartChannel(Client *client);
 
 	private:

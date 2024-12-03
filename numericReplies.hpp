@@ -7,13 +7,6 @@
 	command     = 1*letter / 3digit
 	params      = *( SPACE middle ) [ SPACE ":" trailing ]
 	crlf        = "\r\n"
-
--- The numeric replies defined in this file are the following :
-	PART : 461, 403, 442
-	JOIN : 461, 403, 405, 475, 471, 473, 476, 332, 333, 353, 366
-	MODE : 401, 502, 221, 501, 403, 324, 329, 482
-
-353, 366 : will be implemented internally
 */
 
 #define SPACE	'\x20'

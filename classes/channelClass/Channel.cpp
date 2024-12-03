@@ -9,8 +9,10 @@ Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
 														channelActiveModes_(4, false)
 {
 	std::time_t	creationTime = std::time(NULL);
-	std::stringstream stream(creationTime);
+	std::stringstream stream;
+	stream << creationTime;
 	stream >> this->channelCreatedAt_;
+	this->channelActiveModes_[TOPIC] = true;
 }
 
 Channel::~Channel() {
@@ -22,9 +24,14 @@ size_t	Channel::GetChannelId() const
 	return this->channelId_;
 }
 
-unsigned long	Channel::GetChannelUserLimit() const
+std::string	const	Channel::GetChannelUserLimit() const
 {
-	return this->channelUserLimit_;
+	std::stringstream	stream;
+	std::string			strLimit;
+
+	stream << this->channelUserLimit_;
+	stream >> strLimit;
+	return strLimit;
 }
 
 unsigned long	Channel::GetChannelPopulation() const
@@ -199,6 +206,7 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 
 /*
 Sends the following replies upon successful join
+JOIN_MSG - RPL_TOPIC - RPL_TOPICWHOTIME - RPL_NAMERPLY - RPL_ENDOFNAMES
 */
 void	SendJoinReplies(Client *client, Channel *channel)
 {
@@ -207,11 +215,14 @@ void	SendJoinReplies(Client *client, Channel *channel)
 	std::string	endOfNames;
 
 	// 1- JOIN_MSG
-	joinMessage = COL + client->getNickName() + SPACE + "JOIN" + SPACE + '#' + channel->GetChannelName() + CRLF;
-	SendReply(*client, joinMessage);
-	// 2- RPL_TOPIC
+	joinMessage = COL + client->getNickName() + SPACE + "JOIN" + SPACE + channel->GetChannelName() + CRLF;
+	BroadcastReply(*channel, joinMessage);
+	// 2- RPL_TOPIC + RPL_TOPICWHOTIME
 	if (!channel->GetChannelTopic().empty())
+	{
 		SendReply(*client, RPL_TOPIC(client->GetHostname(), client->getNickName(), channel->GetChannelName(), channel->GetChannelTopic()));
+		SendReply(*client, RPL_TOPICWHOTIME(client->GetHostname(), client->getNickName(), channel->GetChannelTopicChangedBy(), channel->GetChannelTopicChangedAt(), channel->GetChannelName()));
+	}
 	// 3- RPL_NAMREPLY (hardcoded, cannot put it in macro) -- Most of the following code deals with formatting the reply --
 	namesReply = COL + client->GetHostname() + " 353 " + client->getNickName() + " = " + channel->GetChannelName() + SPACE + COL;
 	for (size_t i = 0; i < channel->GetChannelModerators().size(); i++)
@@ -231,9 +242,15 @@ void	SendJoinReplies(Client *client, Channel *channel)
 	namesReply += CRLF;
 	SendReply(*client, namesReply);
 	// 4- RPL_ENDOFNAMES
-	endOfNames = COL + client->GetHostname() + " 366 " + client->getNickName() + SPACE + channel->GetChannelName() + SPACE + COL + "End of /NAMES list" + CRLF;
+	endOfNames = COL + client->GetHostname() + " 366 " + client->getNickName() + SPACE + channel->GetChannelName() + SPACE + COL + "End of NAMES list" + CRLF;
 	SendReply(*client, endOfNames);
 	return ;
+}
+
+void	Channel::JoinChannelAsModerator(Client *client)
+{
+	this->SetChannelModerator(client);
+	SendJoinReplies(client, this);
 }
 
 // Joins a client to a channel when a key is not needed.
@@ -245,6 +262,8 @@ void	Channel::JoinChannel(Client *client)
 			this->SetChannelMember(client);
 		else
 		{
+			// Error reply 471
+			SendError(*client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
 			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
 			return ;
 		}
@@ -283,12 +302,16 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 
 void	Channel::PartChannel(Client *client)
 {
+	std::string	partMessage;
+
+	partMessage = COL + client->getNickName() + " PART " + this->GetChannelName() + CRLF;
 	if (client && client->getUserAuth() == 1)
 	{
 		for (size_t i = 0; i < this->channelMembers_.size(); i++)
 		{
 			if (client == channelMembers_[i])
 			{
+				BroadcastReply(*this, partMessage);
 				this->UnsetChannelMember(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
@@ -298,6 +321,7 @@ void	Channel::PartChannel(Client *client)
 		{
 			if (client == channelModerators_[i])
 			{
+				BroadcastReply(*this, partMessage);
 				this->UnsetChannelModerator(i);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;

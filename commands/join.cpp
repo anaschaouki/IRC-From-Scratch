@@ -81,10 +81,8 @@ size_t	CheckChannelExistance(std::string &channelName, std::vector<Channel> &cha
 
 void	CreateChannelInstance(Client *client, std::vector<Channel> &channels, std::string channelName)
 {
-	// Password will be set later when MODE is implemented.
 	channels.push_back(Channel(channelName));
-	// This might be moved to the Channel's constructor
-	channels.back().SetChannelModerator(client);
+	channels.back().JoinChannelAsModerator(client);
 	std::cout << client->getNickName() << " created and joined as moderator " << channels.back().GetChannelName() << "[ Channel ID: " << channels.back().GetChannelId() << " ]\n"; // Debug mode
 }
 

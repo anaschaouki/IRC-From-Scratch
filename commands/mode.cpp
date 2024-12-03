@@ -278,7 +278,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 	modesParams.pop();
 }
 
-void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::vector<std::string> &modeMessage)
 {
 	unsigned long 	i = 0;
 	const char		*str = NULL;
@@ -291,6 +291,9 @@ void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams
 		i = strtoul(str, &end, 10);
 		channel.SetChannelUserLimit(i);
 		channel.SetChannelLimitMode(true);
+		if (!modeMessage[1].empty())
+			modeMessage[1] += SPACE;
+		modeMessage[1] += modesParams.front();
 		modesParams.pop();
 	}
 	else
@@ -298,14 +301,20 @@ void	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams
 		channel.SetChannelUserLimit(ULONG_MAX);
 		channel.SetChannelLimitMode(false);
 	}
+// Contributing to the global MODE message (user limit)
+	modeMessage[0] += pm;
+	modeMessage[0] += 'l';
 }
 
-void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::vector<std::string> &modeMessage)
 {
 	if (pm == '+')
 	{
 		channel.SetChannelKey(modesParams.front());
 		channel.SetKeyRequiredMode(true);
+		if (!modeMessage[1].empty())
+			modeMessage[1] += SPACE;
+		modeMessage[1] += modesParams.front();
 		modesParams.pop();
 	}
 	else
@@ -313,26 +322,53 @@ void	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesPar
 		channel.SetChannelKey("");
 		channel.SetKeyRequiredMode(false);
 	}
+	// Contributing to the global MODE message (key restriction)
+	modeMessage[0] += pm;
+	modeMessage[0] += 'k';
 }
 
-void	ApplyInviteOnlyMode(Channel &channel, char pm)
+void	ApplyInviteOnlyMode(Channel &channel, char pm, std::vector<std::string> &modeMessage)
 {
+	bool	statusChange = false;
+	
 	if (pm == '+')
-		channel.SetInviteOnlyMode(true);
+		statusChange = channel.SetInviteOnlyMode(true);
 	else
-		channel.SetInviteOnlyMode(false);
+		statusChange = channel.SetInviteOnlyMode(false);
+	// Contributing to the global MODE message (invite only restriction)
+	if (statusChange)
+	{
+		modeMessage[0] += pm;
+		modeMessage[0] += 'i';
+	}
+	return ;
 }
 
-void	ApplyTopicRestrictionMode(Channel &channel, char pm)
+void	ApplyTopicRestrictionMode(Channel &channel, char pm, std::vector<std::string> &modeMessage)
 {
+	bool	statusChange = false;
 	if (pm == '+')
-		channel.SetTopicRestrictionMode(true);
+		statusChange = channel.SetTopicRestrictionMode(true);
 	else
-		channel.SetTopicRestrictionMode(false);
+		statusChange = channel.SetTopicRestrictionMode(false);
+	// Contributing to the global MODE message (topic restriction)
+	if (statusChange)
+	{
+		modeMessage[0] += pm;
+		modeMessage[0] += 't';
+	}
+	return ;
 }
 
 void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
 {
+	std::vector<std::string> modeMessage;
+	std::string	reply;
+	bool	isSet = false;
+
+	reply = COL + client->getNickName() + " MODE " + channel.GetChannelName() + SPACE;
+	modeMessage.push_back(""); // Mode String
+	modeMessage.push_back(""); // Mode Params
 	while (!modesToApply.empty())
 	{
 		switch (modesToApply.front()[1])
@@ -341,16 +377,20 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0]);
 				break;
 			case 'l':
-				ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0]);
+				ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0], modeMessage);
+				isSet = true;
 				break;
 			case 'k':
-				ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0]);
+				ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0], modeMessage);
+				isSet = true;
 				break;
 			case 'i':
-				ApplyInviteOnlyMode(channel, modesToApply.front()[0]);
+				ApplyInviteOnlyMode(channel, modesToApply.front()[0], modeMessage);
+				isSet = true;
 				break;
 			case 't':
-				ApplyTopicRestrictionMode(channel, modesToApply.front()[0]);
+				ApplyTopicRestrictionMode(channel, modesToApply.front()[0], modeMessage);
+				isSet = true;
 				break;
 			default:
 				SendError(*client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
@@ -358,6 +398,18 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 		}
 		modesToApply.pop();
 	}
+	if (isSet)
+	{
+		reply += modeMessage[0];
+		if (!modeMessage[1].empty())
+		{
+			reply += SPACE;
+			reply += modeMessage[1];
+		}
+		reply += CRLF;
+		BroadcastReply(channel,reply);
+	}
+	return ;
 }
 
 void	TryApplyModes(Client *client, Channel &channel, std::queue<std::string> &modesToApply, std::queue<std::string> &modesParams)
@@ -368,8 +420,8 @@ void	TryApplyModes(Client *client, Channel &channel, std::queue<std::string> &mo
 
 void	SendActiveModesReply(Client *client, Channel &channel)
 {
-	std::string	modes("+");
-	std::string params;
+	std::string			modes("+");
+	std::string			params;
 
 	if (channel.GetChannelActiveModes()[KEY])
 	{
@@ -380,18 +432,19 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	{
 		modes += 'l';
 		if (!params.empty())
-		 params += SPACE;
+			params += SPACE;
 		params += channel.GetChannelUserLimit();
 	}
 	if (channel.GetChannelActiveModes()[INVITE])
 		modes += 'i';
-	params += 'n';
+	modes += 'n';
 	if (channel.GetChannelActiveModes()[TOPIC])
 		modes += 't';
-	// Reply 324
+	// Reply 324 RPL_CHANNELMODEIS
 	SendReply(*client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
-	// Reply 329
+	// Reply 329 RPL_CREATIONTIME
 	SendReply(*client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
+	std::cout << "Channel created at: " << channel.GetChannelCreatedAt() << LF;
 }
 
 int	Mode(Client *client, std::vector<Channel> &channels, std::string &cmdLine)
