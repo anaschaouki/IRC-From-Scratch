@@ -100,7 +100,7 @@ int User(Client &client, std::string command)
 		client.setUserName(userName);
 		client.setRealName(realName);
 	}
-	std::cout << "user = " << client.getUserName() << std::endl;
-	std::cout << "real= " << client.getRealName() << std::endl;
+	// std::cout << "user = " << client.getUserName() << std::endl;
+	// std::cout << "real= " << client.getRealName() << std::endl;
 	return 0;
 }

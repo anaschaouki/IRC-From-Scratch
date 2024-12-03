@@ -16,6 +16,12 @@ int AddClient(Server &server, std::deque<Client> &clients)
 	client.SetIpAddr(addrInfo);
     clients.push_back(client);
 	delete addrInfo;
+		// for (size_t i = 0; i < clients.size(); i++)
+		// {
+		// 	std::cout << "-----------------------------------------------------------" << std::endl;
+		// 	std::cout << "client still in deque >" << clients[i].getNickName() << "<" << std::endl;
+		// 	std::cout << "-----------------------------------------------------------" << std::endl;
+		// }
     return 0;
 }
 
@@ -45,16 +51,13 @@ void	RemoveClientFromChannel(Client &client, std::string channelName, std::vecto
 }
 
 int RemoveClient(Server &server, std::deque<Client> &client, std::vector<Channel> &channels, int index)
-{
-    
+{    
     std::deque<Client>::iterator iter;
 
-   
     iter = client.begin() + index;
 	for (size_t i = 0; i < iter->GetChannelsJoined().size();i++)
-	{
 		RemoveClientFromChannel(*iter, iter->GetChannelsJoined()[i], channels);	
-	}
+	close(client[index].getFd());
     client.erase(iter);
     server.removeFd(index);
     return 0;

@@ -22,7 +22,6 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 			if (status == 0)
 			{
 				std::cout << "Socket number " << server.getFdList()[i].fd << " disconnected." << std::endl;
-				close(server.getFdList()[i].fd);
 				RemoveClient(server, clients, channels,  i);
 			}
 			else if (status < 0)
@@ -40,15 +39,21 @@ int CheckClientsActivity(Server &server, std::deque<Client> &clients, std::vecto
 					continue;
 				else
 				{
-					command = clients[i].GetCommandFromBuffer();
-					std::cout  << "command >" << command << std::endl;
-					std::cout  << "sender >" << clients[i].getNickName() << std::endl;
-					if (command[0] == '\n' && command.size() > 1)
-						continue;
-					if (TryAuthCommands(clients, channels, i, command, server) == -1)
-						continue;
-					else if (TryCommands(channels, clients, clients[i], command) == -1)
-						continue;
+						std::cout  << "sender >" << clients[i].getNickName() << "< buffer >" << clients[i].GetCommandBuffer() << std::endl;
+						do
+						{
+							command.clear();
+							command = clients[i].GetCommandFromBuffer();
+							std::cout  << "sender >" << clients[i].getNickName() << "< command >" << command << std::endl;
+							if (!command.empty() && command[0] == '\n' && command.size() > 1)
+								continue;
+							else if (TryAuthCommands(clients, channels, i, command, server) == -1)
+								continue;
+							else if (TryCommands(channels, clients, clients[i], command) == -1)
+								continue;
+						}
+						while (!command.empty());
+					std::cout  << "sender >" << clients[i].getNickName() << "< command >" << command << std::endl;
 				}
 			}
 		}

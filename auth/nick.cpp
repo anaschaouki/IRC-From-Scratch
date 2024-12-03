@@ -93,7 +93,7 @@ int Nick(std::deque<Client> &clients, std::vector<Channel> &channels, std::strin
 					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
 			}
 			clients[index].setNickName(nickName);
-			std::cout << "Your are known now as>" << nickName << "<" << std::endl;
+			// std::cout << "Your are known now as>" << nickName << "<" << std::endl;
 		}
 	}
 	return 0;
