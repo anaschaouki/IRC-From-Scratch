@@ -421,7 +421,7 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	std::string			modes("+");
 	std::string			params;
 
-	if (channel.GetChannelActiveModes()[KEY])
+	if (channel.GetChannelActiveModes()[KEY] && UserAlreadyInChannel(client, channel))
 	{
 		modes += 'k';
 		params += channel.GetChannelKey();
