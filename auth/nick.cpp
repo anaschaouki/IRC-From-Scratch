@@ -12,15 +12,15 @@
 
 #include "../irc.hpp"
 
-int	CheckForDups(std::deque<Client> clients, int index, std::string nickname)
+int	CheckForDups(std::deque<Client*> &clients, int index, std::string nickname)
 {
 	for (size_t i = 0; i < clients.size();i++)
 	{
-		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(nickname))
+		if (CapitalizeString(clients[i]->getNickName()) == CapitalizeString(nickname))
 		{
 			if (&clients[i] == &clients[index])
 				return 1;
-			SendError(clients[index], ERR_NICKNAMEINUSE(clients[index].getNickName(), clients[index].GetHostname()));
+			SendError(clients[index], ERR_NICKNAMEINUSE(clients[index]->getNickName(), clients[index]->GetHostname()));
 			return 1;
 		}
 	}
@@ -44,7 +44,7 @@ int	checkFirstCharacter(char c)
 
 }
 
-int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t index, std::string &nickName)
+int	ParseCommand(std::stringstream &buffer, std::deque<Client*> &clients, size_t index, std::string &nickName)
 {
 	std::string placeholder;
 
@@ -61,20 +61,20 @@ int	ParseCommand(std::stringstream &buffer, std::deque<Client> &clients, size_t 
 			break;
 	}
 	if (placeholder.empty())
-		return (SendError(clients[index], ERR_NONICKNAMEGIVEN(clients[index].getNickName(), clients[index].GetHostname())));
+		return (SendError(clients[index], ERR_NONICKNAMEGIVEN(clients[index]->getNickName(), clients[index]->GetHostname())));
 	if (checkFirstCharacter(placeholder[0]) != 0)
-		return (SendError(clients[index], ERR_ERRONEUSNICKNAME(placeholder, clients[index].GetHostname())));
+		return (SendError(clients[index], ERR_ERRONEUSNICKNAME(placeholder, clients[index]->GetHostname())));
 	for (size_t i = 1; i < placeholder.size(); i++)
 	{
 		if (checkParsedCharacter(placeholder[i]) == -1)
-			return (SendError(clients[index],  ERR_ERRONEUSNICKNAME(placeholder, clients[index].GetHostname())));
+			return (SendError(clients[index],  ERR_ERRONEUSNICKNAME(placeholder, clients[index]->GetHostname())));
 	}
 	nickName = placeholder;
 	return 0;
 }
 
 // duplicated nicks check for them (fixed)
-int Nick(std::deque<Client> &clients, std::deque<Channel> &channels, std::string command, size_t index)
+int Nick(std::deque<Client*> &clients, std::deque<Channel> &channels, std::string command, size_t index)
 {
 	std::stringstream buffer(command);
 	std::string nickName;
@@ -82,17 +82,17 @@ int Nick(std::deque<Client> &clients, std::deque<Channel> &channels, std::string
 	if (ParseCommand(buffer, clients, index, nickName) == 0)
 	{
 		if (nickName.size() > 9)
-			return(SendError(clients[index], ERR_ERRONEUSNICKNAME(nickName, clients[index].GetHostname())));
+			return(SendError(clients[index], ERR_ERRONEUSNICKNAME(nickName, clients[index]->GetHostname())));
 		if (CheckForDups(clients, index, nickName) == 0)
 		{
-			if (clients[index].getNickName() != "*" && clients[index].getUserAuth() == 1)
+			if (clients[index]->getNickName() != "*" && clients[index]->getUserAuth() == 1)
 			{
-				if (clients[index].GetChannelsJoined().size() == 0)
-					SendReply(clients[index], RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+				if (clients[index]->GetChannelsJoined().size() == 0)
+					SendReply(clients[index], RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
 				else
-					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index].getNickName(), clients[index].getUserName(), clients[index].GetIpAddr(), nickName));
+					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
 			}
-			clients[index].setNickName(nickName);
+			clients[index]->setNickName(nickName);
 			// std::cout << "Your are known now as>" << nickName << "<" << std::endl;
 		}
 	}

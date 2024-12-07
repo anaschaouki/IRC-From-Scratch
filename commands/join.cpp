@@ -115,7 +115,7 @@ bool	IsClientInvited(Client *client, std::deque<std::string> channelsInvitedTo, 
 	if (it != channelsInvitedTo.end())
 		return true;
 	// Error reply 473
-	SendError(*client, ERR_INVITEONLYCHAN(client->GetHostname(), client->getNickName(), channelName));
+	SendError(client, ERR_INVITEONLYCHAN(client->GetHostname(), client->getNickName(), channelName));
 	return false;
 }
 
@@ -166,7 +166,7 @@ int	TryLaunchRequestedChannels
 		else
 		{
 			// Error reply 476
-			SendError(*client, ERR_BADCHANMASK(client->GetHostname(), channelNames[i]));
+			SendError(client, ERR_BADCHANMASK(client->GetHostname(), channelNames[i]));
 			std::cout << "Cannot create or join the requested channel: [ " << channelNames[i] << " ] Invalid channel name\n"; // Debug mode
 			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
 										// We will keep it for password matching purposes.
@@ -205,7 +205,7 @@ int	Join(Client *client, std::deque<Channel>& channels, std::string &cmdLine)
 	if (channelNames.empty())
 	{
 		// Error reply 461
-		SendError(*client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "JOIN"));
+		SendError(client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "JOIN"));
 		return 1;
 	}
 	if (channelNames[0] == "0")

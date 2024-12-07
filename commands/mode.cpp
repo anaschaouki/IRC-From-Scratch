@@ -173,7 +173,7 @@ bool	NickInChannel(Client *client, Channel &channel, std::string &nick)
 			return true;
 	}
 	// Error reply 401
-	SendError(*client, ERR_NOSUCHNICK(client->GetHostname(), nick, channel.GetChannelName()));
+	SendError(client, ERR_NOSUCHNICK(client->GetHostname(), nick, channel.GetChannelName()));
 	std::cout << "Target user not present in channel\n"; // Debug mode
 	return false;
 }
@@ -391,7 +391,7 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 				isSet = ApplyTopicRestrictionMode(channel, modesToApply.front()[0], modeMessage);
 				break;
 			default:
-				SendError(*client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
+				SendError(client, ERR_UMODEUNKNOWNFLAG(client->GetHostname(), client->getNickName())); // Error reply 501
 				break;
 		}
 		modesToApply.pop();
@@ -439,9 +439,9 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	if (channel.GetChannelActiveModes()[TOPIC])
 		modes += 't';
 	// Reply 324 RPL_CHANNELMODEIS
-	SendReply(*client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
+	SendReply(client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
 	// Reply 329 RPL_CREATIONTIME
-	SendReply(*client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
+	SendReply(client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
 	std::cout << "Channel created at: " << channel.GetChannelCreatedAt() << LF;
 }
 
@@ -472,21 +472,21 @@ int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine)
 			else
 			{
 				// Error reply 482
-				SendError(*client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), targetChannel));
+				SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), targetChannel));
 				std::cout << "You do not have required permissions to perform this action.\n"; // Debug mode
 			}
 		}
 		else
 		{
 			// Error reply 403
-			SendError(*client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
+			SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
 			std::cout << "Channel does not exist: [" << targetChannel << "]\n"; // Debug mode
 		}
 	}
 	else
 	{
 		// Error reply 403
-		SendError(*client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
+		SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
 		std::cout << "Invalid Channel Name: [" << targetChannel << "]\n"; // Debug mode
 	}
 	return 1;

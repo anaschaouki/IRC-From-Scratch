@@ -19,7 +19,7 @@
 // >pass        < w
 // >     pass<  w
 //ila sift pong walo
-int Pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server &server_info)
+int Pass(std::deque<Client*> &clients, std::string cmd, size_t index, Server &server_info)
 {
 	std::string password;
 	std::string command;
@@ -35,17 +35,17 @@ int Pass(std::deque<Client> &client_cred, std::string cmd, size_t index, Server 
 			break;
 		}
 	}
-	if (client_cred[index].getUserAuth() == 1)
-		return (SendError(client_cred[index], ERR_ALREADYREGISTERED(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+	if (clients[index]->getUserAuth() == 1)
+		return (SendError(clients[index], ERR_ALREADYREGISTERED(clients[index]->getNickName(), clients[index]->GetHostname())));
 	else if (password.empty())
-		return (SendError(client_cred[index], ERR_NEEDMOREPARAMS(client_cred[index].getNickName(), client_cred[index].GetHostname(), "PASS")));
+		return (SendError(clients[index], ERR_NEEDMOREPARAMS(clients[index]->getNickName(), clients[index]->GetHostname(), "PASS")));
 	else if (password == server_info.getServerPass())
-		client_cred[index].setPassValid(1);
+		clients[index]->setPassValid(1);
 	else if (password != server_info.getServerPass())
 	{
-		client_cred[index].setPassValid(0);
-		client_cred[index].setUserAuth(0);
-		return (SendError(client_cred[index], ERR_PASSWDMISMATCH(client_cred[index].getNickName(), client_cred[index].GetHostname())));
+		clients[index]->setPassValid(0);
+		clients[index]->setUserAuth(0);
+		return (SendError(clients[index], ERR_PASSWDMISMATCH(clients[index]->getNickName(), clients[index]->GetHostname())));
 	}
 	return 0;
 }
