@@ -15,8 +15,8 @@ class Client
         std::string recentCmd_;
         std::string serversHostname_;
 		std::string commandBuffer_;
-		std::deque<std::string> 	channelsInvitedTo_;
 		std::deque<std::string>	channelsJoined_;
+		std::deque<std::string> 	channelsInvitedTo_;
     public:
         Client();
         Client(int socket);

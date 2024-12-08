@@ -1,5 +1,5 @@
 #include "server.hpp"
-
+#include <fcntl.h>
 Server::Server()
 {
 }
@@ -7,17 +7,15 @@ Server::Server()
 Server::Server(std::string password, char *port)
 {
     int true_val = 1;
-	gethostname(hostname_, sizeof(hostname_));
     listenSocket_ = CreateTcpSocket();
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
+	gethostname(hostname_, sizeof(hostname_));
     serverIp_ = CreateServerAddress(atoi(port));
     struct pollfd listenFd;
     listenFd.fd = listenSocket_;
     listenFd.events = POLLIN;
-    for (int i = 0; i < 1024; i++)
-        buffer_[i] = 0;
-    serverPass_ = password;
     fdList_.push_back(listenFd);
+    serverPass_ = password;
 }
 
 Server::~Server()
@@ -39,11 +37,7 @@ sockaddr_in	*Server::getServerIp()
 {
     return (serverIp_);
 }
-char *Server::getBuffer()
-{
-    return (buffer_);
-}
-std::deque<struct pollfd> &Server::getFdList()
+std::vector<struct pollfd> &Server::getFdList()
 {
     return (fdList_);
 }
@@ -69,7 +63,7 @@ void						Server::setFdList(struct pollfd &new_client)
 
 void                        Server::removeFd(int index)
 {
-    std::deque<struct pollfd>::iterator iter;
+    std::vector<struct pollfd>::iterator iter;
 
     iter = fdList_.begin() + (index);
     fdList_.erase(iter);

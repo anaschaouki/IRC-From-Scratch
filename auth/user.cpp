@@ -33,7 +33,7 @@ int CheckIfRealNameParsed(std::string name)
 }
 
 
-int ParseCommand(Client &client, std::string &command, std::string &userName, std::string &realName)
+int ParseCommand(Client *client, std::string &command, std::string &userName, std::string &realName)
 {
 	std::stringstream	buffer(command);
 	std::string			placeholder;
@@ -80,25 +80,25 @@ int ParseCommand(Client &client, std::string &command, std::string &userName, st
 	}
 	placeholder.clear();
 	if (userName.empty() || realName.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "USER")));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "USER")));
 	if (CheckIfUserParsed(userName) == FALSE)
-		return (SendError(client, ERR_USERINVALID(client.GetHostname(), client.getNickName())));
+		return (SendError(client, ERR_USERINVALID(client->GetHostname(), client->getNickName())));
 	if (CheckIfRealNameParsed(realName) == FALSE)
-		return (SendError(client, ERR_REALNAMEINVALID(client.GetHostname(), client.getNickName())));
+		return (SendError(client, ERR_REALNAMEINVALID(client->GetHostname(), client->getNickName())));
 	return 0;
 }
 
-int User(Client &client, std::string command)
+int User(Client *client, std::string command)
 {
 	std::string userName;
 	std::string realName;
 
-	if (client.getUserAuth() == 1)
-		return (SendError(client, ERR_ALREADYREGISTERED(client.getNickName(), client.GetHostname())));
+	if (client->getUserAuth() == 1)
+		return (SendError(client, ERR_ALREADYREGISTERED(client->getNickName(), client->GetHostname())));
 	if (ParseCommand(client, command, userName, realName) == 0)
 	{
-		client.setUserName(userName);
-		client.setRealName(realName);
+		client->setUserName(userName);
+		client->setRealName(realName);
 	}
 	// std::cout << "user = " << client.getUserName() << std::endl;
 	// std::cout << "real= " << client.getRealName() << std::endl;

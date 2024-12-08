@@ -18,16 +18,16 @@ void	kickUser(std::deque<Channel> &channels, size_t index, std::map<std::string,
 		channels.erase(channels.begin() + index);
 }
 
-int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client &client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
+int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client *client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
 {
 	std::string	kickReply;
-	kickReply = RPL_KICK(client.getNickName(), client.getUserName(), client.GetIpAddr(), targetName, reason);
+	kickReply = RPL_KICK(client->getNickName(), client->getUserName(), client->GetIpAddr(), targetName, reason);
 	BroadcastReply(channels[index],client, kickReply);
 	kickUser(channels, index, vars);	
 	return 0;
 }
 
-void	InitVars(Channel &channel, Client &client, std::string targetName, std::map<std::string, int> &vars)
+void	InitVars(Channel &channel, Client *client, std::string targetName, std::map<std::string, int> &vars)
 {
 	size_t	clientIndex = 0;
 	vars["clientIn"] = FALSE;
@@ -46,22 +46,22 @@ void	InitVars(Channel &channel, Client &client, std::string targetName, std::map
 		vars["targetFlag"] = MOD;
 		vars["targetIndex"] = clientIndex;
 	}
-	if (SearchForClient(channel, client.getNickName(), clientIndex, MEMBER) == TRUE)
+	if (SearchForClient(channel, client->getNickName(), clientIndex, MEMBER) == TRUE)
 		vars["clientIn"] = TRUE;
-	if (SearchForClient(channel, client.getNickName(), clientIndex, MOD) == TRUE)
+	if (SearchForClient(channel, client->getNickName(), clientIndex, MOD) == TRUE)
 	{
 		vars["clientIn"] = TRUE;
 		vars["isMod"] = TRUE;
 	}
 }
 
-int CheckForErrors(Client &client, std::deque<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
+int CheckForErrors(Client *client, std::deque<Channel> &channels, std::string &channelName, std::string &targetName, std::string &reason)
 {
 	int							channelExist = FALSE;
 	std::map<std::string, int>	vars;
 
 	if (channels.empty())
-		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
+		return(SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), channelName)));
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		if (CapitalizeString(channelName) == CapitalizeString(channels[i].GetChannelName()))
@@ -69,17 +69,17 @@ int CheckForErrors(Client &client, std::deque<Channel> &channels, std::string &c
 			channelExist = TRUE;
 			InitVars(channels[i], client, targetName, vars);
 			if (vars["clientIn"] == FALSE)
-				return (SendError(client, ERR_NOTONCHANNEL(client.GetHostname(), channelName))); // add message in error handler
+				return (SendError(client, ERR_NOTONCHANNEL(client->GetHostname(), channelName))); // add message in error handler
 			else if (vars["targetIn"] == FALSE)
-				return (SendError(client, ERR_USERNOTINCHANNEL(client.GetHostname(), channelName))); // add message in error handler
+				return (SendError(client, ERR_USERNOTINCHANNEL(client->GetHostname(), channelName))); // add message in error handler
 			else if (vars["isMod"] == FALSE)
-				return (SendError(client, ERR_CHANOPRIVSNEEDED(client.GetHostname(), channelName)));
+				return (SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), channelName)));
 			else
 				ExecuteCommand(channels, i,  client, targetName, vars, reason);
 		}
 	}
 	if (channelExist == FALSE)
-		return(SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), channelName)));
+		return(SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), channelName)));
 	return 0;
 }
 
@@ -141,7 +141,7 @@ void ParseCommand(std::string &command, std::string &channel, std::string &user,
 		reason = "for no reason at all";
 }
 
-int Kick(std::string command, std::deque<Channel> &channels, Client &client)
+int Kick(std::string command, std::deque<Channel> &channels, Client *client)
 {
 	std::string channel;
 	std::string users;
@@ -152,7 +152,7 @@ int Kick(std::string command, std::deque<Channel> &channels, Client &client)
 	if (!users.empty())
 		ParseUsers(users, usersVec);
 	if (channel.empty() || usersVec.empty())
-		return (SendError(client, ERR_NEEDMOREPARAMS(client.getNickName(), client.GetHostname(), "KICK")));
+		return (SendError(client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "KICK")));
 	for (size_t i = 0; i < usersVec.size();i++)
 		CheckForErrors(client, channels, channel, usersVec[i], reason);
 	return 0;

@@ -1,6 +1,6 @@
 #include "../irc.hpp"
 
-int	CheckIfChannelExist(std::deque<Channel> &channels, Client &client,  std::string &target, std::string &message)
+int	CheckIfChannelExist(std::deque<Channel> &channels, Client *client,  std::string &target, std::string &message)
 {
 	//check the mods vector as well
 	// privileges too 
@@ -12,36 +12,36 @@ int	CheckIfChannelExist(std::deque<Channel> &channels, Client &client,  std::str
 		{
 			for (size_t d = 0; d < channels[i].GetChannelMembers().size(); d++)
 			{
-				if (client.getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
+				if (client->getNickName() == channels[i].GetChannelMembers()[d]->getNickName())
 					userIn = TRUE;
 			}
 			for (size_t d = 0; d < channels[i].GetChannelModerators().size(); d++)
 			{
-				if (client.getNickName() == channels[i].GetChannelModerators()[d]->getNickName())
+				if (client->getNickName() == channels[i].GetChannelModerators()[d]->getNickName())
 					userIn = TRUE;
 			}
 			if (userIn != TRUE)
-				SendError(client, ERR_CANNOTSENDTOCHAN(client.GetHostname(), client.getNickName(), target));
+				SendError(client, ERR_CANNOTSENDTOCHAN(client->GetHostname(), client->getNickName(), target));
 			else
-				BroadcastReply(channels[i], client, RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), channels[i].GetChannelName(), message));
+				BroadcastReply(channels[i], client, RPL_SENDMSG(client->getNickName(), client->getUserName(), client->GetIpAddr(), channels[i].GetChannelName(), message));
 			return TRUE;
 		}
 	}
-	SendError(client, ERR_NOSUCHCHANNEL(client.GetHostname(), client.getNickName(), target));
+	SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), target));
 	return FALSE;
 }
 
-int CheckIfTargetExist(std::deque<Client> &clients, Client &client, std::string target, std::string &message)
+int CheckIfTargetExist(std::deque<Client*> &clients, Client *client, std::string target, std::string &message)
 {
 	for (size_t i = 0; i < clients.size(); i++)
 	{
-		if (CapitalizeString(clients[i].getNickName()) == CapitalizeString(target) && clients[i].getUserAuth() == 1)
+		if (CapitalizeString(clients[i]->getNickName()) == CapitalizeString(target) && clients[i]->getUserAuth() == 1)
 		{
-			SendReply(clients[i], RPL_SENDMSG(client.getNickName(), client.getUserName(), client.GetIpAddr(), target, message));
+			SendReply(clients[i], RPL_SENDMSG(client->getNickName(), client->getUserName(), client->GetIpAddr(), target, message));
 			return TRUE;
 		}
 	}
-	SendError(client, ERR_NOSUCHNICK(client.GetHostname(), client.getNickName(), target));
+	SendError(client, ERR_NOSUCHNICK(client->GetHostname(), client->getNickName(), target));
 	return FALSE;
 }
 
@@ -132,16 +132,16 @@ void GetData(std::string &command, std::deque<std::string> &targets, std::string
 	buffer.clear();
 }
 
-int Privmsg(std::deque<Client> &clients, Client &client, std::deque<Channel> &channels, std::string command)
+int Privmsg(std::deque<Client*> &clients, Client *client, std::deque<Channel> &channels, std::string command)
 {
 	std::deque<std::string> targets;
 	std::string message;
 
 	GetData(command, targets, message);
 	if (targets.empty())
-		return (SendError(client, ERR_NORECIPIENT(client.GetHostname(), client.getNickName(), "PRIVMSG")));
+		return (SendError(client, ERR_NORECIPIENT(client->GetHostname(), client->getNickName(), "PRIVMSG")));
 	if (message.empty())
-		return (SendError(client, ERR_NOTEXTTOSEND(client.GetHostname(), client.getNickName())));
+		return (SendError(client, ERR_NOTEXTTOSEND(client->GetHostname(), client->getNickName())));
 	for (size_t i = 0; i < targets.size(); i++)
 	{
 		std::cout << "Target >" << targets[i] << "<" << std::endl;

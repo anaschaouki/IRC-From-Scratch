@@ -221,7 +221,7 @@ void	SendJoinReplies(Client *client, Channel *channel)
 	// 2- RPL_TOPIC + RPL_TOPICWHOTIME
 	if (!channel->GetChannelTopic().empty())
 	{
-		SendReply(*client, RPL_TOPIC(client->GetHostname(), client->getNickName(), channel->GetChannelName(), channel->GetChannelTopic()));
+		SendReply(client, RPL_TOPIC(client->GetHostname(), client->getNickName(), channel->GetChannelName(), channel->GetChannelTopic()));
 		// SendReply(*client, RPL_TOPICWHOTIME(client->GetHostname(), client->getNickName(), channel->GetChannelTopicChangedBy(), channel->GetChannelTopicChangedAt(), channel->GetChannelName()));
 	}
 	// 3- RPL_NAMREPLY (hardcoded, cannot put it in macro) -- Most of the following code deals with formatting the reply --
@@ -241,10 +241,10 @@ void	SendJoinReplies(Client *client, Channel *channel)
 			namesReply += SPACE;
 	}
 	namesReply += CRLF;
-	SendReply(*client, namesReply);
+	SendReply(client, namesReply);
 	// 4- RPL_ENDOFNAMES
 	endOfNames = COL + client->GetHostname() + " 366 " + client->getNickName() + SPACE + channel->GetChannelName() + SPACE + COL + "End of NAMES list" + CRLF;
-	SendReply(*client, endOfNames);
+	SendReply(client, endOfNames);
 	return ;
 }
 
@@ -264,7 +264,7 @@ void	Channel::JoinChannel(Client *client)
 		else
 		{
 			// Error reply 471
-			SendError(*client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
+			SendError(client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
 			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
 			return ;
 		}
@@ -281,7 +281,7 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 	if (providedKey != this->channelKey_)
 	{
 		// Error reply 475
-		SendError(*client, ERR_BADCHANNELKEY(client->GetHostname(), client->getNickName(), this->channelName_));
+		SendError(client, ERR_BADCHANNELKEY(client->GetHostname(), client->getNickName(), this->channelName_));
 		return ;
 	}
 	if (this->channelActiveModes_[U_LIMIT] == true)
@@ -291,7 +291,7 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 		else
 		{
 			// Error reply 471
-			SendError(*client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
+			SendError(client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
 			return ;
 		}
 	}

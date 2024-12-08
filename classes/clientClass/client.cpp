@@ -24,6 +24,7 @@ Client::Client(int socket)
 
 Client::~Client()
 {
+	 std::cout << "des called" << std::endl;
 }
 
 int			Client::getFd()

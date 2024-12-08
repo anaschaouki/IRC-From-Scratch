@@ -28,6 +28,7 @@ int	ParseInput(std::string port, std::string password)
 
 int main(int ac, char **av)
 {
+	signal(SIGPIPE, SIG_IGN);
 	if (ac != 3 || ParseInput(av[1], av[2]) == FALSE)
 	{
 		std::cerr << "usage: ./ircserv <port> <password>" << std::endl;
