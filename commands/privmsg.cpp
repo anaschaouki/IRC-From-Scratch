@@ -37,6 +37,7 @@ int CheckIfTargetExist(std::deque<Client*> &clients, Client *client, std::string
 	{
 		if (CapitalizeString(clients[i]->getNickName()) == CapitalizeString(target) && clients[i]->getUserAuth() == 1)
 		{
+			std::cout << client->getNickName() << " " << client->GetIpAddr() << client << std::endl;
 			SendReply(clients[i], RPL_SENDMSG(client->getNickName(), client->getUserName(), client->GetIpAddr(), target, message));
 			return TRUE;
 		}

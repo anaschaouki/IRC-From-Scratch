@@ -6,7 +6,8 @@ int AddClient(Server &server, std::deque<Client*> &clients)
 {
     struct pollfd newClientPollfd;
     struct sockaddr_in *addrInfo = new sockaddr_in;
-    socklen_t addrSize = sizeof addrInfo;
+    socklen_t addrSize = sizeof(struct sockaddr_in);
+	std::cout << "addr size " << addrSize << std::endl;
     newClientPollfd.fd = accept(server.getListenSocket(), (struct sockaddr *)addrInfo, &addrSize);
     newClientPollfd.events = POLLIN;
     server.setFdList(newClientPollfd);
@@ -22,8 +23,9 @@ int AddClient(Server &server, std::deque<Client*> &clients)
 		std::cerr << e.what() << '\n';
 	}
 	client->SetIpAddr(addrInfo);
-    clients.push_back(client);
 	delete addrInfo;
+	std::cout << "client initial addr "<< client << std::endl;
+    clients.push_back(client);
     return 0;
 }
 

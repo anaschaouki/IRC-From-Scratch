@@ -26,7 +26,7 @@
 #define RPL_TOPICBROADCAST(hostName, nickName, userName, channel, topic) ":" + nickName + "!~" + userName + "@" + hostName + " TOPIC " + channel + " " + topic + "\r\n"
 
 #define RPL_INVITE(nickName, username, ipAddr, invited, channel) ":" + nickName + "!~" + username + "@" + ipAddr + " INVITE " + invited + " :" + channel + "\r\n"
-#define RPL_KICK(nickName, userName, ipAddr, toBeKicked, message) ":" + nickName + "!~" + userName + "@" + ipAddr + " KICK " + toBeKicked + " :" + message + "\r\n"
+#define RPL_KICK(nickName, userName, ipAddr, channel ,toBeKicked, message) ":" + nickName + "!~" + userName + "@" + ipAddr + " KICK " +  " " + channel + " " + toBeKicked + " :" + channel + " :"+ message + "\r\n"
 #define RPL_QUIT(nickName, userName, ipAddr) ":" + nickName + "!~" + userName + "@" + ipAddr + " QUIT " + ": Gone to have lunch" + "\r\n"
 
 // Done replies

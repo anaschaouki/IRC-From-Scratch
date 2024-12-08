@@ -40,6 +40,9 @@ int CheckClientsActivity(Server &server, std::deque<Client*> &clients, std::dequ
 				{
 						do
 						{
+							// std::cout << "size >" << clients.size() << std::endl;
+							// for (size_t g =0; g < clients.size(); g++)
+							// 	std::cout << clients[g]->getNickName() << " " << clients[g]->GetIpAddr() << std::endl;
 							command.clear();
 							command = clients[i]->GetCommandFromBuffer();
 							if (!command.empty() && command[0] == '\n' && command.size() > 1)
