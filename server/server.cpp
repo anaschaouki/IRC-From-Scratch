@@ -66,10 +66,6 @@ int InitiateServerLoop(Server &server, std::deque<Client*> &clients)
 	status = 0;
 	while (true)
 	{
-		// std::cout << "______________________________" << std::endl;
-		// std::cout << "clients in fdlist : " << server.getFdList().size() << std::endl;
-		// std::cout << "clients in server : " << clients.size() << std::endl;
-		// std::cout << "______________________________" << std::endl;
 		status = poll(&server.getFdList()[0], server.getFdList().size(), -1);
 		if (status <= 0)
 			perror("poll");
@@ -94,7 +90,14 @@ int launch_server(char **av)
 		std::cerr << "listen Failed !" << std::endl;
 		exit(2);
 	}
-	clients.push_back(new Client(server.getListenSocket()));
+	try
+	{
+		clients.push_back(new Client(server.getListenSocket()));
+	}
+	catch(const std::bad_alloc& ba)
+	{
+		std::cerr << ba.what() << '\n';
+	}
 	InitiateServerLoop(server, clients);
 	return (0);
 }
