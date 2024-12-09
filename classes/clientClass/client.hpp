@@ -29,7 +29,7 @@ class Client
         std::string	getRealName();
         std::string	getrecentCmd();
         std::string GetHostname();
-		std::string	GetIpAddr();
+		char 		*GetIpAddr();
 		std::deque<std::string> const&getChannelsInvitedTo() const;
 		std::deque<std::string> const &	GetChannelsJoined() const;
 		std::string	GetCommandFromBuffer();

@@ -7,7 +7,8 @@ Client::Client()
     nickName_ = "*";
     passValid_ = 0;
     userAuth_ = 0;
-	ipAddr_ = NULL;
+	ipAddr_ = (char *)"default";
+	std::cout << "default client const called" << std::endl;
 }
 
 Client::Client(int socket)
@@ -19,7 +20,8 @@ Client::Client(int socket)
     userAuth_ = 0;
     gethostname(buffer, sizeof(buffer));
     serversHostname_ = buffer;
-	ipAddr_ = NULL;
+	ipAddr_ = (char *)"localhost";
+	std::cout << "client const called" << std::endl;
 }
 
 Client::~Client()
@@ -97,7 +99,10 @@ void	Client::setChannelsInvitedTo(std::string channelName)
 
 void		Client::SetIpAddr(sockaddr_in *addrInfo)
 {
-	ipAddr_ = inet_ntoa(addrInfo->sin_addr);
+	char *s = inet_ntoa(addrInfo->sin_addr);
+	ipAddr_ = (char *)malloc(strlen(s) + 1);
+	strcpy(ipAddr_, s);
+	std::cout << "ipAddr_"  << ipAddr_ << std::endl;
 }
 
 void		Client::SetCommandBuffer(std::string buffer)
@@ -124,7 +129,7 @@ std::string	Client::GetCommandFromBuffer()
 	return result;
 }
 
-std::string		Client::GetIpAddr()
+char	*Client::GetIpAddr()
 {
 	return ipAddr_;
 }

@@ -18,10 +18,11 @@ void	kickUser(std::deque<Channel> &channels, size_t index, std::map<std::string,
 		channels.erase(channels.begin() + index);
 }
 
-int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client *client, std::string &targetName, std::map<std::string, int> &vars, std::string &reason)
+int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client *client, std::string targetName, std::map<std::string, int> &vars, std::string &reason)
 {
 	std::string	kickReply;
-	kickReply = RPL_KICK(client->getNickName(), client->getUserName(), client->GetIpAddr(), targetName, reason);
+	kickReply = RPL_KICK(client->getNickName(), client->getUserName(), client->GetIpAddr(), channels[index].GetChannelName(), targetName, reason);
+	std::cout << kickReply << std::endl;
 	BroadcastReply(channels[index],client, kickReply);
 	kickUser(channels, index, vars);	
 	return 0;
