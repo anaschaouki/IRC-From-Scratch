@@ -40,9 +40,6 @@ int CheckClientsActivity(Server &server, std::deque<Client*> &clients, std::dequ
 				{
 						do
 						{
-							// std::cout << "size >" << clients.size() << std::endl;
-							// for (size_t g =0; g < clients.size(); g++)
-							// 	std::cout << clients[g]->getNickName() << " " << clients[g]->GetIpAddr() << std::endl;
 							command.clear();
 							command = clients[i]->GetCommandFromBuffer();
 							if (!command.empty() && command[0] == '\n' && command.size() > 1)
@@ -71,7 +68,7 @@ int InitiateServerLoop(Server &server, std::deque<Client*> &clients)
 	{
 		status = poll(&server.getFdList()[0], server.getFdList().size(), -1);
 		if (status <= 0)
-			perror("poll");
+			perror("Poll");
 		else if (server.getFdList()[0].revents & POLLIN)
 			AddClient(server, clients);
 		CheckClientsActivity(server, clients, channels);
@@ -85,12 +82,12 @@ int launch_server(char **av)
 
 	if (bind(server.getListenSocket(), (sockaddr *)server.getServerIp(), sizeof(*server.getServerIp())) == -1)
 	{
-		std::cerr << "Socket Binding Failed !" << std::endl;
+		perror("Bind");
 		exit(2);
 	}
-	if (listen(server.getListenSocket(), 128) != 0)
+	if (listen(server.getListenSocket(), BACKLOG) != 0)
 	{
-		std::cerr << "listen Failed !" << std::endl;
+		perror("Listen");
 		exit(2);
 	}
 	try
@@ -99,7 +96,7 @@ int launch_server(char **av)
 	}
 	catch(const std::bad_alloc& ba)
 	{
-		std::cerr << ba.what() << '\n';
+		std::cerr << ba.what() << std::endl;
 	}
 	InitiateServerLoop(server, clients);
 	return (0);

@@ -19,8 +19,8 @@ class Server
 		sockaddr_in					*getServerIp();
 		std::vector<struct pollfd>	&getFdList();
 		std::string					GetHostname();
-		void						setListenSocket(int listen_socket);
-		void						setServerPass(std::string server_pass);
-		void						setFdList(struct pollfd &new_client);
+		void						setListenSocket(int listenSocket);
+		void						setServerPass(std::string serverPass);
+		void						setFdList(struct pollfd &newClient);
 		void						removeFd(int index);
 };
