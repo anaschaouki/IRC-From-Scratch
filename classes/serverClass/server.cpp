@@ -1,5 +1,5 @@
 #include "server.hpp"
-#include <fcntl.h>
+
 Server::Server()
 {
 }
@@ -9,6 +9,8 @@ Server::Server(std::string password, char *port)
     int true_val = 1;
     listenSocket_ = CreateTcpSocket();
     setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
+	if (fcntl(listenSocket_, O_NONBLOCK, F_SETFL) != 0)
+		perror("fcntl");
 	gethostname(hostname_, sizeof(hostname_));
     serverIp_ = CreateServerAddress(atoi(port));
     struct pollfd listenFd;
@@ -47,18 +49,18 @@ std::string					Server::GetHostname()
     return (hostname_);
 }
 
-void						Server::setListenSocket(int listen_socket)
+void						Server::setListenSocket(int listenSocket)
 {
-    this->listenSocket_ = listen_socket;
+    this->listenSocket_ = listenSocket;
 }
-void						Server::setServerPass(std::string server_pass)
+void						Server::setServerPass(std::string serverPass)
 {
-    this->serverPass_ = server_pass;
+    this->serverPass_ = serverPass;
 }
 
-void						Server::setFdList(struct pollfd &new_client)
+void						Server::setFdList(struct pollfd &newClient)
 {
-    fdList_.push_back(new_client);
+    fdList_.push_back(newClient);
 }
 
 void                        Server::removeFd(int index)

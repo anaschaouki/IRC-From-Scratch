@@ -14,22 +14,22 @@
 
 int CreateTcpSocket()
 {
-	int socketfd;
+	int socketFd;
 	protoent *protocol = getprotobyname("tcp");
-	std::cout << protocol->p_name << std::endl;
-	socketfd = socket(AF_INET, SOCK_STREAM, protocol->p_proto);
-	if (socketfd == -1)
-		std::cerr << "TCP SOCKET CREATION FAILED !" << std::endl;
-	return socketfd;
+	socketFd = socket(AF_INET, SOCK_STREAM, protocol->p_proto);
+	if (socketFd == -1)
+		perror("Socket");
+	
+	return socketFd;
 }
 
 sockaddr_in *CreateServerAddress(int port)
 {
-	struct sockaddr_in *res = new sockaddr_in;
-	res->sin_family = AF_INET;
-	res->sin_port = htons(port);
-	res->sin_addr.s_addr = INADDR_ANY;
-	return res;
+	struct sockaddr_in *serverAddr = new sockaddr_in;
+	serverAddr->sin_family = AF_INET;
+	serverAddr->sin_port = htons(port);
+	serverAddr->sin_addr.s_addr = INADDR_ANY;
+	return serverAddr;
 }
 
 int SendError(Client *client, std::string errorMessage)
@@ -40,7 +40,7 @@ int SendError(Client *client, std::string errorMessage)
 	buffLen = errorMessage.size();
 	returnStatus = send(client->getFd(), errorMessage.c_str(), buffLen, SO_NOSIGPIPE);
 	if (returnStatus != buffLen)
-		std::cerr << "Error: failed to send error to client" << std::endl;
+		perror("send in SendError");
 	return -1;
 }
 
@@ -50,7 +50,7 @@ int SendReply(Client *client, std::string errorMessage)
 
 	buffLen = errorMessage.size();
 	if (send(client->getFd(), errorMessage.c_str(), buffLen, SO_NOSIGPIPE) != buffLen)
-		std::cerr << "Error: failed to send error to client" << std::endl;
+		perror("send in SendReply");
 	return -1;
 }
 
@@ -64,14 +64,14 @@ int	BroadcastReply(Channel &channel, Client *client, std::string reply)
 		if (channel.GetChannelMembers()[d] == client)
 			continue;
 		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-			std::cerr << "Error: BroadcastReply" << std::endl;
+			perror("send in BroadcastReply");
 	}
 	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
 		if (channel.GetChannelModerators()[d] == client)
 			continue;
 		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-			std::cerr << "Error: BroadcastReply" << std::endl;
+			perror("send in BroadcastReply");
 	}
 	return 0;
 }
@@ -84,12 +84,12 @@ int	BroadcastReplyMembers(Channel &channel, std::string reply)
 	for (size_t d = 0; d < channel.GetChannelMembers().size(); d++)
 	{
 		if (send(channel.GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-			std::cerr << "Error: BroadcastReply" << std::endl;
+			perror("send in BroadcastReplyMembers");
 	}
 	for (size_t d = 0; d < channel.GetChannelModerators().size(); d++)
 	{
 		if (send(channel.GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-			std::cerr << "Error: BroadcastReply" << std::endl;
+			perror("send in BroadcastReplyMembers");
 	}
 	return 0;
 }
@@ -122,8 +122,7 @@ int	BroadcastReplyForAll(Client *client, std::deque<Channel> &channels, std::str
 					if (CheckIfReplySent(nickNames, channels[j].GetChannelMembers()[d]->getNickName()) == TRUE)
 						continue;
 					if (send(channels[j].GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-						std::cerr << "Error: BroadcastReplyToall" << std::endl;
-					nickNames.push_back(channels[j].GetChannelMembers()[d]->getNickName());
+						perror("send in BroadcastReplyForAll");
 				}
 
 				for (size_t d = 0; d < channels[j].GetChannelModerators().size(); d++)
@@ -131,8 +130,7 @@ int	BroadcastReplyForAll(Client *client, std::deque<Channel> &channels, std::str
 					if (CheckIfReplySent(nickNames, channels[j].GetChannelModerators()[d]->getNickName()) == TRUE)
 						continue;
 					if (send(channels[j].GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
-							std::cerr << "Error: BroadcastReplyToall" << std::endl;
-					nickNames.push_back(channels[j].GetChannelModerators()[d]->getNickName());
+						perror("send in BroadcastReplyForAll");
 				}
 			}
 		}
@@ -175,7 +173,7 @@ int GetInputAfterColon(std::stringstream &buffer, std::string &result)
 		result.erase(0, 1);
 		while (getline(buffer, placeholder, ' '))
 		{
-			result += " " + placeholder; //space is added because of getline returns empty when space is detected
+			result += " " + placeholder;
 			placeholder.clear();
 		}
 	}

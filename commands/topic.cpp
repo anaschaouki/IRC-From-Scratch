@@ -132,11 +132,3 @@ int Topic(std::deque<Channel> &channels, Client *client, std::string command)
 	ExecuteCommand(channels[index], client, topic);
 	return 0;
 }
-
-//  TOPIC #test :New topic          ; Setting the topic on "#test" to
-//                                   "New topic".
-
-//   TOPIC #test :                   ; Clearing the topic on "#test"
-
-//   TOPIC #test                     ; Checking the topic for "#test"
-// test if newline gets added with a space to the end for  TOPIC #test    |end meaning there are spaces

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sys/socket.h>
+#include <fcntl.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <netdb.h>
@@ -32,7 +33,8 @@
 #define TRUE 1
 #define FALSE 0
 #define MOD 1
-#define MEMBER 0 
+#define MEMBER 0
+#define BACKLOG 120
 
 #define SPACE	'\x20'
 #define TAB		'\t'

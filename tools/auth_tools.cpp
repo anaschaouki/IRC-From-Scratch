@@ -7,7 +7,6 @@ int sendAutheticationSuccess(Client *client)
 	SendError(client, RPL_YOURHOST(client->getNickName(), client->GetHostname()));
 	SendError(client, RPL_CREATED(client->getNickName(), client->GetHostname()));
 	SendError(client, RPL_MYINFO(client->getNickName(), client->GetHostname()));
-	// might need to add RPL_ISUPPORT (005)
 	return 0;
 }
 
@@ -29,21 +28,17 @@ int TryAuthCommands(std::deque<Client*> &clients, std::deque<Channel> channels, 
 	std::string 		command;
 	int					status = -1;
 
-	while (getline(buffer, command, ' ')) // handles this case "  pass"
-	{
-		if (!command.empty())
-			break;
-	}
+	while (getline(buffer, command, ' ') && command.empty()){}
 	if (command.empty())
 		return -1;
 	command = CapitalizeString(command);
 	if (command != "PASS" && clients[index]->getPassValid() == 0)
 		return (SendError(clients[index], ERR_NOTREGISTERED(clients[index]->getNickName(), clients[index]->GetHostname())));
-	if (command == "NICK") // ongoing
+	if (command == "NICK")
 		Nick(clients, channels, cmd, index);
-	else if (command == "USER") // still needs testing
+	else if (command == "USER")
 		User(clients[index], cmd);
-	else if (command == "PASS") // no bugs so far
+	else if (command == "PASS")
 		Pass(clients, cmd, index, server);
 	else
 		status = 0;
