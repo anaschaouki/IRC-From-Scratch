@@ -8,11 +8,11 @@ int AddClient(Server &server, std::deque<Client*> &clients)
     struct sockaddr_in *addrInfo = new sockaddr_in;
     socklen_t addrSize = sizeof(struct sockaddr_in);
 	std::cout << "addr size " << addrSize << std::endl;
-    newClientPollfd.fd = accept(server.getListenSocket(), (struct sockaddr *)addrInfo, &addrSize);
+    newClientPollfd.fd = accept(server.GetListenSocket(), (struct sockaddr *)addrInfo, &addrSize);
 	if (fcntl(newClientPollfd.fd, O_NONBLOCK, F_SETFL) != 0)
 		perror("fcntl");
     newClientPollfd.events = POLLIN;
-    server.setFdList(newClientPollfd);
+    server.SetFdList(newClientPollfd);
 
 	
 	Client *client = NULL;
@@ -70,9 +70,9 @@ int RemoveClient(Server &server, std::deque<Client*> &clients, std::deque<Channe
 					std::cout << std::endl;
 					std::cout << "---------------------------------------------------------------------" << std::endl;
 				if (SearchForClient(channels[d], clients[index]->getNickName(), clientIndex, MEMBER) == TRUE)
-					channels[d].UnsetChannelMember(clientIndex);
+					channels[d].UnsetChannelMember(clientIndex, false);
 				else if (SearchForClient(channels[d], clients[index]->getNickName(), clientIndex, MOD) == TRUE)
-					channels[d].UnsetChannelModerator(clientIndex);
+					channels[d].UnsetChannelModerator(clientIndex, false);
 					std::cout << "||||||||||||||||" << channels[0].GetChannelModerators().size() << "||||||ba3d|||||||" << std::endl;
 					for (size_t d = 0; d < channels[0].GetChannelModerators().size();d++)
 					{
@@ -87,6 +87,6 @@ int RemoveClient(Server &server, std::deque<Client*> &clients, std::deque<Channe
 	close(clients[index]->getFd());
 	delete clients[index];
     clients.erase(clients.begin() + index);
-    server.removeFd(index);
+    server.RemoveFd(index);
     return 0;
 }

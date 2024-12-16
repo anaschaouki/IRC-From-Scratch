@@ -34,9 +34,9 @@ class	Channel
 		void	SetChannelKey(std::string channelKey);
 		void	SetChannelTopic(std::string channelTopic);
 		void	SetChannelMember(Client *member);
-		void	UnsetChannelMember(size_t index);
+		void	UnsetChannelMember(size_t index, bool inMode);
 		void	SetChannelModerator(Client *moderator);
-		void	UnsetChannelModerator(size_t index);
+		void	UnsetChannelModerator(size_t index, bool inMode);
 		void	SetChannelUserLimit(unsigned long userLimit);
 
 		bool	SetInviteOnlyMode(bool toggle);

@@ -6,13 +6,13 @@ void	kickUser(std::deque<Channel> &channels, size_t index, std::map<std::string,
 	 {
 		channels[index].GetChannelMembers()[vars["targetIndex"]]->eraseChannelInvitedTo(channels[index].GetChannelName());
 		channels[index].GetChannelMembers()[vars["targetIndex"]]->EraseChannelJoined(channels[index].GetChannelName());
-		channels[index].UnsetChannelMember(vars["targetIndex"]);
+		channels[index].UnsetChannelMember(vars["targetIndex"], false);
 	 }
 	 else if (vars["targetFlag"] == MOD)
 	 {
 		channels[index].GetChannelModerators()[vars["targetIndex"]]->eraseChannelInvitedTo(channels[index].GetChannelName());
 		channels[index].GetChannelModerators()[vars["targetIndex"]]->EraseChannelJoined(channels[index].GetChannelName());
-		channels[index].UnsetChannelModerator(vars["targetIndex"]);
+		channels[index].UnsetChannelModerator(vars["targetIndex"], false);
 	 }
 	if (channels[index].GetChannelPopulation() == 0)
 		channels.erase(channels.begin() + index);

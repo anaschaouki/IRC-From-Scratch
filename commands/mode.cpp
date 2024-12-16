@@ -258,7 +258,8 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			if (CapitalizeString(channel.GetChannelMembers()[i]->getNickName()) == CapitalizeString(modesParams.front()))
 			{
 				channel.SetChannelModerator(channel.GetChannelMembers()[i]);
-				channel.UnsetChannelMember(i);
+				channel.UnsetChannelMember(i, true); // The 'true' is a special option that tells Unset that it is being used
+													// in a different context and should behave accordingly.
 				break ;
 			}
 		}
@@ -270,7 +271,8 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			if (CapitalizeString(channel.GetChannelModerators()[i]->getNickName()) == CapitalizeString(modesParams.front()))
 			{
 				channel.SetChannelMember(channel.GetChannelModerators()[i]);
-				channel.UnsetChannelModerator(i);
+				channel.UnsetChannelModerator(i, true); // The 'true' is a special option that tells Unset that it is being used
+														// in a different context and should behave accordingly.
 				break ;
 			}
 		}

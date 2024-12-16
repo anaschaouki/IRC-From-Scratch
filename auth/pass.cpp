@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/06/14 21:57:49 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/11/07 19:44:21 by anchaouk         ###   ########.fr       */
+/*   Updated: 2024/12/10 18:33:51 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,9 +39,9 @@ int Pass(std::deque<Client*> &clients, std::string cmd, size_t index, Server &se
 		return (SendError(clients[index], ERR_ALREADYREGISTERED(clients[index]->getNickName(), clients[index]->GetHostname())));
 	else if (password.empty())
 		return (SendError(clients[index], ERR_NEEDMOREPARAMS(clients[index]->getNickName(), clients[index]->GetHostname(), "PASS")));
-	else if (password == server_info.getServerPass())
+	else if (password == server_info.GetServerPass())
 		clients[index]->setPassValid(1);
-	else if (password != server_info.getServerPass())
+	else if (password != server_info.GetServerPass())
 	{
 		clients[index]->setPassValid(0);
 		clients[index]->setUserAuth(0);

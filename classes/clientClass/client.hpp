@@ -23,15 +23,15 @@ class Client
         ~Client();
         int			getFd();
         int			getUserAuth();
-        int			 getPassValid();
+        int			getPassValid();
         std::string	getNickName();
         std::string	getUserName();
         std::string	getRealName();
         std::string	getrecentCmd();
         std::string GetHostname();
 		char 		*GetIpAddr();
-		std::deque<std::string> const&getChannelsInvitedTo() const;
-		std::deque<std::string> const &	GetChannelsJoined() const;
+		std::deque<std::string> const	&getChannelsInvitedTo() const;
+		std::deque<std::string> const	&GetChannelsJoined() const;
 		std::string	GetCommandFromBuffer();
 		std::string GetCommandBuffer();
         void        setFd(int fd);

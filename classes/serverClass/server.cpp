@@ -26,20 +26,20 @@ Server::~Server()
 	free(serverIp_);
 }
 
- int Server::getListenSocket()
+ int Server::GetListenSocket()
  {
     return (listenSocket_);
  }
  
-std::string Server::getServerPass()
+std::string Server::GetServerPass()
 {
     return (serverPass_);
 }
-sockaddr_in	*Server::getServerIp()
+sockaddr_in	*Server::GetServerIp()
 {
     return (serverIp_);
 }
-std::vector<struct pollfd> &Server::getFdList()
+std::vector<struct pollfd> &Server::GetFdList()
 {
     return (fdList_);
 }
@@ -49,21 +49,21 @@ std::string					Server::GetHostname()
     return (hostname_);
 }
 
-void						Server::setListenSocket(int listenSocket)
+void						Server::SetListenSocket(int listenSocket)
 {
     this->listenSocket_ = listenSocket;
 }
-void						Server::setServerPass(std::string serverPass)
+void						Server::SetServerPass(std::string serverPass)
 {
     this->serverPass_ = serverPass;
 }
 
-void						Server::setFdList(struct pollfd &newClient)
+void						Server::SetFdList(struct pollfd &newClient)
 {
     fdList_.push_back(newClient);
 }
 
-void                        Server::removeFd(int index)
+void                        Server::RemoveFd(int index)
 {
     std::vector<struct pollfd>::iterator iter;
 

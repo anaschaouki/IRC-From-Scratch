@@ -124,11 +124,12 @@ void	Channel::SetChannelMember(Client *member)
 	return ;
 }
 
-void	Channel::UnsetChannelMember(size_t index)
+void	Channel::UnsetChannelMember(size_t index, bool inMode)
 {
 	if (index < channelMembers_.size())
 	{
-		channelMembers_[index]->EraseChannelJoined(this->channelName_);
+		if (!inMode)
+			channelMembers_[index]->EraseChannelJoined(this->channelName_);
 		channelMembers_[index]->eraseChannelInvitedTo(this->channelName_); // Duplicate, flagged for review
 		this->channelMembers_.erase(channelMembers_.begin() + index);
 		this->channelPopulation_ -= 1;
@@ -148,11 +149,12 @@ void	Channel::SetChannelModerator(Client *moderator)
 	return ;
 }
 
-void	Channel::UnsetChannelModerator(size_t index)
+void	Channel::UnsetChannelModerator(size_t index, bool inMode)
 {
 	if (index < channelModerators_.size())
 	{
-		channelModerators_[index]->EraseChannelJoined(this->channelName_);
+		if (!inMode)
+			channelModerators_[index]->EraseChannelJoined(this->channelName_);
 		this->channelModerators_.erase(channelModerators_.begin() + index);
 		this->channelPopulation_ -= 1;
 		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
@@ -313,7 +315,7 @@ void	Channel::PartChannel(Client *client)
 			if (client == channelMembers_[i])
 			{
 				BroadcastReplyMembers(*this, partMessage);
-				this->UnsetChannelMember(i);
+				this->UnsetChannelMember(i, false);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
@@ -323,7 +325,7 @@ void	Channel::PartChannel(Client *client)
 			if (client == channelModerators_[i])
 			{
 				BroadcastReplyMembers(*this, partMessage);
-				this->UnsetChannelModerator(i);
+				this->UnsetChannelModerator(i, false);
 				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
