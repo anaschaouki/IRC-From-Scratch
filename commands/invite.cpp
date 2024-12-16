@@ -65,10 +65,7 @@ int	ErrorHandler(std::string &nickName, std::string &channel, Client *client, st
 	else if (ifUserAlreadyIn == TRUE)
 		return (SendError(client, ERR_USERONCHANNEL(client->GetHostname(), channel, client->getNickName())));
 	else if (ifUserIsMod == FALSE)
-	{
-		if (channels[channelIndex].GetChannelActiveModes()[INVITE] == FALSE)	
-			return(SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), channels[channelIndex].GetChannelName())));
-	}
+		return(SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), channels[channelIndex].GetChannelName())));
 	return channelIndex;
 }
 

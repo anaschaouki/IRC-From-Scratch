@@ -26,6 +26,7 @@ Client::Client(int socket)
 
 Client::~Client()
 {
+	free(ipAddr_);
 	 std::cout << "des called" << std::endl;
 }
 

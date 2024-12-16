@@ -16,18 +16,22 @@ int CheckClientsActivity(Server &server, std::deque<Client*> &clients, std::dequ
 	status = 0;
 	for (size_t i = 1; i < server.getFdList().size(); i++)
 	{
+		bzero(buffer, 1025);
 		if (server.getFdList()[i].revents & POLLIN)
 		{
 			status = recv(server.getFdList()[i].fd, &buffer, 1024, 0);
-			if (status <= 0)
+			if (status == 0)
 			{
 				std::cout << "Socket number " << server.getFdList()[i].fd << " disconnected." << std::endl;
 				RemoveClient(server, clients, channels,  i);
-				break;
+				// break; might get removed
+			}
+			else if (status < 0)
+			{
+				perror("recv");
 			}
 			else
 			{
-				buffer[status] = 0;
 				clients[i]->SetCommandBuffer(buffer);
 				if (clients[i]->GetCommandBuffer().size() > 510)
 				{
@@ -52,7 +56,7 @@ int CheckClientsActivity(Server &server, std::deque<Client*> &clients, std::dequ
 						while (!command.empty());
 				}
 			}
-			break;
+			// break; might get removed
 		}
 	}
 	return 0;
@@ -74,11 +78,17 @@ int InitiateServerLoop(Server &server, std::deque<Client*> &clients)
 		CheckClientsActivity(server, clients, channels);
 	}
 }
+void	signalHandler(int sig)
+{
+	(void)sig;
+	exit(0);
+}
 
 int launch_server(char **av)
 {
 	Server server(av[2], av[1]);
 	std::deque<Client*> clients;
+	signal(SIGINT, signalHandler);
 
 	if (bind(server.getListenSocket(), (sockaddr *)server.getServerIp(), sizeof(*server.getServerIp())) == -1)
 	{
@@ -99,5 +109,6 @@ int launch_server(char **av)
 		std::cerr << ba.what() << std::endl;
 	}
 	InitiateServerLoop(server, clients);
+	delete clients[0];
 	return (0);
 }

@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <climits>
+#include <netinet/tcp.h>
 #include <algorithm>
 #include <deque>
 #include <arpa/inet.h>
@@ -34,7 +35,7 @@
 #define FALSE 0
 #define MOD 1
 #define MEMBER 0
-#define BACKLOG 120
+#define BACKLOG 128
 
 #define SPACE	'\x20'
 #define TAB		'\t'
@@ -51,6 +52,7 @@ class Channel;
 int CreateTcpSocket();
 sockaddr_in *CreateServerAddress(int port);
 int SendError(Client *client, std::string errorMessage);
+bool	IsEmptyChannel(Channel const &channel);
 
 // server functions
 int launch_server(char **av);

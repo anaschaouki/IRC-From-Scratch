@@ -28,6 +28,7 @@ int TryCommands(std::deque<Channel> &channels, std::deque<Client*> &clients, Cli
 	if (cmd.empty())
 		return 0;
 	RemoveUnwantedChars(cmd);
+	client->setrecentCmd(cmd);
 	cmd = CapitalizeString(cmd);
 	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("PONG" == cmd)

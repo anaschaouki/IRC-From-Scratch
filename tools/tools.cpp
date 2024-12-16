@@ -15,10 +15,12 @@
 int CreateTcpSocket()
 {
 	int socketFd;
-	protoent *protocol = getprotobyname("tcp");
-	socketFd = socket(AF_INET, SOCK_STREAM, protocol->p_proto);
+	socketFd = socket(AF_INET, SOCK_STREAM, 0);
 	if (socketFd == -1)
-		perror("Socket");
+	{
+		perror("Listen Socket");
+		exit(1);
+	}
 	
 	return socketFd;
 }
@@ -121,6 +123,8 @@ int	BroadcastReplyForAll(Client *client, std::deque<Channel> &channels, std::str
 				{
 					if (CheckIfReplySent(nickNames, channels[j].GetChannelMembers()[d]->getNickName()) == TRUE)
 						continue;
+					else
+						nickNames.push_back(channels[j].GetChannelMembers()[d]->getNickName());
 					if (send(channels[j].GetChannelMembers()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
 						perror("send in BroadcastReplyForAll");
 				}
@@ -129,6 +133,8 @@ int	BroadcastReplyForAll(Client *client, std::deque<Channel> &channels, std::str
 				{
 					if (CheckIfReplySent(nickNames, channels[j].GetChannelModerators()[d]->getNickName()) == TRUE)
 						continue;
+					else
+						nickNames.push_back(channels[j].GetChannelModerators()[d]->getNickName());
 					if (send(channels[j].GetChannelModerators()[d]->getFd(), reply.c_str(), replySize, SO_NOSIGPIPE) != replySize)
 						perror("send in BroadcastReplyForAll");
 				}

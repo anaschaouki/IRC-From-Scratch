@@ -28,7 +28,7 @@ int ExecuteCommand(Channel &channel, Client *client, std::string topic)
 			return(SendReply(client, RPL_TOPICWHOTIME(client->GetHostname(), channel.GetChannelTopicChangedBy(), client->getUserName(), client->GetIpAddr(), channel.GetChannelTopicChangedAt(), channel.GetChannelName())));
 		}
 	}
-	if (isMod == FALSE)
+	if (isMod == FALSE && channel.GetChannelActiveModes()[TOPIC] == true)
 		return (SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), channel.GetChannelName())));
 	if (topic[0] == ':')
 	{

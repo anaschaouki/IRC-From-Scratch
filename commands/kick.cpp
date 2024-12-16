@@ -41,7 +41,7 @@ void	InitVars(Channel &channel, Client *client, std::string targetName, std::map
 		vars["targetIndex"] = clientIndex;
 		vars["targetIn"] = TRUE;
 	}
-	if (SearchForClient(channel, targetName, clientIndex, MOD) == TRUE)
+	else if (SearchForClient(channel, targetName, clientIndex, MOD) == TRUE)
 	{
 		vars["targetIn"] = TRUE;
 		vars["targetFlag"] = MOD;
@@ -49,7 +49,7 @@ void	InitVars(Channel &channel, Client *client, std::string targetName, std::map
 	}
 	if (SearchForClient(channel, client->getNickName(), clientIndex, MEMBER) == TRUE)
 		vars["clientIn"] = TRUE;
-	if (SearchForClient(channel, client->getNickName(), clientIndex, MOD) == TRUE)
+	else if (SearchForClient(channel, client->getNickName(), clientIndex, MOD) == TRUE)
 	{
 		vars["clientIn"] = TRUE;
 		vars["isMod"] = TRUE;
