@@ -21,13 +21,12 @@ Client::Client(int socket)
     gethostname(buffer, sizeof(buffer));
     serversHostname_ = buffer;
 	ipAddr_ = (char *)"localhost";
-	std::cout << "client const called" << std::endl;
+	std::cout << "New client joined the server !" << std::endl;
 }
 
 Client::~Client()
 {
 	free(ipAddr_);
-	 std::cout << "des called" << std::endl;
 }
 
 int			Client::getFd()
@@ -103,7 +102,6 @@ void		Client::SetIpAddr(sockaddr_in *addrInfo)
 	char *s = inet_ntoa(addrInfo->sin_addr);
 	ipAddr_ = (char *)malloc(strlen(s) + 1);
 	strcpy(ipAddr_, s);
-	std::cout << "ipAddr_"  << ipAddr_ << std::endl;
 }
 
 void		Client::SetCommandBuffer(std::string buffer)
@@ -161,12 +159,9 @@ bool	ChannelAlreadyJoined(std::deque<std::string> channelsJoined, std::string co
 	std::deque<std::string>::const_iterator	it;
 
 	for (size_t i = 0; i < channelsJoined.size(); i++)
-	{
 		channelsJoined[i] = CapitalizeString(channelsJoined[i]);
-	}
-
+	
 	it = std::find(channelsJoined.begin(), channelsJoined.end(), CapitalizeString(channelName));
-
 	if (it != channelsJoined.end())
 		return true;
 	return false;

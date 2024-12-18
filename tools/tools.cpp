@@ -27,7 +27,15 @@ int CreateTcpSocket()
 
 sockaddr_in *CreateServerAddress(int port)
 {
-	struct sockaddr_in *serverAddr = new sockaddr_in;
+	struct sockaddr_in *serverAddr = NULL;
+	try
+	{
+		serverAddr = new sockaddr_in;
+	}
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << std::endl;;
+	}
 	serverAddr->sin_family = AF_INET;
 	serverAddr->sin_port = htons(port);
 	serverAddr->sin_addr.s_addr = INADDR_ANY;

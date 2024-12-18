@@ -18,7 +18,7 @@ int	CheckForDups(std::deque<Client*> &clients, int index, std::string nickname)
 	{
 		if (CapitalizeString(clients[i]->getNickName()) == CapitalizeString(nickname))
 		{
-			if (&clients[i] == &clients[index])
+			if (clients[i] == clients[index])
 				return 1;
 			SendError(clients[index], ERR_NICKNAMEINUSE(clients[index]->getNickName(), clients[index]->GetHostname()));
 			return 1;
@@ -93,7 +93,6 @@ int Nick(std::deque<Client*> &clients, std::deque<Channel> &channels, std::strin
 					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
 			}
 			clients[index]->setNickName(nickName);
-			// std::cout << "Your are known now as>" << nickName << "<" << std::endl;
 		}
 	}
 	return 0;

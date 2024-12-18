@@ -3,7 +3,7 @@ SRCS = ./srcs/main.cpp ./server/server.cpp ./tools/tools.cpp ./tools/auth_tools.
 		./auth/nick.cpp ./auth/user.cpp ./auth/pass.cpp ./commands/join.cpp ./commands/mode.cpp \
 		./commands/privmsg.cpp ./commands/topic.cpp ./commands/kick.cpp ./commands/invite.cpp \
 		./commands/part.cpp ./classes/channelClass/Channel.cpp
-HEADER = ./irc.hpp ./numericReplies.hpp ./classes/serverClass/server.hpp ./classes/channelClass/Channel.hpp ./classes/clientClass/client.hpp ./numericReplies.hpp
+HEADER = ./irc.hpp ./numericReplies.hpp ./classes/serverClass/server.hpp ./classes/channelClass/Channel.hpp ./classes/clientClass/client.hpp 
 NAME = ircserv
 OBJ= $(SRCS:.cpp=.o)
 RM= rm -f
