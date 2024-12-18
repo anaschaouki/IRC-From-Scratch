@@ -8,10 +8,24 @@ Server::Server(std::string password, char *port)
 {
     int true_val = 1;
     listenSocket_ = CreateTcpSocket();
-    setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val));
-	if (fcntl(listenSocket_, O_NONBLOCK, F_SETFL) != 0)
+    if (setsockopt(listenSocket_, SOL_SOCKET, SO_REUSEADDR, &true_val, sizeof(true_val)) != 0)
+	{
+		close (listenSocket_);
+		perror("setsockopt");
+		exit(2);
+	}
+	if (fcntl(listenSocket_, F_SETFL, O_NONBLOCK) != 0)
+	{
+		close (listenSocket_);
 		perror("fcntl");
-	gethostname(hostname_, sizeof(hostname_));
+		exit(2);
+	}
+	if (gethostname(hostname_, sizeof(hostname_)) != 0)
+	{
+		close (listenSocket_);
+		perror("gethostname");
+		exit(2);
+	}
     serverIp_ = CreateServerAddress(atoi(port));
     struct pollfd listenFd;
     listenFd.fd = listenSocket_;
@@ -23,7 +37,7 @@ Server::Server(std::string password, char *port)
 Server::~Server()
 {
     close(listenSocket_);
-	free(serverIp_);
+	delete serverIp_;
 }
 
  int Server::GetListenSocket()
