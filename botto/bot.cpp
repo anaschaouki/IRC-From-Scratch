@@ -6,7 +6,7 @@ IRCBotClient::IRCBotClient()
 std::vector<std::string> GenerateDatabase()
 {
 	std::vector<std::string>	database;
-	std::ifstream				file("./Data/data.txt");
+	std::ifstream				file("botto/Data/data.txt");
 	std::string					buffer;
 
 	while (getline(file, buffer))
@@ -16,16 +16,19 @@ std::vector<std::string> GenerateDatabase()
 	}
 	
 	file.close();
+	return database;
 }
 
 IRCBotClient::IRCBotClient(int fd, std::string name, ConnData data) :	botFd_(fd),
 																		botName_(name),
 																		authStatus_(false),
 																		botIpAddr_(NULL),
-																		servData_(data)
+																		servData_(data),
+																		botBufferOut_("PLACEBO")
 {
 	this->pfd_.fd = fd;
 	this->pfd_.events = POLLOUT | POLLIN;
+	srand(time(NULL));
 	this->database_ = GenerateDatabase();
 }
 

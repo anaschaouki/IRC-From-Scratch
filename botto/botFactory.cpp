@@ -13,13 +13,6 @@ IRCBotClient	*CreateIRCBot(std::string botName, ConnData &servData)
 		return (NULL);
 	}
 
-	if (fcntl(sock, F_SETFL, O_NONBLOCK) < 0)
-	{
-		perror("Bot fcntl");
-		close(sock);
-		return (NULL);
-	}
-
 	memset(&serv_addr, 0, sizeof(serv_addr));
 	serv_addr.sin_family = AF_INET;
 	serv_addr.sin_port = htons(atoi(servData.servPort.c_str()));
@@ -31,14 +24,22 @@ IRCBotClient	*CreateIRCBot(std::string botName, ConnData &servData)
 		return (NULL);
 	}
 
-	if (connect(sock, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) == -1)
+	std::cout << "Connecting cinephile to server ..." << std::endl;
+	int	connRet = connect(sock, (struct sockaddr *)&serv_addr, sizeof(serv_addr));
+	if (connRet < 0)
 	{
-		if (errno != EINPROGRESS)
-		{
-			perror("Bot connect");
-			close(sock);
-			return (NULL);
-		}
+		perror("Bot connect");
+		close(sock);
+		return (NULL);
+	}
+	std::cout << "Cinephile is connected to your OnlyFans server successfully!\n ";
+	std::cout << "The server's IP is: " << servData.servIp << " running on port: " << servData.servPort << std::endl;
+
+	if (fcntl(sock, F_SETFL, O_NONBLOCK) < 0)
+	{
+		perror("Bot fcntl");
+		close(sock);
+		return (NULL);
 	}
 
 	try
@@ -51,51 +52,75 @@ IRCBotClient	*CreateIRCBot(std::string botName, ConnData &servData)
 		close(sock);
 		return (NULL);
 	}
-	std::cout << "Cinephile is connected to your OnlyFans server successfully!\n ";
-	std::cout << "The server's IP is: " << servData.servIp << " running on port: " << servData.servPort << std::endl;
 
 	return IRCBot;
 }
 
-std::string	GenerateBotResponse()
-{}
+std::string	GenerateBotResponse(IRCBotClient *IRCBot)
+{
+	size_t		randomIndex, dbSize = IRCBot->GetDatabase().size();
+	std::string	response;
+
+	if (dbSize)
+	{
+		randomIndex = rand() % dbSize;
+		response = IRCBot->GetDatabase()[randomIndex];
+	}
+	else
+		response = "Cinephile is tired, come back later.";
+	return response;
+}
 
 std::string	GetNickFromRequest(std::string request)
 {
 	std::stringstream	stream(request);
 	std::string			buffer;
 
-	stream >> buffer;
-	while (!buffer.empty() && buffer != "PRIVMSG")
+	getline(stream, buffer, '!');
+	if (!buffer.empty() && buffer[0] == ':')
 	{
-		stream >> buffer;
+		buffer.erase(buffer.begin());
 	}
-	stream >> buffer;
 	return buffer;
 }
 
-void	HandleRequest(std::string request)
+void	HandleRequest(IRCBotClient *IRCBot)
 {
-	std::string	response("PRIVMSG ");
-	std::string	nick = GetNickFromRequest(request);
+	std::string	response;
+	std::string	nick = GetNickFromRequest(IRCBot->GetBotBufferIn());
 
-	response += nick;
+	response = "PRIVMSG " + nick + " :" + GenerateBotResponse(IRCBot) + '\n';
+	std::cout << response;
+	IRCBot->SetBotBufferOut(response);
 }
 
-void	ProcessInData(IRCBotClient *IRCBot)
+int	ProcessInData(IRCBotClient *IRCBot)
 {
 	size_t	pos = IRCBot->GetBotBufferIn().find("001");
 	if (pos != std::string::npos)
 	{
 		std::cout << "Cinephile authenticated to server successfully!\n";
 		IRCBot->SetAuthStatus(true);
-		return ;
+		return 0;
+	}
+	pos = IRCBot->GetBotBufferIn().find("464");
+	if (pos != std::string::npos)
+	{
+		std::cout << "Password Incorrect, Cinephile is unable to authenticate\n";
+		return -1;
+	}
+	pos	= IRCBot->GetBotBufferIn().find("461");
+	if (pos != std::string::npos)
+	{
+		std::cout << "Wrong arguments, Cinephile is unable to authenticate\n";
+		return -1;
 	}
 	pos = IRCBot->GetBotBufferIn().find("PRIVMSG");
 	if (pos != std::string::npos)
 	{
-		HandleRequest(IRCBot->GetBotBufferIn());
+		HandleRequest(IRCBot);
 	}
+	return 0;
 }
 
 int	ReceiveData(IRCBotClient *IRCbot)
@@ -104,6 +129,7 @@ int	ReceiveData(IRCBotClient *IRCbot)
 	ssize_t		bytesReceived;
 	std::string	inData;
 
+	bzero(buffer, BUFFSIZE);
 	bytesReceived = recv(IRCbot->GetBotFd(), buffer, BUFFSIZE - 1, 0);
 	if (bytesReceived < 0)
 	{
@@ -115,17 +141,19 @@ int	ReceiveData(IRCBotClient *IRCbot)
 		std::cerr << "Connection closed by peer.\n";
 		return -1;
 	}
-	buffer[bytesReceived] = '\0';
 	inData = buffer;
+	std::cout << inData;
 	IRCbot->SetBotBufferIn(buffer);
-	ProcessInData(IRCbot);
+	if (ProcessInData(IRCbot) == -1)
+		return -1;
+	IRCbot->SetBotBufferIn("");
 	return 0;
 }
 
 // PASS password
 // USER bot bot bot bot
 // NICK cinephile
-bool	SetAuthRequest(IRCBotClient *IRCBot)
+void	SetAuthRequest(IRCBotClient *IRCBot)
 {
 	std::string	authMessage;
 
@@ -149,6 +177,7 @@ int	SendData(IRCBotClient *IRCBot)
 		perror("Bot send");
 		return -1;
 	}
+	IRCBot->SetBotBufferOut("");
 	return 0;
 }
 
@@ -160,14 +189,14 @@ int	RunIRCBot(IRCBotClient *IRCBot)
 
 	while (true)
 	{
-		pollRet = poll(&(IRCBot->GetPfd()), 1, -1);
+		pollRet = poll(&(IRCBot->GetPfd()), 1, 1000);
 		if (pollRet == -1)
 		{
 			perror("Bot poll");
 			return -1;
 		}
 
-		if (IRCBot->GetPfd().revents & POLLOUT)
+		if (!(IRCBot->GetBotBufferOut().empty()) && IRCBot->GetPfd().revents & POLLOUT)
 		{
 			if (SendData(IRCBot) == -1)
 				return -1;
@@ -178,6 +207,7 @@ int	RunIRCBot(IRCBotClient *IRCBot)
 		{
 			if (ReceiveData(IRCBot) == -1)
 				return -1;
+			continue ;
 		}
 
 		if (IRCBot->GetPfd().revents & (POLLERR | POLLHUP | POLLNVAL))

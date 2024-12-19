@@ -87,8 +87,8 @@ int	main(int ac, char *av[])
 		return EXIT_FAILURE;
 	}
 	bot = CreateIRCBot("cinephile", data);
-	// if (bot)
-	// 	RunIRCBot(bot);
+	if (bot)
+		RunIRCBot(bot);
 	delete bot;
 	return EXIT_SUCCESS;
 }
