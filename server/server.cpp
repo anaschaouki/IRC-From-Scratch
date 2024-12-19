@@ -73,10 +73,7 @@ int InitiateServerLoop(Server &server, std::deque<Client*> &clients)
 	{
 		status = poll(&server.GetFdList()[0], server.GetFdList().size(), 1000);
 		if (status == 0)
-		{
-			std::cout << "timeout" << std::endl;
 			continue;
-		}
 		else if (status < 0)
 			perror("Poll");
 		else if (server.GetFdList()[0].revents & POLLIN)
