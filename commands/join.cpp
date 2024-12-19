@@ -17,13 +17,25 @@ void	SkipSpaces(std::stringstream &stream, std::string &chunk, char sep)
 	}
 }
 
-void	GetFields(std::deque<std::string> &args, std::string &chunk)
+void	GetFields(std::stringstream &ostream, std::deque<std::string> &args, std::string &chunk)
 {
 	std::stringstream	stream(chunk);
 	std::string			arg;
 
+	if (!chunk.empty() && chunk[0] == ':')
+	{
+		GetInputAfterColon(ostream, chunk);
+		std::cout << "Args: [" << chunk << "]" << std::endl; // Debug mode
+		if (!chunk.empty())
+			args.push_back(chunk);
+		chunk.clear();
+		return ;
+	}
 	while (getline(stream, arg, ','))
 	{
+		if (!arg.empty() && arg[0] == ':')
+			GetInputAfterColon(ostream, arg);
+		std::cout << "Args: [" << arg << "]" <<std::endl; // Debug mode
 		if (!arg.empty())
 			args.push_back(arg);
 	}
@@ -41,11 +53,11 @@ void	GetJoinArgs(std::string &cmdline, std::deque<std::string> &channels, std::d
 
 	SkipSpaces(stream, chunk, SPACE);
 	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
-	GetFields(channels, chunk);
+	GetFields(stream, channels, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
 	std::cout << "Passwords: " << '[' << chunk << ']' << LF;	// Debug mode
-	GetFields(passwords, chunk);
+	GetFields(stream, passwords, chunk);
 }
 
 std::string	CapitalizeString(const std::string &str)
@@ -63,7 +75,9 @@ int	CheckValidChannelName(std::string &channelName)
 	{
 		if (channelName.find(TAB) == std::string::npos && \
 			channelName.find(COL) == std::string::npos && \
-			channelName.find(BEL) == std::string::npos)
+			channelName.find(BEL) == std::string::npos && \
+			channelName.find(SPACE) == std::string::npos && \
+			channelName.size() < MAXCHANNELNAMESIZE)
 			return 1;
 	}
 	return 0;

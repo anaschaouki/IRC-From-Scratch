@@ -6,7 +6,7 @@
 /*   By: hlaadiou <hlaadiou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/27 18:20:44 by anchaouk          #+#    #+#             */
-/*   Updated: 2024/12/03 22:06:02 by hlaadiou         ###   ########.fr       */
+/*   Updated: 2024/12/19 11:07:36 by hlaadiou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ sockaddr_in *CreateServerAddress(int port)
 	}
 	catch(const std::exception& e)
 	{
-		std::cerr << e.what() << std::endl;;
+		std::cerr << e.what() << std::endl;
 	}
 	serverAddr->sin_family = AF_INET;
 	serverAddr->sin_port = htons(port);

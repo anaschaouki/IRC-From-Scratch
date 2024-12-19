@@ -17,7 +17,7 @@ void	GetPartArgs(std::string &cmdline, std::deque<std::string> &toPart, std::str
 
 	SkipSpaces(stream, chunk, SPACE);
 	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
-	GetFields(toPart, chunk);
+	GetFields(stream, toPart, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
 	std::cout << "Part Message: " << '[' << chunk << ']' << LF;	// Debug mode
