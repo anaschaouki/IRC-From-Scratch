@@ -36,6 +36,7 @@
 #define MOD 1
 #define MEMBER 0
 #define BACKLOG 128
+#define MAXCHANNELNAMESIZE 50
 
 #define SPACE	'\x20'
 #define TAB		'\t'
@@ -84,7 +85,7 @@ int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine);
 
 // Helper functions
 void			SkipSpaces(std::stringstream &stream, std::string &chunk, char sep);
-void			GetFields(std::deque<std::string> &args, std::string &chunk);
+void			GetFields(std::stringstream &ostream, std::deque<std::string> &args, std::string &chunk);
 std::string		CapitalizeString(const std::string &str);
 int				CheckValidChannelName(std::string &channelName);
 size_t			CheckChannelExistance(std::string &channelName, std::deque<Channel> &channels);

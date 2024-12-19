@@ -31,6 +31,8 @@ void	GetModeTarget(std::stringstream &stream, std::string &target)
 	std::string	chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
+	if (!chunk.empty() && chunk[0] == ':')
+		GetInputAfterColon(stream, chunk);
 	target = chunk;
 	std::cout << "Target Channel: " << '[' << chunk << ']' << LF;	// Debug mode
 }
@@ -52,11 +54,7 @@ Expected :      < +o -l +t +i +l >
 void	ExtractIndividualOpts(std::string &optsStr, std::queue<std::string> &modes)
 {
 	std::string	modeOpt;
-	size_t		i;
-	size_t		j;
-	// Maybe trim whitespaces (Until further tests are done)
-	// Some cases of consecutive +/- signs or at the end of the string should be taken care of later.
-	// Needs tests.
+	size_t		i, j;
 
 	if (optsStr.empty())
 		return ;
@@ -88,6 +86,8 @@ void	GetModeOpts(std::stringstream &stream, std::queue<std::string> &modes)
 	std::string	chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
+	if (!chunk.empty() && chunk[0] == ':')
+		GetInputAfterColon(stream, chunk);
 	ExtractIndividualOpts(chunk, modes);
 
 
@@ -109,6 +109,8 @@ void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
 	do
 	{
 		SkipSpaces(stream, chunk, SPACE);
+		if (!chunk.empty() && chunk[0] == ':')
+			GetInputAfterColon(stream, chunk);
 		if (!chunk.empty())
 			params.push(chunk);
 	}	while (stream.peek() != EOF);
