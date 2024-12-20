@@ -251,7 +251,7 @@ void	CheckUpdateModeOpts(Client *client, Channel &channel, std::queue<std::strin
 	modesParams = validParams;
 }
 
-void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
+bool	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
 {
 	if (pm == '+')
 	{
@@ -286,6 +286,7 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 		modeMessage[1] += SPACE;
 	modeMessage[1] += modesParams.front();
 	modesParams.pop();
+	return true;
 }
 
 bool	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
@@ -386,7 +387,7 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 		switch (modesToApply.front()[1])
 		{
 			case 'o':
-				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0], modeMessage);
+				isSet = ApplyOperatorMode(channel, modesParams, modesToApply.front()[0], modeMessage);
 				break;
 			case 'l':
 				isSet = ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0], modeMessage);
