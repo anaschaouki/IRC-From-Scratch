@@ -6,7 +6,7 @@ IRCBotClient::IRCBotClient()
 std::vector<std::string> GenerateDatabase()
 {
 	std::vector<std::string>	database;
-	std::ifstream				file("botto/Data/data.txt");
+	std::ifstream				file("Data/data.txt");
 	std::string					buffer;
 
 	while (getline(file, buffer))

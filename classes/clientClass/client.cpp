@@ -8,7 +8,6 @@ Client::Client()
     passValid_ = 0;
     userAuth_ = 0;
 	ipAddr_ = (char *)"default";
-	std::cout << "default client const called" << std::endl;
 }
 
 Client::Client(int socket)
@@ -21,7 +20,6 @@ Client::Client(int socket)
     gethostname(buffer, sizeof(buffer));
     serversHostname_ = buffer;
 	ipAddr_ = (char *)"localhost";
-	std::cout << "New client joined the server !" << std::endl;
 }
 
 Client::~Client()

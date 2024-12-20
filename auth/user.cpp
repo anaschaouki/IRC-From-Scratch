@@ -40,7 +40,7 @@ int ParseCommand(Client *client, std::string &command, std::string &userName, st
 
 	while (getline(buffer, placeholder, ' ') && placeholder.empty()){}
 	placeholder.clear();
-	while (getline(buffer, placeholder, ' ')) // take username aka first argument in user command
+	while (getline(buffer, placeholder, ' '))
 	{
 		if (!placeholder.empty())
 		{
@@ -68,7 +68,7 @@ int ParseCommand(Client *client, std::string &command, std::string &userName, st
 			break;
 		}
 	}
-	while (getline(buffer, placeholder, ' ')) // take realname  aka first argument in user command
+	while (getline(buffer, placeholder, ' '))
 	{
 		if (!placeholder.empty())
 		{
@@ -100,7 +100,5 @@ int User(Client *client, std::string command)
 		client->setUserName(userName);
 		client->setRealName(realName);
 	}
-	// std::cout << "user = " << client.getUserName() << std::endl;
-	// std::cout << "real= " << client.getRealName() << std::endl;
 	return 0;
 }

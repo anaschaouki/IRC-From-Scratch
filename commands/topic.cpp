@@ -33,7 +33,7 @@ int ExecuteCommand(Channel &channel, Client *client, std::string topic)
 	if (topic[0] == ':')
 	{
 		topic.erase(0, 1);
-		if (topic.empty()) // >topic #hh :< case
+		if (topic.empty())
 		{
 			channel.SetChannelTopic("");
 			return(BroadcastReply(channel, client, RPL_TOPICBROADCAST(client->GetHostname(), client->getNickName(), client->getUserName(), channel.GetChannelName(), ":")));
@@ -44,7 +44,6 @@ int ExecuteCommand(Channel &channel, Client *client, std::string topic)
 		channel.SetChannelTopic(topic);
 		channel.SetChannelTopicChangedBy(client->getNickName());
 		channel.SetChannelTopicChangedAt(time(NULL));
-		std::cout << "reason set =" << channel.GetChannelTopic() << "<" << std::endl;
 		return(BroadcastReply(channel, client, RPL_TOPICBROADCAST(client->GetHostname(), client->getNickName(), client->getUserName(), channel.GetChannelName(), topic)));
 	}
 	return 0;

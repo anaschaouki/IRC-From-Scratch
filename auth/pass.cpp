@@ -12,13 +12,6 @@
 
 #include "../irc.hpp"
 
-// tanrja3 nt2akad but so far so good
-// take the last param or the first must ask ex: pass gg hh
-// password change if pass command is done again (fixed)
-// >pass<  w
-// >pass        < w
-// >     pass<  w
-//ila sift pong walo
 int Pass(std::deque<Client*> &clients, std::string cmd, size_t index, Server &server_info)
 {
 	std::string password;

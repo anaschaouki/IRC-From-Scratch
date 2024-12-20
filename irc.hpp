@@ -56,19 +56,14 @@ sockaddr_in *CreateServerAddress(int port);
 int SendError(Client *client, std::string errorMessage);
 bool	IsEmptyChannel(Channel const &channel);
 
-// server functions
 int launch_server(char **av);
 int AddClient(Server &server, std::deque<Client*> &clients);
 int RemoveClient(Server &server, std::deque<Client*> &client, std::deque<Channel> &channels, int index);
-
 int TryAuthCommands(std::deque<Client*> &client, std::deque<Channel> channels, int index, std::string cmd, Server &server);
 int TryCommands(std::deque<Channel> &channel_list, std::deque<Client*> &clients, Client *client, std::string command);
- // so far so good ---------------------------
 int Nick(std::deque<Client*> &client, std::deque<Channel> &channels, std::string nickname, size_t index);
 int User(Client *client, std::string data);
 int Pass(std::deque<Client*> &client_cred, std::string nickname, size_t index, Server &server_info);
-
-// commands
 int Privmsg(std::deque<Client*> &clients, Client *client, std::deque<Channel> &channels, std::string command);
 int Topic(std::deque<Channel> &channels, Client *client, std::string command);
 int Kick(std::string command, std::deque<Channel> &channels, Client *client);

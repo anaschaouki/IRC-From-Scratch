@@ -1,7 +1,6 @@
 
 #include "../irc.hpp"
 
-// bascially creating a new client
 int AddClient(Server &server, std::deque<Client*> &clients)
 {
     struct pollfd newClientPollfd;
@@ -44,6 +43,7 @@ int AddClient(Server &server, std::deque<Client*> &clients)
 	client->SetIpAddr(addrInfo);
 	delete addrInfo;
     clients.push_back(client);
+	std::cout << "New client joined the server !" << std::endl;
     return 0;
 }
 

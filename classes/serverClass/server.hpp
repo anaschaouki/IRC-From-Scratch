@@ -5,11 +5,11 @@
 class Server
 {
 	private:
-    	int							listenSocket_;		// master socket
-    	std::string					serverPass_;		// server password
-    	struct sockaddr_in			*serverIp_;			// struct for server address
+    	int							listenSocket_;
+    	std::string					serverPass_;
+    	struct sockaddr_in			*serverIp_;
 		char						hostname_[256];
-    	std::vector<struct pollfd>	fdList_; 			// for poll
+    	std::vector<struct pollfd>	fdList_;
 	public:
     	Server();
     	Server(std::string password, char *port);
@@ -19,6 +19,7 @@ class Server
 		sockaddr_in					*GetServerIp();
 		std::vector<struct pollfd>	&GetFdList();
 		std::string					GetHostname();
+
 		void						SetListenSocket(int listenSocket);
 		void						SetServerPass(std::string serverPass);
 		void						SetFdList(struct pollfd &newClient);

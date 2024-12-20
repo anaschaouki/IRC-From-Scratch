@@ -5,7 +5,7 @@
 class Client
 {
     private:
-        int fd_; //  should be named fd_ and the second one named userAuth_
+        int fd_;
         int userAuth_;
         int passValid_;
 		char *ipAddr_;
@@ -35,7 +35,7 @@ class Client
 		std::string	GetCommandFromBuffer();
 		std::string GetCommandBuffer();
         void        setFd(int fd);
-        void		setUserAuth(int userauth); //should have references !!
+        void		setUserAuth(int userauth);
         void		setPassValid(int passvalid);
         void    	setNickName(std::string nickname);
         void    	setUserName(std::string username);

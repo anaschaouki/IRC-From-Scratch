@@ -2,8 +2,6 @@
 
 int	CheckIfChannelExist(std::deque<Channel> &channels, Client *client,  std::string &target, std::string &message)
 {
-	//check the mods vector as well
-	// privileges too 
 	int	userIn = FALSE;
 
 	for (size_t i = 0; i < channels.size(); i++)
@@ -37,7 +35,6 @@ int CheckIfTargetExist(std::deque<Client*> &clients, Client *client, std::string
 	{
 		if (CapitalizeString(clients[i]->getNickName()) == CapitalizeString(target) && clients[i]->getUserAuth() == 1)
 		{
-			std::cout << client->getNickName() << " " << client->GetIpAddr() << client << std::endl;
 			SendReply(clients[i], RPL_SENDMSG(client->getNickName(), client->getUserName(), client->GetIpAddr(), target, message));
 			return TRUE;
 		}
@@ -145,7 +142,6 @@ int Privmsg(std::deque<Client*> &clients, Client *client, std::deque<Channel> &c
 		return (SendError(client, ERR_NOTEXTTOSEND(client->GetHostname(), client->getNickName())));
 	for (size_t i = 0; i < targets.size(); i++)
 	{
-		std::cout << "Target >" << targets[i] << "<" << std::endl;
 		if (targets[i][0] != '#')
 			CheckIfTargetExist(clients, client, targets[i], message);
 		else

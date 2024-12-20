@@ -1,5 +1,19 @@
 #include "bot.hpp"
 
+bool	CheckRange(std::string port)
+{
+	const char		*str = port.c_str();
+	char			*end = NULL;
+	errno = 0;
+	unsigned long	i;
+	i = strtoul(str, &end, 10);
+	if (errno == ERANGE || i > 65535 || i == 0)
+	{
+		std::cerr << "Error: invalid port number !" << std::endl;
+		return false;
+	}
+	return true;
+}
 // "    Hello World    " => "Hello World"
 std::string	TrimWhites(const std::string &str)
 {
@@ -51,7 +65,7 @@ bool	CheckPort(char *arg, ConnData &data)
 	if (!port.empty())
 	{
 		std::string::iterator	it = std::find_if(port.begin(), port.end(), IsNotPortCharset);
-		if (it == port.end())
+		if (it == port.end() && CheckRange(port))
 		{
 			data.servPort = port;
 			return true;

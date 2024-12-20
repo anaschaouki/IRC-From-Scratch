@@ -22,7 +22,6 @@ int	ExecuteCommand(std::deque<Channel> &channels, size_t index, Client *client, 
 {
 	std::string	kickReply;
 	kickReply = RPL_KICK(client->getNickName(), client->getUserName(), client->GetIpAddr(), channels[index].GetChannelName(), targetName, reason);
-	std::cout << kickReply << std::endl;
 	BroadcastReply(channels[index],client, kickReply);
 	kickUser(channels, index, vars);	
 	return 0;
@@ -70,9 +69,9 @@ int CheckForErrors(Client *client, std::deque<Channel> &channels, std::string &c
 			channelExist = TRUE;
 			InitVars(channels[i], client, targetName, vars);
 			if (vars["clientIn"] == FALSE)
-				return (SendError(client, ERR_NOTONCHANNEL(client->GetHostname(), channelName))); // add message in error handler
+				return (SendError(client, ERR_NOTONCHANNEL(client->GetHostname(), channelName)));
 			else if (vars["targetIn"] == FALSE)
-				return (SendError(client, ERR_USERNOTINCHANNEL(client->GetHostname(), channelName))); // add message in error handler
+				return (SendError(client, ERR_USERNOTINCHANNEL(client->GetHostname(), channelName)));
 			else if (vars["isMod"] == FALSE)
 				return (SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), channelName)));
 			else

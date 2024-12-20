@@ -73,7 +73,6 @@ int	ParseCommand(std::stringstream &buffer, std::deque<Client*> &clients, size_t
 	return 0;
 }
 
-// duplicated nicks check for them (fixed)
 int Nick(std::deque<Client*> &clients, std::deque<Channel> &channels, std::string command, size_t index)
 {
 	std::stringstream buffer(command);
@@ -90,7 +89,10 @@ int Nick(std::deque<Client*> &clients, std::deque<Channel> &channels, std::strin
 				if (clients[index]->GetChannelsJoined().size() == 0)
 					SendReply(clients[index], RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
 				else
+				{
+					SendReply(clients[index], RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
 					BroadcastReplyForAll(clients[index], channels, RPL_NICK(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr(), nickName));
+				}
 			}
 			clients[index]->setNickName(nickName);
 		}
