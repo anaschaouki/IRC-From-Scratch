@@ -21,10 +21,10 @@ std::vector<std::string> GenerateDatabase()
 
 IRCBotClient::IRCBotClient(int fd, std::string name, ConnData data) :	botFd_(fd),
 																		botName_(name),
+																		botBufferOut_("PLACEBO"),
 																		authStatus_(false),
 																		botIpAddr_(NULL),
-																		servData_(data),
-																		botBufferOut_("PLACEBO")
+																		servData_(data)
 {
 	this->pfd_.fd = fd;
 	this->pfd_.events = POLLOUT | POLLIN;

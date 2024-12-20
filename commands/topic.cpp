@@ -116,7 +116,10 @@ int ParseCommand(Client *client, std::deque<Channel> &channels, std::string &com
 		{
 			if (placeholder[0] == ':')
 				GetInputAfterColon(buffer, placeholder);
-			topic  = placeholder;
+			if (placeholder.empty())
+				topic = ":";
+			else 
+				topic = placeholder;
 			break;
 		}
 	}
