@@ -7,7 +7,7 @@ HEADER = ./irc.hpp ./numericReplies.hpp ./classes/serverClass/server.hpp ./class
 NAME = ircserv
 OBJ= $(SRCS:.cpp=.o)
 RM= rm -f
-FLAGS= -Wall -Wextra -Werror -std=c++98
+FLAGS= -Wall -Wextra -Werror -std=c++98 
 
 all: $(NAME)
 

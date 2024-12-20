@@ -101,6 +101,8 @@ void	Channel::SetChannelKey(std::string channelKey)
 
 void	Channel::SetChannelUserLimit(unsigned long userLimit)
 {
+	if (userLimit > CHANLIMIT)
+		userLimit = CHANLIMIT;
 	this->channelUserLimit_ = userLimit;
 }
 

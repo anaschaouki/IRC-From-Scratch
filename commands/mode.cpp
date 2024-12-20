@@ -161,7 +161,7 @@ bool	ValidLimit(std::string &limit)
 	errno = 0;
 	unsigned long	i;
 	i = strtoul(str, &end, 10);
-	if (errno == ERANGE || i > CHANLIMIT)
+	if (errno == ERANGE)
 		return false;
 	return true;
 }
