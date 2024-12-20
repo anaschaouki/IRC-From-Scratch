@@ -17,13 +17,6 @@ Supported Modes : i / t / k / o / l
 	* l : Set/remove the user limit to channel
 					MODE <channel> +l <limit(unsigned long)>
 					MODE <channel> -l
-
-Examples:
-	MODE #eu-opers +l 10
-	:WiZ!jto@tolsun.oulu.fi MODE #eu-opers -l
-	MODE #eu-opers +l 10
-	MODE #foobar
-	:dan!~h@localhost MODE #foobar -bl+i *@192.168.0.1
 */
 
 void	GetModeTarget(std::stringstream &stream, std::string &target)
@@ -34,7 +27,6 @@ void	GetModeTarget(std::stringstream &stream, std::string &target)
 	if (!chunk.empty() && chunk[0] == ':')
 		GetInputAfterColon(stream, chunk);
 	target = chunk;
-	std::cout << "Target Channel: " << '[' << chunk << ']' << LF;	// Debug mode
 }
 
 bool	InModeOptsSet(char c)
@@ -89,17 +81,6 @@ void	GetModeOpts(std::stringstream &stream, std::queue<std::string> &modes)
 	if (!chunk.empty() && chunk[0] == ':')
 		GetInputAfterColon(stream, chunk);
 	ExtractIndividualOpts(chunk, modes);
-
-
-	// Debug mode
-	std::cout << "Mode Options: ";
-	std::queue<std::string> optq = modes;
-	while (!optq.empty())
-	{
-		std::cout << optq.front() << ' ';
-		optq.pop();
-	}
-	std::cout << std::endl;
 }
 
 void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
@@ -114,17 +95,6 @@ void	GetModeParams(std::stringstream &stream, std::queue<std::string> &params)
 		if (!chunk.empty())
 			params.push(chunk);
 	}	while (stream.peek() != EOF);
-
-
-	// Debug mode
-	std::cout << "Mode Parameters: ";
-	std::queue<std::string> paramq = params;
-	while (!paramq.empty())
-	{
-		std::cout << paramq.front() << ' ';
-		paramq.pop();
-	}
-	std::cout << std::endl;
 }
 
 void	GetModeArgs(std::string &cmdLine, std::string &target, std::queue<std::string> &modes, std::queue<std::string> &params)
@@ -133,7 +103,6 @@ void	GetModeArgs(std::string &cmdLine, std::string &target, std::queue<std::stri
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
 	
 	GetModeTarget(stream, target);
 	GetModeOpts(stream, modes);
@@ -176,7 +145,6 @@ bool	NickInChannel(Client *client, Channel &channel, std::string &nick)
 	}
 	// Error reply 401
 	SendError(client, ERR_NOSUCHNICK(client->GetHostname(), nick, channel.GetChannelName()));
-	std::cout << "Target user not present in channel\n"; // Debug mode
 	return false;
 }
 
@@ -193,12 +161,8 @@ bool	ValidLimit(std::string &limit)
 	errno = 0;
 	unsigned long	i;
 	i = strtoul(str, &end, 10);
-	if (errno == ERANGE)
-	{
-		std::cout << "i = " << i << LF;
-		std::cout << strerror(errno) << LF << "User limit parameter escapes permitted range of [unsigned long]\n"; // Debug mode
+	if (errno == ERANGE || i > CHANLIMIT)
 		return false;
-	}
 	return true;
 }
 
@@ -318,10 +282,20 @@ bool	ApplyClientLimitMode(Channel &channel, std::queue<std::string> &modesParams
 	return true;
 }
 
+bool	ValidChannelKey(std::string &password)
+{
+	if (password.find(SPACE) == std::string::npos && \
+		password.find(TAB) == std::string::npos)
+		return true;
+	return false;
+}
+
 bool	ApplyKeyRestrictionMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
 {
 	if (pm == '+')
 	{
+		if (!ValidChannelKey(modesParams.front()))
+			return false;
 		channel.SetChannelKey(modesParams.front());
 		channel.SetKeyRequiredMode(true);
 		if (!modeMessage[1].empty())
@@ -394,6 +368,8 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 				break;
 			case 'k':
 				isSet = ApplyKeyRestrictionMode(channel, modesParams, modesToApply.front()[0], modeMessage);
+				if (!isSet)
+					SendError(client, ERR_INVALIDMODEPARAM(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modesParams.front()));
 				break;
 			case 'i':
 				isSet = ApplyInviteOnlyMode(channel, modesToApply.front()[0], modeMessage);
@@ -484,21 +460,18 @@ int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine)
 			{
 				// Error reply 482
 				SendError(client, ERR_CHANOPRIVSNEEDED(client->GetHostname(), targetChannel));
-				std::cout << "You do not have required permissions to perform this action.\n"; // Debug mode
 			}
 		}
 		else
 		{
 			// Error reply 403
 			SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
-			std::cout << "Channel does not exist: [" << targetChannel << "]\n"; // Debug mode
 		}
 	}
 	else
 	{
 		// Error reply 403
 		SendError(client, ERR_NOSUCHCHANNEL(client->GetHostname(), client->getNickName(), targetChannel));
-		std::cout << "Invalid Channel Name: [" << targetChannel << "]\n"; // Debug mode
 	}
 	return 1;
 }

@@ -15,9 +15,7 @@ Channel::Channel( std::string const & channelName ) :	channelName_(channelName),
 	this->channelActiveModes_[TOPIC] = true;
 }
 
-Channel::~Channel() {
-	//Nothing for the moment
-}
+Channel::~Channel() {}
 
 size_t	Channel::GetChannelId() const
 {
@@ -119,7 +117,6 @@ void	Channel::SetChannelMember(Client *member)
 		member->eraseChannelInvitedTo(this->channelName_);
 		this->channelMembers_.insert(this->channelMembers_.end(), member);
 		this->channelPopulation_ += 1;
-		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 	return ;
 }
@@ -130,10 +127,9 @@ void	Channel::UnsetChannelMember(size_t index, bool inMode)
 	{
 		if (!inMode)
 			channelMembers_[index]->EraseChannelJoined(this->channelName_);
-		channelMembers_[index]->eraseChannelInvitedTo(this->channelName_); // Duplicate, flagged for review
+		channelMembers_[index]->eraseChannelInvitedTo(this->channelName_);
 		this->channelMembers_.erase(channelMembers_.begin() + index);
 		this->channelPopulation_ -= 1;
-		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 }
 
@@ -144,7 +140,6 @@ void	Channel::SetChannelModerator(Client *moderator)
 		moderator->SetChannelsJoined(this->channelName_);
 		this->channelModerators_.push_back(moderator);
 		this->channelPopulation_ += 1;
-		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 	return ;
 }
@@ -157,7 +152,6 @@ void	Channel::UnsetChannelModerator(size_t index, bool inMode)
 			channelModerators_[index]->EraseChannelJoined(this->channelName_);
 		this->channelModerators_.erase(channelModerators_.begin() + index);
 		this->channelPopulation_ -= 1;
-		std::cout << this->channelName_ << " : " << this->channelPopulation_ << std::endl;  // Debug mode
 	}
 }
 
@@ -166,7 +160,6 @@ bool	Channel::SetInviteOnlyMode(bool toggle)
 	if (this->channelActiveModes_[INVITE] != toggle)
 	{
 		this->channelActiveModes_[INVITE] = toggle;
-		std::cout << "Invite only status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -177,7 +170,6 @@ bool	Channel::SetTopicRestrictionMode(bool toggle)
 	if (this->channelActiveModes_[TOPIC] != toggle)
 	{
 		this->channelActiveModes_[TOPIC] = toggle;
-		std::cout << "Topic restriction status: " << toggle << '\n'; // Debug mode
 		return true;
 	}
 	return false;
@@ -188,8 +180,6 @@ bool	Channel::SetKeyRequiredMode(bool toggle)
 	if (this->channelActiveModes_[KEY] != toggle)
 	{
 		this->channelActiveModes_[KEY] = toggle;
-		std::cout << "Key required status: " << toggle << '\n'; // Debug mode
-		std::cout << "Key: " << this->channelKey_ << '\n';
 		return true;
 	}
 	return false;
@@ -200,8 +190,6 @@ bool	Channel::SetChannelLimitMode(bool toggle)
 	if (this->channelActiveModes_[U_LIMIT] != toggle)
 	{
 		this->channelActiveModes_[U_LIMIT] = toggle;
-		std::cout << "Channel limit status: " << toggle << '\n'; // Debug mode
-		std::cout << "User Limit: " << this->channelUserLimit_ << '\n';
 		return true;
 	}
 	return false;
@@ -280,7 +268,6 @@ void	Channel::JoinChannel(Client *client)
 	else
 		this->SetChannelMember(client);
 	SendJoinReplies(client, this);
-	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 
 // Joins a client to a channel when a key is needed.
@@ -312,7 +299,6 @@ void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 	else
 		this->SetChannelMember(client);
 	SendJoinReplies(client, this);
-	std::cout << client->getNickName() << " joined " << this->channelName_ << "[ Channel ID: " << this->channelId_ << " ]\n"; // Debug mode
 }
 
 void	Channel::PartChannel(Client *client)
@@ -328,7 +314,6 @@ void	Channel::PartChannel(Client *client)
 			{
 				BroadcastReplyMembers(*this, partMessage);
 				this->UnsetChannelMember(i, false);
-				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
 		}
@@ -338,7 +323,6 @@ void	Channel::PartChannel(Client *client)
 			{
 				BroadcastReplyMembers(*this, partMessage);
 				this->UnsetChannelModerator(i, false);
-				std::cout << client->getNickName() << " left " << this->channelName_ << "[Channel ID: " << this->channelId_ << "]\n"; // Debug mode
 				return ;
 			}
 		}

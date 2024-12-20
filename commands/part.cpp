@@ -2,7 +2,6 @@
 
 void	GetMessage(std::string &partMessage, std::string &chunk)
 {
-	// This is gonna need support for colon ':'
 	partMessage = chunk;
 }
 
@@ -12,15 +11,12 @@ void	GetPartArgs(std::string &cmdline, std::deque<std::string> &toPart, std::str
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
 	chunk.clear();
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(stream, toPart, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "Part Message: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetMessage(partMessage, chunk);
 }
 

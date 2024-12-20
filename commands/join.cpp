@@ -25,7 +25,6 @@ void	GetFields(std::stringstream &ostream, std::deque<std::string> &args, std::s
 	if (!chunk.empty() && chunk[0] == ':')
 	{
 		GetInputAfterColon(ostream, chunk);
-		std::cout << "Args: [" << chunk << "]" << std::endl; // Debug mode
 		if (!chunk.empty())
 			args.push_back(chunk);
 		chunk.clear();
@@ -35,7 +34,6 @@ void	GetFields(std::stringstream &ostream, std::deque<std::string> &args, std::s
 	{
 		if (!arg.empty() && arg[0] == ':')
 			GetInputAfterColon(ostream, arg);
-		std::cout << "Args: [" << arg << "]" <<std::endl; // Debug mode
 		if (!arg.empty())
 			args.push_back(arg);
 	}
@@ -48,15 +46,12 @@ void	GetJoinArgs(std::string &cmdline, std::deque<std::string> &channels, std::d
 	std::string			chunk;
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "CMD: " << '[' << chunk << ']' << LF;	// Debug mode
 	chunk.clear();
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "Channels: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(stream, channels, chunk);
 
 	SkipSpaces(stream, chunk, SPACE);
-	std::cout << "Passwords: " << '[' << chunk << ']' << LF;	// Debug mode
 	GetFields(stream, passwords, chunk);
 }
 
@@ -97,7 +92,6 @@ void	CreateChannelInstance(Client *client, std::deque<Channel> &channels, std::s
 {
 	channels.push_back(Channel(channelName));
 	channels.back().JoinChannelAsModerator(client);
-	std::cout << client->getNickName() << " created and joined as moderator " << channels.back().GetChannelName() << "[ Channel ID: " << channels.back().GetChannelId() << " ]\n"; // Debug mode
 }
 
 int	UserAlreadyInChannel(Client *client, Channel &channel)
@@ -171,8 +165,6 @@ int	TryLaunchRequestedChannels
 					else
 						AddUserToChannel(client, channels[channelIndex], "");
 				}
-				else
-					std::cout << "User Already In Channel: Appropriate reply will be set later\n"; // Debug mode
 			}
 			else
 				CreateChannelInstance(client, channels, channelNames[i]);
@@ -181,7 +173,6 @@ int	TryLaunchRequestedChannels
 		{
 			// Error reply 476
 			SendError(client, ERR_BADCHANMASK(client->GetHostname(), channelNames[i]));
-			std::cout << "Cannot create or join the requested channel: [ " << channelNames[i] << " ] Invalid channel name\n"; // Debug mode
 			channelNames[i].clear();	// Clear the string to flag it as invalid and keep the vector element empty.
 										// We will keep it for password matching purposes.
 		}
@@ -201,15 +192,11 @@ void	JoinNull(Client *client, std::deque<Channel> &channels)
 	for (size_t i = 0; i < channels.size(); i++)
 	{
 		cmdLine = ("PART " + channels[i].GetChannelName());
-		std::cout << "PART command invoked as follows: [ " << cmdLine << " ]\n"; // Debug mode
 		Part(client, channels, cmdLine);
 	}
-	channels.erase(std::remove_if(channels.begin(), channels.end(), IsEmptyChannel), channels.end()); // ART, do not touch!
-	std::cout << "User quit all channels, bye!\n"; // Debug mode
-	std::cout << "Channel vector size: " << channels.size() << LF;
+	channels.erase(std::remove_if(channels.begin(), channels.end(), IsEmptyChannel), channels.end());
 }
 
-// Will be called in the command dispatcher
 int	Join(Client *client, std::deque<Channel>& channels, std::string &cmdLine)
 {
 	std::deque<std::string>	channelNames;
@@ -222,15 +209,9 @@ int	Join(Client *client, std::deque<Channel>& channels, std::string &cmdLine)
 		SendError(client, ERR_NEEDMOREPARAMS(client->getNickName(), client->GetHostname(), "JOIN"));
 		return 1;
 	}
-	if (channelNames[0] == "0")
+	if (channelNames.size() == 1 && channelNames[0] == "0")
 		JoinNull(client, channels);
 	else
 		TryLaunchRequestedChannels(client, channels, channelNames, channelPasswords);
 	return 0;
 }
-
-/*
-join #existing_channel --? if not user already in channel --> add user to channel --> else : discard request with reply.
-join #new_channel --> create channel and add user to it as moderator.
-join 0 --> part all channels.
-*/
