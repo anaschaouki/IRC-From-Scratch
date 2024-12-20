@@ -36,7 +36,8 @@
 #define MOD 1
 #define MEMBER 0
 #define BACKLOG 128
-#define MAXCHANNELNAMESIZE 50
+#define CHANNELLEN 50
+#define CHANLIMIT 100
 
 #define SPACE	'\x20'
 #define TAB		'\t'

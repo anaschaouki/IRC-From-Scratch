@@ -30,7 +30,6 @@ int TryCommands(std::deque<Channel> &channels, std::deque<Client*> &clients, Cli
 	RemoveUnwantedChars(cmd);
 	client->setrecentCmd(cmd);
 	cmd = CapitalizeString(cmd);
-	// we should come up with a clever way for command dispatching (this works for the moment)
 	if ("PONG" == cmd)
 		return 0;
 	else if ("NickServ" == cmd)
@@ -39,8 +38,6 @@ int TryCommands(std::deque<Channel> &channels, std::deque<Client*> &clients, Cli
 		Join(client, channels, command);
 	else if ("MODE" == cmd)
 		Mode(client, channels, command);
-	else if ("PART" == cmd)
-		Part(client, channels, command);
 	else if ("PRIVMSG" == cmd)
 		Privmsg(clients, client, channels, command);
 	else if ("TOPIC" == cmd)

@@ -218,7 +218,7 @@ void	SendJoinReplies(Client *client, Channel *channel)
 	std::string	endOfNames;
 
 	// 1- JOIN_MSG
-	joinMessage = COL + client->getNickName() + SPACE + "JOIN" + SPACE + channel->GetChannelName() + CRLF;
+	joinMessage = COL + client->getNickName() + "!~" + client->getUserName() + '@' + client->GetIpAddr() + SPACE + "JOIN" + SPACE + channel->GetChannelName() + CRLF;
 	BroadcastReplyMembers(*channel, joinMessage);
 	// 2- RPL_TOPIC + RPL_TOPICWHOTIME
 	if (!channel->GetChannelTopic().empty())
@@ -259,6 +259,12 @@ void	Channel::JoinChannelAsModerator(Client *client)
 // Joins a client to a channel when a key is not needed.
 void	Channel::JoinChannel(Client *client)
 {
+	if (this->channelPopulation_ >= CHANLIMIT)
+	{
+		// Error reply 471
+		SendError(client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
+		return ;
+	}
 	if (this->channelActiveModes_[U_LIMIT] == true)
 	{
 		if (this->channelPopulation_ < this->channelUserLimit_)
@@ -280,6 +286,12 @@ void	Channel::JoinChannel(Client *client)
 // Joins a client to a channel when a key is needed.
 void	Channel::JoinChannel(Client *client, std::string const & providedKey)
 {
+	if (this->channelPopulation_ >= CHANLIMIT)
+	{
+		// Error reply 471
+		SendError(client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
+		return ;
+	}
 	if (providedKey != this->channelKey_)
 	{
 		// Error reply 475
@@ -307,7 +319,7 @@ void	Channel::PartChannel(Client *client)
 {
 	std::string	partMessage;
 
-	partMessage = COL + client->getNickName() + " PART " + this->GetChannelName() + CRLF;
+	partMessage = COL + client->getNickName() + "!~" + client->getUserName() + '@' + client->GetIpAddr() + " PART " + this->GetChannelName() + CRLF;
 	if (client && client->getUserAuth() == 1)
 	{
 		for (size_t i = 0; i < this->channelMembers_.size(); i++)
