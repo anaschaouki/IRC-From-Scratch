@@ -96,8 +96,8 @@ int	main(int ac, char *av[])
 
 	if (ac != 4 || !GetData(av + 1, data))
 	{
-		std::cout << "Invalid Arguments\n";
-		std::cout << "Usage : [ ./bot ip port password ]\n";
+		std::cerr << "Invalid Arguments\n";
+		std::cerr << "Usage : [ ./bot ip port password ]\n";
 		return EXIT_FAILURE;
 	}
 	bot = CreateIRCBot("cinephile", data);

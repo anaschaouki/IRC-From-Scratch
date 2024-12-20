@@ -429,7 +429,6 @@ void	SendActiveModesReply(Client *client, Channel &channel)
 	SendReply(client, RPL_CHANNELMODEIS(client->GetHostname(), client->getNickName(), channel.GetChannelName(), modes, params));
 	// Reply 329 RPL_CREATIONTIME
 	SendReply(client, RPL_CREATIONTIME(client->GetHostname(), client->getNickName(), channel.GetChannelName(), channel.GetChannelCreatedAt()));
-	std::cout << "Channel created at: " << channel.GetChannelCreatedAt() << LF;
 }
 
 int	Mode(Client *client, std::deque<Channel> &channels, std::string &cmdLine)

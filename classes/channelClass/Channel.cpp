@@ -261,7 +261,6 @@ void	Channel::JoinChannel(Client *client)
 		{
 			// Error reply 471
 			SendError(client, ERR_CHANNELISFULL(client->GetHostname(), client->getNickName(), this->channelName_));
-			std::cout << "Cannot join channel : Channel exceeded the limit permitted\n";
 			return ;
 		}
 	}

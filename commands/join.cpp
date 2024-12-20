@@ -182,7 +182,7 @@ int	TryLaunchRequestedChannels
 
 bool	IsEmptyChannel(Channel const &channel)
 {
-	return channel.GetChannelPopulation() == 0 && std::cout << "Channel erased: " << channel.GetChannelName() << LF;
+	return channel.GetChannelPopulation() == 0;
 }
 
 void	JoinNull(Client *client, std::deque<Channel> &channels)

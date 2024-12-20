@@ -90,7 +90,6 @@ void	HandleRequest(IRCBotClient *IRCBot)
 	std::string	nick = GetNickFromRequest(IRCBot->GetBotBufferIn());
 
 	response = "PRIVMSG " + nick + " :" + GenerateBotResponse(IRCBot) + '\n';
-	std::cout << response;
 	IRCBot->SetBotBufferOut(response);
 }
 
@@ -106,13 +105,13 @@ int	ProcessInData(IRCBotClient *IRCBot)
 	pos = IRCBot->GetBotBufferIn().find("464");
 	if (pos != std::string::npos)
 	{
-		std::cout << "Password Incorrect, Cinephile is unable to authenticate\n";
+		std::cerr << "Password Incorrect, Cinephile is unable to authenticate\n";
 		return -1;
 	}
 	pos	= IRCBot->GetBotBufferIn().find("461");
 	if (pos != std::string::npos)
 	{
-		std::cout << "Wrong arguments, Cinephile is unable to authenticate\n";
+		std::cerr << "Wrong arguments, Cinephile is unable to authenticate\n";
 		return -1;
 	}
 	pos = IRCBot->GetBotBufferIn().find("PRIVMSG");
@@ -142,7 +141,6 @@ int	ReceiveData(IRCBotClient *IRCbot)
 		return -1;
 	}
 	inData = buffer;
-	std::cout << inData;
 	IRCbot->SetBotBufferIn(buffer);
 	if (ProcessInData(IRCbot) == -1)
 		return -1;
