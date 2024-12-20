@@ -52,13 +52,13 @@ int RemoveClient(Server &server, std::deque<Client*> &clients, std::deque<Channe
 	std::deque<std::string> channelsJoined = clients[index]->GetChannelsJoined();
 	size_t	clientIndex = 0;
 	
+	BroadcastReplyForAll(clients[index], channels,  RPL_QUIT(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr()));
 	for (size_t i = 0; i < channelsJoined.size();i++)
 	{
 		for (size_t d = 0; d < channels.size(); d++)
 		{
 			if (channels[d].GetChannelName() == channelsJoined[i])
 			{
-				BroadcastReply(channels[i], clients[index], RPL_QUIT(clients[index]->getNickName(), clients[index]->getUserName(), clients[index]->GetIpAddr()));
 				if (SearchForClient(channels[d], clients[index]->getNickName(), clientIndex, MEMBER) == TRUE)
 					channels[d].UnsetChannelMember(clientIndex, false);
 				else if (SearchForClient(channels[d], clients[index]->getNickName(), clientIndex, MOD) == TRUE)
