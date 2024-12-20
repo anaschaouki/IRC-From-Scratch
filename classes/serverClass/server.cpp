@@ -26,7 +26,7 @@ Server::Server(std::string password, char *port)
 		perror("gethostname");
 		exit(2);
 	}
-    serverIp_ = CreateServerAddress(atoi(port));
+    serverIp_ = CreateServerAddress(std::atoi(port));
     struct pollfd listenFd;
     listenFd.fd = listenSocket_;
     listenFd.events = POLLIN;

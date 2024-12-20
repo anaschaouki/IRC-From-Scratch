@@ -35,7 +35,9 @@ sockaddr_in *CreateServerAddress(int port)
 	catch(const std::exception& e)
 	{
 		std::cerr << e.what() << std::endl;
+		exit(2);
 	}
+	memset(&serverAddr, 0, sizeof(serverAddr));
 	serverAddr->sin_family = AF_INET;
 	serverAddr->sin_port = htons(port);
 	serverAddr->sin_addr.s_addr = INADDR_ANY;

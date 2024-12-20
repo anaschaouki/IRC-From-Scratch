@@ -105,6 +105,8 @@ int launch_server(char **av)
 	catch(const std::bad_alloc& ba)
 	{
 		std::cerr << ba.what() << std::endl;
+		close (server.GetListenSocket());
+		exit(2);
 	}
 	InitiateServerLoop(server, clients);
 	delete clients[0];

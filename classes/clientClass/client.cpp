@@ -24,7 +24,7 @@ Client::Client(int socket)
 
 Client::~Client()
 {
-	free(ipAddr_);
+	delete ipAddr_;
 }
 
 int			Client::getFd()
@@ -98,7 +98,12 @@ void	Client::setChannelsInvitedTo(std::string channelName)
 void		Client::SetIpAddr(sockaddr_in *addrInfo)
 {
 	char *s = inet_ntoa(addrInfo->sin_addr);
-	ipAddr_ = (char *)malloc(strlen(s) + 1);
+	ipAddr_ = (char *)std::malloc(strlen(s) + 1);
+	if (ipAddr_ == NULL)
+	{
+		perror("malloc");
+		exit(2);
+	}
 	strcpy(ipAddr_, s);
 }
 

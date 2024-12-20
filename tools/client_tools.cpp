@@ -38,7 +38,10 @@ int AddClient(Server &server, std::deque<Client*> &clients)
 	}
 	catch(const std::exception& e)
 	{
-		std::cerr << e.what() << std::endl;;
+		std::cerr << e.what() << std::endl;
+		delete addrInfo;
+		close(newClientPollfd.fd);
+		return 0;
 	}
 	client->SetIpAddr(addrInfo);
 	delete addrInfo;
