@@ -77,7 +77,7 @@ int	CheckValidChannelName(std::string &channelName)
 			channelName.find(COL) == std::string::npos && \
 			channelName.find(BEL) == std::string::npos && \
 			channelName.find(SPACE) == std::string::npos && \
-			channelName.size() < MAXCHANNELNAMESIZE)
+			channelName.size() < CHANNELLEN)
 			return 1;
 	}
 	return 0;

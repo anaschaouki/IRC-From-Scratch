@@ -251,7 +251,7 @@ void	CheckUpdateModeOpts(Client *client, Channel &channel, std::queue<std::strin
 	modesParams = validParams;
 }
 
-void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, char pm)
+void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, char pm, std::deque<std::string> &modeMessage)
 {
 	if (pm == '+')
 	{
@@ -279,6 +279,12 @@ void	ApplyOperatorMode(Channel &channel, std::queue<std::string> &modesParams, c
 			}
 		}
 	}
+	// Contributing to the global MODE message (op privs)
+	modeMessage[0] += pm;
+	modeMessage[0] += 'o';
+	if (!modeMessage[1].empty())
+		modeMessage[1] += SPACE;
+	modeMessage[1] += modesParams.front();
 	modesParams.pop();
 }
 
@@ -372,7 +378,7 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 	std::string	reply;
 	bool	isSet = false;
 
-	reply = COL + client->getNickName() + " MODE " + channel.GetChannelName() + SPACE;
+	reply = COL + client->getNickName() + "!~" + client->getUserName() + '@' + client->GetIpAddr() + " MODE " + channel.GetChannelName() + SPACE;
 	modeMessage.push_back(""); // Mode String
 	modeMessage.push_back(""); // Mode Params
 	while (!modesToApply.empty())
@@ -380,7 +386,7 @@ void	ApplyModes(Client *client, Channel &channel, std::queue<std::string> &modes
 		switch (modesToApply.front()[1])
 		{
 			case 'o':
-				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0]);
+				ApplyOperatorMode(channel, modesParams, modesToApply.front()[0], modeMessage);
 				break;
 			case 'l':
 				isSet = ApplyClientLimitMode(channel, modesParams, modesToApply.front()[0], modeMessage);
