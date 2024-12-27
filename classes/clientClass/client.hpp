@@ -1,0 +1,51 @@
+#pragma once
+
+#include "../../irc.hpp"
+
+class Client
+{
+    private:
+        int fd_;
+        int userAuth_;
+        int passValid_;
+		char *ipAddr_;
+        std::string nickName_;
+        std::string userName_;
+        std::string realName_;
+        std::string recentCmd_;
+        std::string serversHostname_;
+		std::string commandBuffer_;
+		std::deque<std::string>	channelsJoined_;
+		std::deque<std::string> 	channelsInvitedTo_;
+    public:
+        Client();
+        Client(int socket);
+        ~Client();
+        int			getFd();
+        int			getUserAuth();
+        int			getPassValid();
+        std::string	getNickName();
+        std::string	getUserName();
+        std::string	getRealName();
+        std::string	getrecentCmd();
+        std::string GetHostname();
+		char 		*GetIpAddr();
+		std::deque<std::string> const	&getChannelsInvitedTo() const;
+		std::deque<std::string> const	&GetChannelsJoined() const;
+		std::string	GetCommandFromBuffer();
+		std::string GetCommandBuffer();
+        void        setFd(int fd);
+        void		setUserAuth(int userauth);
+        void		setPassValid(int passvalid);
+        void    	setNickName(std::string nickname);
+        void    	setUserName(std::string username);
+        void    	setRealName(std::string realname);
+        void    	setrecentCmd(std::string recentcmd);
+		void		setChannelsInvitedTo(std::string channelName);
+		void		SetCommandBuffer(std::string buffer);
+		void		eraseChannelInvitedTo(std::string channelName);
+		void		SetChannelsJoined(std::string channelName);
+		void		SetIpAddr(sockaddr_in *addrInfo);
+		void		EraseChannelJoined(std::string channelName);
+		void		ClearCommandBuffer();
+};
