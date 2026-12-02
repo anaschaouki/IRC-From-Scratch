@@ -1,4 +1,4 @@
-# ft_irc
+# IRC Server From Scratch
 
 A fully functional IRC (Internet Relay Chat) server implemented in C++98, following the RFC 1459 standard.  
 Developed as part of the 42 School curriculum.
